@@ -1,5 +1,13 @@
 # ASTR Master Completion Roadmap
 
+## Nov 29 — Formula evolution Phase 2, first implementation batch
+- [x] Implement pure chronological session splitter, separate holdout, maximum-horizon purge, label cutoff guards and T-1 feature slices.
+- [x] Implement seven independent bounded V0 proposal generators, all existing holding horizons, semantic deduplication and deterministic resume.
+- [x] Document explicit conflicts in the preceding plan and preserve stricter existing safeguards; update the logic checklist without changing operations.
+- [ ] Run targeted Phase 1/2 rule tests and confirm automatic app checks before closing this batch.
+
+Next batch (not part of this first preparation delivery): authentic-history adapter, cash-aware simulator, sealed validation, scorecards and retained experiment results. Historical discovery and continuous scheduling remain inactive.
+
 ## Nov 28 — Formula evolution Phase 1 (approved)
 - [x] Inspect and preserve authentic seed formulas for all seven independent paper lanes; optional experiment gates and illustrative holding lengths are not mislabeled as seed defaults.
 - [x] Add immutable benchmarks, separate champion pointers, candidate/archive evidence and seasonal evidence storage with private access and atomic lifecycle safeguards.

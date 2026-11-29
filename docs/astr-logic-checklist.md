@@ -11,7 +11,10 @@ This supplement records the separately approved foundation; original audit findi
 - [x] Validate lifecycle transitions, serialize per-lane champion replacement, retain V0 and reject stale comparisons.
 - [x] Prepare chronological multi-metric validation contracts and a 30-evaluated-session review rule; immature outcomes do not imply failure.
 - [ ] Production installation/readback: separate Vercel database is not yet verified.
-- [ ] Phase 2: independent discovery, protected walk-forward evaluation, genuine historical benchmark performance and continuous improvement have not started.
+- [x] Phase 2 batch 1: session splitter, 180-session-aware purge, prior-session feature slicing and independent bounded untested formula proposals implemented and rule-tested.
+- [ ] Phase 2 remaining: authentic-input adapter, simulator, sealed validation, historical performance, experiment persistence and continuous improvement are not implemented or activated by batch 1.
+
+Named plan conflicts and exact batch boundaries: `docs/formula-evolution-phase-two.md`. No claim of completed historical discovery or production verification.
 
 Implementation and verification details: `docs/formula-evolution-phase-one.md`. No historical books, picks, graphs or trading settings were changed.
 

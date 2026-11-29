@@ -18,3 +18,4 @@
 - Keep the formula evolution registry private and disconnected from operational scoring, broker paths and schedules; why: storing or promoting research candidates must not activate trading.
 - Use a separate champion pointer to immutable V0 and serialize version allocation/promotion per lane; why: benchmarks cannot change status and concurrent comparisons must not create competing champions.
 - Seed formula benchmarks only in migrations and label original seeds separately from evolved parameters; why: initialization/read paths cannot rewrite evidence or claim new benchmarks existed historically.
+- Phase 2 preparation stays pure and disconnected: split verified sessions with max-horizon label purges and propose only lane-owned V0 variants; why: protected outcomes, long-horizon maturity and independent research must not leak into candidate discovery or operational books.
