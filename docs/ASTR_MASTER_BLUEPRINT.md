@@ -10,9 +10,12 @@ to assume if a stock is trending positively and buy the best one, then sell late
 that day before market closes." (Aug 5, 2026)
 
 ASTR has two engines:
-- **Live engine** — one real same-day trade per day through Alpaca. Never holds overnight.
+- **Live engine** — at most one real purchase per daily selection cycle through Alpaca.
+  The selected researcher owns the recommended holding period and exit logic, so live
+  positions may be held overnight. A purchase happens only when a candidate passes the
+  minimum confidence requirement and all allocation and safety checks.
 - **Research engine** — researchers do math only. No paper orders. They read the
-  same shared market data, score stocks, and log picks and results.
+  same shared market data, score stocks, recommend holding periods, and log picks and results.
 
 ## 2. Platforms and cost
 - Runs on GitHub, Vercel and Supabase only, plus free data sources. $0 per month.
@@ -22,10 +25,16 @@ ASTR has two engines:
 ## 3. Daily cycle (Eastern Time)
 1. 9:30 market opens.
 2. ~9:35 scan: price $5–$200, average daily volume over 500k.
-3. Lead Researcher picks the top consensus stock; Skeptic challenges it; safety checks run.
-4. One real buy. Hard stop monitored during the day.
-5. 3:45 mandatory sell — nothing held overnight.
-6. After close: researchers score the day against real closing prices and log results.
+3. Every researcher returns its strongest pick, an independent confidence score and its
+   intended holding period. Skeptic challenges the conclusions; safety checks run.
+4. Apply the minimum confidence requirement first. Rank the qualified researchers while
+   accounting for their active holdings and the available short-term and long-term
+   allocations. Evaluate the next eligible researcher rather than always taking the
+   highest-confidence pick, and buy nothing if no candidate qualifies.
+5. Place at most one real buy in the selection cycle. Record the selecting researcher,
+   its holding-period recommendation and the position's short-term or long-term list.
+   Manage the position using that researcher's exit logic; overnight holding is allowed.
+6. After close: researchers score open and closed outcomes against real prices and log results.
 
 ## 4. Researchers
 1. Trend  2. Contrarian  3. Consistency  4. Growth  5. Risk
@@ -61,10 +70,20 @@ ASTR has two engines:
 - Two graphs per researcher: pick accuracy and strategy performance.
 - Push notifications to iPhone for buys and sells.
 
-## 8. Safety rules (never broken)
+## 8. Live selection and safety rules (never broken)
 - Only the live engine can place orders; research never can.
-- Never hold overnight. Daily loss lockout.
-- Real evidence only.
+- A stock must independently pass the minimum confidence threshold. Never buy an
+  unqualified stock merely because it ranks first or because a position is available.
+- Consider every eligible researcher, confidence rankings, active holdings and intended
+  holding periods. Balance short-term and long-term allocations so long-lived positions
+  do not permanently consume every buying opportunity.
+- Do not permanently exclude a researcher because it has active holdings, and never copy
+  or blend away the researchers' independent formulas, rankings and methodologies.
+- Every live position retains its selecting researcher, recommended horizon and exit
+  logic. Overnight holding is allowed; there is no universal 3:45 liquidation.
+- Daily loss lockout and real-evidence requirements remain mandatory.
+- The exact confidence threshold and short/long allocation limits must be configured and
+  tested before live trading is implemented; this blueprint does not authorize live orders.
 
 ## 9. Rebuild order — perfect each step before the next
 1. Clean foundation + load and verify the price history.

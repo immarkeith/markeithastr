@@ -134,6 +134,20 @@
       "when": 1795858743039,
       "tag": "0018_formula_private_access_and_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796084572300,
+      "tag": "0019_market_data_ingestion_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796084657712,
+      "tag": "0020_market_data_verification_timeout",
+      "breakpoints": true
     }
   ]
 }

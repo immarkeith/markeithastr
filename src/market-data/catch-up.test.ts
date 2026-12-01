@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import type { AlpacaMarketDataClient } from "./alpaca";
+import { runCatchUp } from "./catch-up";
+import type { MarketDataStore, RunStatus } from "./store";
+import {
+  barKey,
+  type Baseline,
+  type DailyBar,
+  type GapRecord,
+  type RunSummary,
+} from "./types";
+
+class FakeStore implements MarketDataStore {
+  readonly bars = new Map<string, DailyBar>();
+  readonly gaps: GapRecord[] = [];
+  finishStatus: RunStatus | undefined;
+  finishSummary: RunSummary | undefined;
+
+  async getBaseline(): Promise<Baseline> {
+    return {
+      row_count: 100 + this.bars.size,
+      ticker_count: 2,
+      first_date: "2020-07-27",
+      last_date: this.bars.size > 0 ? "2026-11-27" : "2026-11-25",
+    };
+  }
+
+  async getTickerRanges() {
+    return [
+      { ticker: "AAPL", first_date: "2020-07-27", last_date: "2026-11-25" },
+      { ticker: "DIS", first_date: "2020-07-27", last_date: "2026-11-25" },
+    ];
+  }
+
+  async getExistingBarKeys(): Promise<Set<string>> {
+    return new Set();
+  }
+
+  async upsertBars(bars: DailyBar[]): Promise<void> {
+    for (const bar of bars) this.bars.set(barKey(bar.ticker, bar.bar_date), bar);
+  }
+
+  async upsertGaps(gaps: GapRecord[]): Promise<void> {
+    this.gaps.push(...gaps);
+  }
+
+  async createRun(): Promise<string> {
+    return "run-1";
+  }
+
+  async finishRun(_id: string, status: RunStatus, summary: RunSummary): Promise<void> {
+    this.finishStatus = status;
+    this.finishSummary = summary;
+  }
+
+  async failRun(): Promise<void> {
+    throw new Error("Unexpected failed run");
+  }
+}
+
+const calendar = [{ date: "2026-11-27", open: "09:30", close: "13:00" }];
+const now = new Date("2026-11-30T22:00:00Z");
+
+function clientWithBars(getDailyBars: () => Promise<DailyBar[]>): AlpacaMarketDataClient {
+  return {
+    getCalendar: async () => calendar,
+    getDailyBars,
+  } as unknown as AlpacaMarketDataClient;
+}
+
+describe("catch-up integration", () => {
+  it("stores a real bar and records a confirmed empty response without inventing data", async () => {
+    const store = new FakeStore();
+    const result = await runCatchUp(clientWithBars(async () => [{
+      ticker: "AAPL",
+      bar_date: "2026-11-27",
+      open: 100,
+      high: 104,
+      low: 99,
+      close: 103,
+      volume: 500000,
+    }]), store, { now });
+
+    expect(result.newBars).toBe(1);
+    expect(result.after.row_count).toBe(101);
+    expect(result.verifiedNoBar).toBe(1);
+    expect(result.unresolvedGaps).toBe(0);
+    expect(store.bars.get(barKey("AAPL", "2026-11-27"))?.close).toBe(103);
+    expect(store.bars.has(barKey("DIS", "2026-11-27"))).toBe(false);
+    expect(store.gaps.find((gap) => gap.ticker === "DIS")?.status).toBe("verified_no_bar");
+    expect(store.finishStatus).toBe("completed");
+  });
+
+  it("leaves failed downloads explicitly unresolved for a safe retry", async () => {
+    const store = new FakeStore();
+    const result = await runCatchUp(clientWithBars(async () => {
+      throw new Error("provider unavailable");
+    }), store, { now });
+
+    expect(result.newBars).toBe(0);
+    expect(result.unresolvedGaps).toBe(2);
+    expect(result.errorCount).toBe(1);
+    expect(store.gaps.every((gap) => gap.status === "error")).toBe(true);
+    expect(store.finishStatus).toBe("completed_with_gaps");
+  });
+});

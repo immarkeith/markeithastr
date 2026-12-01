@@ -1059,6 +1059,96 @@ export type Database = {
           },
         ]
       }
+      market_data_gaps: {
+        Row: {
+          attempts: number
+          bar_date: string
+          first_detected_at: string
+          last_attempt_at: string | null
+          last_error: string | null
+          resolved_at: string | null
+          status: string
+          ticker: string
+        }
+        Insert: {
+          attempts?: number
+          bar_date: string
+          first_detected_at?: string
+          last_attempt_at?: string | null
+          last_error?: string | null
+          resolved_at?: string | null
+          status: string
+          ticker: string
+        }
+        Update: {
+          attempts?: number
+          bar_date?: string
+          first_detected_at?: string
+          last_attempt_at?: string | null
+          last_error?: string | null
+          resolved_at?: string | null
+          status?: string
+          ticker?: string
+        }
+        Relationships: []
+      }
+      market_data_runs: {
+        Row: {
+          bars_received: number
+          bars_written: number
+          details: Json
+          error_count: number
+          expected_sessions: number
+          finished_at: string | null
+          gaps_found: number
+          id: string
+          mode: string
+          requested_end: string
+          requested_start: string
+          started_at: string
+          status: string
+          tickers_scanned: number
+          unresolved_gaps: number
+          verified_no_bar: number
+        }
+        Insert: {
+          bars_received?: number
+          bars_written?: number
+          details?: Json
+          error_count?: number
+          expected_sessions?: number
+          finished_at?: string | null
+          gaps_found?: number
+          id?: string
+          mode: string
+          requested_end: string
+          requested_start: string
+          started_at?: string
+          status: string
+          tickers_scanned?: number
+          unresolved_gaps?: number
+          verified_no_bar?: number
+        }
+        Update: {
+          bars_received?: number
+          bars_written?: number
+          details?: Json
+          error_count?: number
+          expected_sessions?: number
+          finished_at?: string | null
+          gaps_found?: number
+          id?: string
+          mode?: string
+          requested_end?: string
+          requested_start?: string
+          started_at?: string
+          status?: string
+          tickers_scanned?: number
+          unresolved_gaps?: number
+          verified_no_bar?: number
+        }
+        Relationships: []
+      }
       market_events: {
         Row: {
           accession: string
@@ -2820,6 +2910,23 @@ export type Database = {
       heartbeat_engineer_task: {
         Args: { p_runner_id: string; p_task_id: string }
         Returns: boolean
+      }
+      market_data_baseline: {
+        Args: never
+        Returns: {
+          first_date: string
+          last_date: string
+          row_count: number
+          ticker_count: number
+        }[]
+      }
+      market_data_ticker_ranges: {
+        Args: never
+        Returns: {
+          first_date: string
+          last_date: string
+          ticker: string
+        }[]
       }
       scan_input: {
         Args: { p_days: number; p_limit: number; p_offset: number }
