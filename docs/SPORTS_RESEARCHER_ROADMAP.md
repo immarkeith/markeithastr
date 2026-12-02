@@ -115,8 +115,11 @@ Shared permanent `daily_bars` is never part of Sports Researcher cleanup.
 
 ## Phase 4 — Chronological initial historical development
 
-The proposed start is **June 1, 2021**, pending confirmation. The start date is a configuration
-value, not a hardcoded assumption.
+There is **no fixed historical start date**. June 1, 2021 was only a hypothetical example.
+The initial run begins at the earliest session for which authentic market data and reliable
+point-in-time event/relationship evidence can be reconstructed. Earlier history is included
+whenever the evidence supports it; the selected start and its evidence coverage are recorded
+rather than hardcoded. Missing early evidence is never replaced with assumptions.
 
 ### Build
 

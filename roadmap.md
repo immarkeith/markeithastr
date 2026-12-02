@@ -14,7 +14,7 @@
 
 Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 
-- [ ] Confirm whether initial chronological development starts June 1, 2021.
+- [ ] Detect the earliest reliably reconstructable start from available event, relationship, and market data; use no fixed calendar cutoff.
 - [ ] Phase 1: Build isolated storage for every research category and verify selective deletion without touching shared daily bars or P&L.
 - [ ] Phase 2: Build free-source ingestion, historical events, dynamic ticker discovery, and time-scoped company relationships.
 - [ ] Phase 3: Implement Version 0, Company Role → League → Event inheritance, and independently recommended holding horizons.
