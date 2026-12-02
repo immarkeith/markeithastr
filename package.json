@@ -8,7 +8,8 @@
     "build": "tsc --noEmit",
     "test": "vitest run",
     "data:verify": "tsx scripts/market-data.ts verify",
-    "data:catch-up": "tsx scripts/market-data.ts catch-up"
+    "data:catch-up": "tsx scripts/market-data.ts catch-up",
+    "data:daily": "tsx scripts/market-data.ts daily"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0"

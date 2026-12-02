@@ -1,0 +1,5 @@
+{
+  "buildCommand": "bun run build:dev",
+  "outputDirectory": "dist",
+  "crons": [{ "path": "/api/market-data/daily", "schedule": "30 21 * * 1-5" }]
+}

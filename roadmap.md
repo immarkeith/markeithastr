@@ -8,7 +8,8 @@
 - [x] Step 3: Add per-ticker gap detection, durable gap status and bounded multi-session backfill.
 - [x] Step 4: Run the initial catch-up through 2026-12-01 and verify 3,254,980 rows, 2,417 tickers and zero unresolved gaps.
 - [x] Save the SEC EDGAR identification and TheSportsDB public key; generate the missing cron secret.
-- [ ] Step 5 (next): Add the secured automated post-close schedule and manual run controls.
+- [x] Step 5: Secured Vercel Cron (21:30 UTC weekdays) plus GitHub Actions backup and manual run.
+- [ ] Confirm the first automated run after the user adds Vercel/GitHub variables.
 
 ## Later rebuild stages
 

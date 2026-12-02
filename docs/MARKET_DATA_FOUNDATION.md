@@ -54,3 +54,12 @@ live key only for market-data reads; they never call Alpaca's order endpoints.
 
 The first catch-up is step 4 of the foundation. Automated scheduling is deliberately left
 for step 5, after the initial result and audit counts have been verified.
+
+## Step 5: automated schedule
+
+- **Vercel Cron** calls `/api/market-data/daily` at 21:30 UTC on weekdays (16:30 EST / 17:30 EDT).
+  It requires `Authorization: Bearer $CRON_SECRET`; anything else gets 401.
+- **GitHub Actions** (`Daily bars backup sync`) runs at 22:30 UTC on weekdays and has a manual
+  "Run workflow" button with optional start/end dates.
+- Both catch up every missed session since the last stored date, so holidays, missed days and
+  double runs are harmless.
