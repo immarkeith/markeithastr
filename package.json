@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:dev": "rm -rf dist && mkdir -p dist && cp -R public/. dist/",
     "build": "tsc --noEmit",
     "test": "vitest run",
     "data:verify": "tsx scripts/market-data.ts verify",
