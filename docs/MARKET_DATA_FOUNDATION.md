@@ -9,6 +9,18 @@ At the clean-slate rebuild, `daily_bars` contains **3,247,828 rows**, **2,417 ti
 from **2020-07-27 through 2026-11-25**. Its primary key is `(ticker, bar_date)` and it
 also has a `bar_date` lookup index. No historical rows are replaced by synthetic data.
 
+## Verified initial catch-up
+
+The first live-data catch-up completed through **2026-12-01**. It downloaded the
+2026-11-27 early close, 2026-11-30 and 2026-12-01 sessions:
+
+- **7,152 new bars** stored; final total **3,254,980 rows** across **2,417 tickers**.
+- Per-session totals: 2,403 bars on November 27, 2,403 on November 30 and 2,346 on December 1.
+- **99 ticker/session absences** were explicitly confirmed by Alpaca and recorded as
+  `verified_no_bar`; no prices were fabricated for them.
+- **0 unresolved gaps and 0 failed batches**. The audit run is
+  `40c99d2c-1497-4c47-801a-bab3def89555`.
+
 ## Catch-up behavior
 
 1. Read the saved baseline and begin after its latest session (or use an explicit range).

@@ -2,6 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import { AlpacaMarketDataClient } from "./alpaca";
 
 describe("Alpaca daily bars", () => {
+  it("reads the exchange calendar array with early-close times", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(Response.json([
+      { date: "2026-11-27", open: "09:30", close: "13:00" },
+    ]));
+    const client = new AlpacaMarketDataClient({ keyId: "id", secretKey: "secret", fetchImpl });
+    await expect(client.getCalendar("2026-11-26", "2026-11-30")).resolves.toEqual([
+      { date: "2026-11-27", open: "09:30", close: "13:00" },
+    ]);
+  });
+
   it("uses raw IEX daily bars and maps their real values without synthesis", async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
       bars: {

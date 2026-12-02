@@ -15,10 +15,6 @@ interface BarsPage {
   next_page_token: string | null;
 }
 
-interface CalendarResponse {
-  calendar: Array<{ date: string; open: string; close: string }>;
-}
-
 export interface AlpacaOptions {
   keyId: string;
   secretKey: string;
@@ -100,8 +96,8 @@ export class AlpacaMarketDataClient {
   async getCalendar(start: string, end: string): Promise<MarketSession[]> {
     assertDateString(start, "calendar start");
     assertDateString(end, "calendar end");
-    const response = await this.request<CalendarResponse>(this.tradingBaseUrl, "/v2/calendar", new URLSearchParams({ start, end }));
-    return response.calendar.map(({ date, open, close }) => ({ date, open, close }));
+    const response = await this.request<MarketSession[]>(this.tradingBaseUrl, "/v2/calendar", new URLSearchParams({ start, end }));
+    return response.map(({ date, open, close }) => ({ date, open, close }));
   }
 
   async getDailyBars(
