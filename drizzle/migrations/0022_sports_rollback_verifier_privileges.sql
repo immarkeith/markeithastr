@@ -1,0 +1,3 @@
+ALTER FUNCTION public.sports_verify_storage() SECURITY DEFINER;
+ALTER FUNCTION public.sports_verify_storage() SET search_path = public, pg_temp;
+COMMENT ON FUNCTION public.sports_verify_storage() IS 'Service-only, no-input, rollback-only storage verifier. Owner privileges exercise immutable triggers without expanding service_role P&L write permissions. Fixed category allowlist; never writes shared market or live tables.';

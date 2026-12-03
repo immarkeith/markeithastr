@@ -148,6 +148,27 @@
       "when": 1796084657712,
       "tag": "0020_market_data_verification_timeout",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796263097114,
+      "tag": "0021_sports_isolated_storage",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796263127948,
+      "tag": "0022_sports_rollback_verifier_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796263358985,
+      "tag": "0023_sports_private_access_verification",
+      "breakpoints": true
     }
   ]
 }

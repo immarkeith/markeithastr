@@ -9,7 +9,10 @@
     "test": "vitest run",
     "data:verify": "tsx scripts/market-data.ts verify",
     "data:catch-up": "tsx scripts/market-data.ts catch-up",
-    "data:daily": "tsx scripts/market-data.ts daily"
+    "data:daily": "tsx scripts/market-data.ts daily",
+    "sports:report": "tsx scripts/sports-storage.ts report",
+    "sports:verify": "tsx scripts/sports-storage.ts verify",
+    "sports:cleanup": "tsx scripts/sports-storage.ts cleanup"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0"

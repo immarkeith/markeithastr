@@ -15,7 +15,7 @@
 Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 
 - [ ] Detect the earliest reliably reconstructable start from available event, relationship, and market data; use no fixed calendar cutoff.
-- [ ] Phase 1: Build isolated storage for every research category and verify selective deletion without touching shared daily bars or P&L.
+- [x] Phase 1: Build isolated storage for every research category, private access, category reporting, explicit cleanup commands, and a rollback-only deletion/idempotency verification matrix without touching shared daily bars or P&L. Verified all 14 categories, 13 independent deletion cases and 26 tests; no research fixtures retained.
 - [ ] Phase 2: Build free-source ingestion, historical events, dynamic ticker discovery, and time-scoped company relationships.
 - [ ] Phase 3: Implement Version 0, Company Role → League → Event inheritance, and independently recommended holding horizons.
 - [ ] Phase 4: Reconcile a small point-in-time chronological replay, including immutable daily mathematical P&L.

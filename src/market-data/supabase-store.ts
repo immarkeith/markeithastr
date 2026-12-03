@@ -109,7 +109,7 @@ export class SupabaseMarketDataStore implements MarketDataStore {
         verified_no_bar: summary.verifiedNoBar,
         unresolved_gaps: summary.unresolvedGaps,
         error_count: summary.errorCount,
-        details: (summary.details ?? {}) as Json,
+        details: (summary.details ?? {}) as NonNullable<Json>,
         finished_at: new Date().toISOString(),
       })
       .eq("id", id);

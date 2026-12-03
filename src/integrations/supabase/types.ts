@@ -69,6 +69,7 @@ export type Database = {
           weight_volatility_quality: number
           weight_volume: number
         }
+        ComputedFields: never
         Insert: {
           active_strategy_id?: string | null
           auto_daily_loss_limit?: number
@@ -183,28 +184,29 @@ export type Database = {
         Row: {
           cadence: string
           checked_at: string
-          discrepancies: Json
+          discrepancies: NonNullable<Json>
           id: string
           overall_verdict: string
-          pillars: Json
+          pillars: NonNullable<Json>
           summary: string | null
         }
+        ComputedFields: never
         Insert: {
           cadence: string
           checked_at?: string
-          discrepancies?: Json
+          discrepancies?: NonNullable<Json>
           id?: string
           overall_verdict: string
-          pillars: Json
+          pillars: NonNullable<Json>
           summary?: string | null
         }
         Update: {
           cadence?: string
           checked_at?: string
-          discrepancies?: Json
+          discrepancies?: NonNullable<Json>
           id?: string
           overall_verdict?: string
-          pillars?: Json
+          pillars?: NonNullable<Json>
           summary?: string | null
         }
         Relationships: []
@@ -212,69 +214,70 @@ export type Database = {
       backup_tests: {
         Row: {
           created_at: string
-          discoveries: Json
+          discoveries: NonNullable<Json>
           edge: number | null
-          entry_conditions: Json
+          entry_conditions: NonNullable<Json>
           escalate: boolean
-          exit_conditions: Json
-          failed: Json
+          exit_conditions: NonNullable<Json>
+          failed: NonNullable<Json>
           formula_version: string
-          horizons: Json
+          horizons: NonNullable<Json>
           id: string
           lane: string
-          market_conditions: Json
+          market_conditions: NonNullable<Json>
           note: string | null
-          params: Json
-          picks: Json
-          problems: Json
+          params: NonNullable<Json>
+          picks: NonNullable<Json>
+          problems: NonNullable<Json>
           repeatable: boolean
           researcher_name: string
           test_date: string
-          worked: Json
+          worked: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          discoveries?: Json
+          discoveries?: NonNullable<Json>
           edge?: number | null
-          entry_conditions?: Json
+          entry_conditions?: NonNullable<Json>
           escalate?: boolean
-          exit_conditions?: Json
-          failed?: Json
+          exit_conditions?: NonNullable<Json>
+          failed?: NonNullable<Json>
           formula_version: string
-          horizons?: Json
+          horizons?: NonNullable<Json>
           id?: string
           lane: string
-          market_conditions?: Json
+          market_conditions?: NonNullable<Json>
           note?: string | null
-          params?: Json
-          picks?: Json
-          problems?: Json
+          params?: NonNullable<Json>
+          picks?: NonNullable<Json>
+          problems?: NonNullable<Json>
           repeatable?: boolean
           researcher_name: string
           test_date: string
-          worked?: Json
+          worked?: NonNullable<Json>
         }
         Update: {
           created_at?: string
-          discoveries?: Json
+          discoveries?: NonNullable<Json>
           edge?: number | null
-          entry_conditions?: Json
+          entry_conditions?: NonNullable<Json>
           escalate?: boolean
-          exit_conditions?: Json
-          failed?: Json
+          exit_conditions?: NonNullable<Json>
+          failed?: NonNullable<Json>
           formula_version?: string
-          horizons?: Json
+          horizons?: NonNullable<Json>
           id?: string
           lane?: string
-          market_conditions?: Json
+          market_conditions?: NonNullable<Json>
           note?: string | null
-          params?: Json
-          picks?: Json
-          problems?: Json
+          params?: NonNullable<Json>
+          picks?: NonNullable<Json>
+          problems?: NonNullable<Json>
           repeatable?: boolean
           researcher_name?: string
           test_date?: string
-          worked?: Json
+          worked?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -286,6 +289,7 @@ export type Database = {
           revision: number
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -317,40 +321,41 @@ export type Database = {
           data_fingerprint: string
           evidence_state: string | null
           formula_type: string | null
-          holdout_metrics: Json
+          holdout_metrics: NonNullable<Json>
           id: string
           is_active: boolean
           methodology: string | null
-          parameters: Json
+          parameters: NonNullable<Json>
           provenance: Json | null
           qualification_reason: string
-          regime_metrics: Json
-          result: Json
+          regime_metrics: NonNullable<Json>
+          result: NonNullable<Json>
           status: string
           ticker: string
-          training_metrics: Json
-          validation_metrics: Json
+          training_metrics: NonNullable<Json>
+          validation_metrics: NonNullable<Json>
           version: number
         }
+        ComputedFields: never
         Insert: {
           best_horizon_days?: number | null
           created_at?: string
           data_fingerprint: string
           evidence_state?: string | null
           formula_type?: string | null
-          holdout_metrics?: Json
+          holdout_metrics?: NonNullable<Json>
           id?: string
           is_active?: boolean
           methodology?: string | null
-          parameters?: Json
+          parameters?: NonNullable<Json>
           provenance?: Json | null
           qualification_reason: string
-          regime_metrics?: Json
-          result: Json
+          regime_metrics?: NonNullable<Json>
+          result: NonNullable<Json>
           status: string
           ticker: string
-          training_metrics?: Json
-          validation_metrics?: Json
+          training_metrics?: NonNullable<Json>
+          validation_metrics?: NonNullable<Json>
           version?: number
         }
         Update: {
@@ -359,19 +364,19 @@ export type Database = {
           data_fingerprint?: string
           evidence_state?: string | null
           formula_type?: string | null
-          holdout_metrics?: Json
+          holdout_metrics?: NonNullable<Json>
           id?: string
           is_active?: boolean
           methodology?: string | null
-          parameters?: Json
+          parameters?: NonNullable<Json>
           provenance?: Json | null
           qualification_reason?: string
-          regime_metrics?: Json
-          result?: Json
+          regime_metrics?: NonNullable<Json>
+          result?: NonNullable<Json>
           status?: string
           ticker?: string
-          training_metrics?: Json
-          validation_metrics?: Json
+          training_metrics?: NonNullable<Json>
+          validation_metrics?: NonNullable<Json>
           version?: number
         }
         Relationships: []
@@ -382,6 +387,7 @@ export type Database = {
           revision: number
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           active_model_id?: string | null
           revision?: number
@@ -406,21 +412,22 @@ export type Database = {
         Row: {
           created_at: string
           event: string
-          evidence: Json
+          evidence: NonNullable<Json>
           id: string
           run_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event: string
-          evidence?: Json
+          evidence?: NonNullable<Json>
           id?: string
           run_id: string
         }
         Update: {
           created_at?: string
           event?: string
-          evidence?: Json
+          evidence?: NonNullable<Json>
           id?: string
           run_id?: string
         }
@@ -442,6 +449,7 @@ export type Database = {
           methodology: string
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fingerprint: string
@@ -472,6 +480,7 @@ export type Database = {
           to_dollars: number
           to_stocks: number
         }
+        ComputedFields: never
         Insert: {
           capital: number
           created_at?: string
@@ -513,6 +522,7 @@ export type Database = {
           stocks_per_day: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           breach_days?: number
           created_at?: string
@@ -549,6 +559,7 @@ export type Database = {
           ticker: string
           volume: number
         }
+        ComputedFields: never
         Insert: {
           bar_date: string
           close: number
@@ -581,6 +592,7 @@ export type Database = {
           operation: string
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           after_sha?: string | null
           before_sha?: string | null
@@ -625,6 +637,7 @@ export type Database = {
           trigger: string
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           files_affected?: string[]
@@ -659,6 +672,7 @@ export type Database = {
           repaired: boolean
           state: string
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           component: string
@@ -688,6 +702,7 @@ export type Database = {
           step_name: string
           task_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -726,6 +741,7 @@ export type Database = {
           target_branch: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           deploy_workflow?: string | null
           deployment_enabled?: boolean
@@ -800,6 +816,7 @@ export type Database = {
           verification: Json | null
           verified_sha: string | null
         }
+        ComputedFields: never
         Insert: {
           actions_minutes?: number | null
           approved_at?: string | null
@@ -904,26 +921,27 @@ export type Database = {
         Row: {
           checked_at: string
           id: string
-          issues: Json
+          issues: NonNullable<Json>
           note: string | null
           ok: boolean
-          repairs: Json
+          repairs: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           id?: string
-          issues?: Json
+          issues?: NonNullable<Json>
           note?: string | null
           ok?: boolean
-          repairs?: Json
+          repairs?: NonNullable<Json>
         }
         Update: {
           checked_at?: string
           id?: string
-          issues?: Json
+          issues?: NonNullable<Json>
           note?: string | null
           ok?: boolean
-          repairs?: Json
+          repairs?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -933,6 +951,7 @@ export type Database = {
           id: number
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -947,64 +966,65 @@ export type Database = {
       }
       lead_tests: {
         Row: {
-          contributing_rules: Json
+          contributing_rules: NonNullable<Json>
           created_at: string
           edge: number | null
-          entry_conditions: Json
-          evidence: Json
-          exit_conditions: Json
-          factor_contributions: Json
-          horizons: Json
+          entry_conditions: NonNullable<Json>
+          evidence: NonNullable<Json>
+          exit_conditions: NonNullable<Json>
+          factor_contributions: NonNullable<Json>
+          horizons: NonNullable<Json>
           id: string
-          losing_conditions: Json
-          market_conditions: Json
+          losing_conditions: NonNullable<Json>
+          market_conditions: NonNullable<Json>
           master_version: string
           note: string | null
-          params: Json
-          picks: Json
+          params: NonNullable<Json>
+          picks: NonNullable<Json>
           test_date: string
           verdict: string
-          winning_conditions: Json
+          winning_conditions: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
-          contributing_rules?: Json
+          contributing_rules?: NonNullable<Json>
           created_at?: string
           edge?: number | null
-          entry_conditions?: Json
-          evidence?: Json
-          exit_conditions?: Json
-          factor_contributions?: Json
-          horizons?: Json
+          entry_conditions?: NonNullable<Json>
+          evidence?: NonNullable<Json>
+          exit_conditions?: NonNullable<Json>
+          factor_contributions?: NonNullable<Json>
+          horizons?: NonNullable<Json>
           id?: string
-          losing_conditions?: Json
-          market_conditions?: Json
+          losing_conditions?: NonNullable<Json>
+          market_conditions?: NonNullable<Json>
           master_version: string
           note?: string | null
-          params?: Json
-          picks?: Json
+          params?: NonNullable<Json>
+          picks?: NonNullable<Json>
           test_date: string
           verdict: string
-          winning_conditions?: Json
+          winning_conditions?: NonNullable<Json>
         }
         Update: {
-          contributing_rules?: Json
+          contributing_rules?: NonNullable<Json>
           created_at?: string
           edge?: number | null
-          entry_conditions?: Json
-          evidence?: Json
-          exit_conditions?: Json
-          factor_contributions?: Json
-          horizons?: Json
+          entry_conditions?: NonNullable<Json>
+          evidence?: NonNullable<Json>
+          exit_conditions?: NonNullable<Json>
+          factor_contributions?: NonNullable<Json>
+          horizons?: NonNullable<Json>
           id?: string
-          losing_conditions?: Json
-          market_conditions?: Json
+          losing_conditions?: NonNullable<Json>
+          market_conditions?: NonNullable<Json>
           master_version?: string
           note?: string | null
-          params?: Json
-          picks?: Json
+          params?: NonNullable<Json>
+          picks?: NonNullable<Json>
           test_date?: string
           verdict?: string
-          winning_conditions?: Json
+          winning_conditions?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1020,6 +1040,7 @@ export type Database = {
           strategy_id: string | null
           trade_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           available_on?: string
@@ -1070,6 +1091,7 @@ export type Database = {
           status: string
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           bar_date: string
@@ -1096,7 +1118,7 @@ export type Database = {
         Row: {
           bars_received: number
           bars_written: number
-          details: Json
+          details: NonNullable<Json>
           error_count: number
           expected_sessions: number
           finished_at: string | null
@@ -1111,10 +1133,11 @@ export type Database = {
           unresolved_gaps: number
           verified_no_bar: number
         }
+        ComputedFields: never
         Insert: {
           bars_received?: number
           bars_written?: number
-          details?: Json
+          details?: NonNullable<Json>
           error_count?: number
           expected_sessions?: number
           finished_at?: string | null
@@ -1132,7 +1155,7 @@ export type Database = {
         Update: {
           bars_received?: number
           bars_written?: number
-          details?: Json
+          details?: NonNullable<Json>
           error_count?: number
           expected_sessions?: number
           finished_at?: string | null
@@ -1166,6 +1189,7 @@ export type Database = {
           ticker: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           accession: string
           category: string
@@ -1202,46 +1226,47 @@ export type Database = {
       }
       master_formula_versions: {
         Row: {
-          after_performance: Json
-          before_performance: Json
+          after_performance: NonNullable<Json>
+          before_performance: NonNullable<Json>
           change_summary: string
           created_at: string
           discovered_by: string | null
-          evidence: Json
+          evidence: NonNullable<Json>
           id: string
-          params: Json
+          params: NonNullable<Json>
           reason: string
-          rules: Json
+          rules: NonNullable<Json>
           skeptic_note: string | null
           tests: number
           version: string
         }
+        ComputedFields: never
         Insert: {
-          after_performance?: Json
-          before_performance?: Json
+          after_performance?: NonNullable<Json>
+          before_performance?: NonNullable<Json>
           change_summary: string
           created_at?: string
           discovered_by?: string | null
-          evidence?: Json
+          evidence?: NonNullable<Json>
           id?: string
-          params?: Json
+          params?: NonNullable<Json>
           reason: string
-          rules?: Json
+          rules?: NonNullable<Json>
           skeptic_note?: string | null
           tests?: number
           version: string
         }
         Update: {
-          after_performance?: Json
-          before_performance?: Json
+          after_performance?: NonNullable<Json>
+          before_performance?: NonNullable<Json>
           change_summary?: string
           created_at?: string
           discovered_by?: string | null
-          evidence?: Json
+          evidence?: NonNullable<Json>
           id?: string
-          params?: Json
+          params?: NonNullable<Json>
           reason?: string
-          rules?: Json
+          rules?: NonNullable<Json>
           skeptic_note?: string | null
           tests?: number
           version?: string
@@ -1256,7 +1281,7 @@ export type Database = {
           confirmations: number
           created_at: string
           discovered_by: string
-          evidence: Json
+          evidence: NonNullable<Json>
           factor: string | null
           failures: number
           filter_key: string | null
@@ -1274,6 +1299,7 @@ export type Database = {
           updated_at: string
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           band_high?: number | null
           band_low?: number | null
@@ -1281,7 +1307,7 @@ export type Database = {
           confirmations?: number
           created_at?: string
           discovered_by: string
-          evidence?: Json
+          evidence?: NonNullable<Json>
           factor?: string | null
           failures?: number
           filter_key?: string | null
@@ -1306,7 +1332,7 @@ export type Database = {
           confirmations?: number
           created_at?: string
           discovered_by?: string
-          evidence?: Json
+          evidence?: NonNullable<Json>
           factor?: string | null
           failures?: number
           filter_key?: string | null
@@ -1334,7 +1360,7 @@ export type Database = {
           benchmark_return: number | null
           combined_score: number | null
           created_at: string
-          features: Json
+          features: NonNullable<Json>
           id: string
           model_version_id: string | null
           predicted_return: number | null
@@ -1344,6 +1370,7 @@ export type Database = {
           rf_prediction: number | null
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           actual_return?: number | null
           as_of_date: string
@@ -1351,7 +1378,7 @@ export type Database = {
           benchmark_return?: number | null
           combined_score?: number | null
           created_at?: string
-          features?: Json
+          features?: NonNullable<Json>
           id?: string
           model_version_id?: string | null
           predicted_return?: number | null
@@ -1368,7 +1395,7 @@ export type Database = {
           benchmark_return?: number | null
           combined_score?: number | null
           created_at?: string
-          features?: Json
+          features?: NonNullable<Json>
           id?: string
           model_version_id?: string | null
           predicted_return?: number | null
@@ -1392,14 +1419,14 @@ export type Database = {
         Row: {
           created_at: string
           data_version: string | null
-          feature_importance: Json
+          feature_importance: NonNullable<Json>
           feature_set_version: string
           holding_days: number
           id: string
           kind: string
-          metrics: Json
+          metrics: NonNullable<Json>
           notes: string | null
-          params: Json
+          params: NonNullable<Json>
           target: string
           test_end: string | null
           test_start: string | null
@@ -1408,17 +1435,18 @@ export type Database = {
           trained_at: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_version?: string | null
-          feature_importance?: Json
+          feature_importance?: NonNullable<Json>
           feature_set_version?: string
           holding_days?: number
           id?: string
           kind?: string
-          metrics?: Json
+          metrics?: NonNullable<Json>
           notes?: string | null
-          params?: Json
+          params?: NonNullable<Json>
           target?: string
           test_end?: string | null
           test_start?: string | null
@@ -1430,14 +1458,14 @@ export type Database = {
         Update: {
           created_at?: string
           data_version?: string | null
-          feature_importance?: Json
+          feature_importance?: NonNullable<Json>
           feature_set_version?: string
           holding_days?: number
           id?: string
           kind?: string
-          metrics?: Json
+          metrics?: NonNullable<Json>
           notes?: string | null
-          params?: Json
+          params?: NonNullable<Json>
           target?: string
           test_end?: string | null
           test_start?: string | null
@@ -1456,13 +1484,14 @@ export type Database = {
           dedupe_key: string | null
           id: string
           kind: string
-          meta: Json
+          meta: NonNullable<Json>
           pushed_at: string | null
           read_at: string | null
           severity: string
           ticker: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           action?: string | null
           body: string
@@ -1470,7 +1499,7 @@ export type Database = {
           dedupe_key?: string | null
           id?: string
           kind: string
-          meta?: Json
+          meta?: NonNullable<Json>
           pushed_at?: string | null
           read_at?: string | null
           severity?: string
@@ -1484,7 +1513,7 @@ export type Database = {
           dedupe_key?: string | null
           id?: string
           kind?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           pushed_at?: string | null
           read_at?: string | null
           severity?: string
@@ -1508,6 +1537,7 @@ export type Database = {
           strategy_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           breach_days?: number
           created_at?: string
@@ -1557,6 +1587,7 @@ export type Database = {
           last_sent_at: string | null
           p256dh: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -1586,33 +1617,34 @@ export type Database = {
           confidence: number | null
           created_at: string
           decided_at: string | null
-          evidence: Json
+          evidence: NonNullable<Json>
           expected_improvement: number | null
           hypothesis: string
           id: string
           name: string
-          params: Json
+          params: NonNullable<Json>
           robustness: number | null
           status: string
           updated_at: string
-          warnings: Json
+          warnings: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           base_version?: string | null
           change_summary?: string
           confidence?: number | null
           created_at?: string
           decided_at?: string | null
-          evidence?: Json
+          evidence?: NonNullable<Json>
           expected_improvement?: number | null
           hypothesis?: string
           id?: string
           name: string
-          params?: Json
+          params?: NonNullable<Json>
           robustness?: number | null
           status?: string
           updated_at?: string
-          warnings?: Json
+          warnings?: NonNullable<Json>
         }
         Update: {
           base_version?: string | null
@@ -1620,16 +1652,16 @@ export type Database = {
           confidence?: number | null
           created_at?: string
           decided_at?: string | null
-          evidence?: Json
+          evidence?: NonNullable<Json>
           expected_improvement?: number | null
           hypothesis?: string
           id?: string
           name?: string
-          params?: Json
+          params?: NonNullable<Json>
           robustness?: number | null
           status?: string
           updated_at?: string
-          warnings?: Json
+          warnings?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1641,7 +1673,7 @@ export type Database = {
           engine_version: string
           lane: string
           ranked_count: number
-          runners_up: Json
+          runners_up: NonNullable<Json>
           score: number | null
           selected_at: string
           selection_close: number | null
@@ -1649,6 +1681,7 @@ export type Database = {
           ticker: string | null
           universe_basis: string
         }
+        ComputedFields: never
         Insert: {
           comparable_universe: number
           created_at?: string
@@ -1656,7 +1689,7 @@ export type Database = {
           engine_version: string
           lane: string
           ranked_count: number
-          runners_up?: Json
+          runners_up?: NonNullable<Json>
           score?: number | null
           selected_at: string
           selection_close?: number | null
@@ -1671,7 +1704,7 @@ export type Database = {
           engine_version?: string
           lane?: string
           ranked_count?: number
-          runners_up?: Json
+          runners_up?: NonNullable<Json>
           score?: number | null
           selected_at?: string
           selection_close?: number | null
@@ -1693,6 +1726,7 @@ export type Database = {
           signature: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           edge?: number | null
@@ -1724,33 +1758,34 @@ export type Database = {
           confidence: number | null
           created_at: string
           edge: number | null
-          evidence: Json
+          evidence: NonNullable<Json>
           generation: number
           hypothesis: string
           id: string
           lane: string
           lead_note: string | null
           name: string
-          objections: Json
-          params: Json
+          objections: NonNullable<Json>
+          params: NonNullable<Json>
           robustness: number | null
           verdict: string
         }
+        ComputedFields: never
         Insert: {
           adopted?: boolean
           change_summary?: string
           confidence?: number | null
           created_at?: string
           edge?: number | null
-          evidence?: Json
+          evidence?: NonNullable<Json>
           generation?: number
           hypothesis?: string
           id?: string
           lane: string
           lead_note?: string | null
           name: string
-          objections?: Json
-          params?: Json
+          objections?: NonNullable<Json>
+          params?: NonNullable<Json>
           robustness?: number | null
           verdict?: string
         }
@@ -1760,15 +1795,15 @@ export type Database = {
           confidence?: number | null
           created_at?: string
           edge?: number | null
-          evidence?: Json
+          evidence?: NonNullable<Json>
           generation?: number
           hypothesis?: string
           id?: string
           lane?: string
           lead_note?: string | null
           name?: string
-          objections?: Json
-          params?: Json
+          objections?: NonNullable<Json>
+          params?: NonNullable<Json>
           robustness?: number | null
           verdict?: string
         }
@@ -1782,8 +1817,8 @@ export type Database = {
           evaluate_on: string
           evaluated_at: string | null
           exit_price: number | null
-          factors: Json
-          formula: Json
+          factors: NonNullable<Json>
+          formula: NonNullable<Json>
           formula_version: string | null
           horizon: string
           id: string
@@ -1799,6 +1834,7 @@ export type Database = {
           successful: boolean | null
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           benchmark_return_pct?: number | null
           created_at?: string
@@ -1806,8 +1842,8 @@ export type Database = {
           evaluate_on: string
           evaluated_at?: string | null
           exit_price?: number | null
-          factors?: Json
-          formula?: Json
+          factors?: NonNullable<Json>
+          formula?: NonNullable<Json>
           formula_version?: string | null
           horizon: string
           id?: string
@@ -1830,8 +1866,8 @@ export type Database = {
           evaluate_on?: string
           evaluated_at?: string | null
           exit_price?: number | null
-          factors?: Json
-          formula?: Json
+          factors?: NonNullable<Json>
+          formula?: NonNullable<Json>
           formula_version?: string | null
           horizon?: string
           id?: string
@@ -1865,7 +1901,7 @@ export type Database = {
           edge: number | null
           experiment_no: number
           generation: number
-          horizons: Json
+          horizons: NonNullable<Json>
           id: string
           lane: string
           new_value: string
@@ -1873,6 +1909,7 @@ export type Database = {
           result: string
           variable: string
         }
+        ComputedFields: never
         Insert: {
           accepted?: boolean
           conclusion?: string
@@ -1880,7 +1917,7 @@ export type Database = {
           edge?: number | null
           experiment_no?: number
           generation?: number
-          horizons?: Json
+          horizons?: NonNullable<Json>
           id?: string
           lane: string
           new_value?: string
@@ -1895,7 +1932,7 @@ export type Database = {
           edge?: number | null
           experiment_no?: number
           generation?: number
-          horizons?: Json
+          horizons?: NonNullable<Json>
           id?: string
           lane?: string
           new_value?: string
@@ -1907,28 +1944,29 @@ export type Database = {
       }
       research_runs: {
         Row: {
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           id: string
           kind: string
-          summary: Json
-          warnings: Json
+          summary: NonNullable<Json>
+          warnings: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           kind?: string
-          summary?: Json
-          warnings?: Json
+          summary?: NonNullable<Json>
+          warnings?: NonNullable<Json>
         }
         Update: {
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           kind?: string
-          summary?: Json
-          warnings?: Json
+          summary?: NonNullable<Json>
+          warnings?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1949,6 +1987,7 @@ export type Database = {
           status: string
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           benchmark_return_pct?: number | null
           created_at?: string
@@ -2021,6 +2060,7 @@ export type Database = {
           win_rate_in: number | null
           win_rate_out: number | null
         }
+        ComputedFields: never
         Insert: {
           avg_return_in?: number | null
           avg_return_out?: number | null
@@ -2095,6 +2135,7 @@ export type Database = {
           session_date: string
           strategy_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action?: string | null
           created_at?: string
@@ -2126,10 +2167,10 @@ export type Database = {
       researcher_examples: {
         Row: {
           benchmark_return_pct: number | null
-          conditions: Json
+          conditions: NonNullable<Json>
           created_at: string
           example_date: string
-          factors: Json
+          factors: NonNullable<Json>
           horizon: string
           id: string
           lane: string
@@ -2142,12 +2183,13 @@ export type Database = {
           successful: boolean | null
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           benchmark_return_pct?: number | null
-          conditions?: Json
+          conditions?: NonNullable<Json>
           created_at?: string
           example_date: string
-          factors?: Json
+          factors?: NonNullable<Json>
           horizon: string
           id?: string
           lane: string
@@ -2162,10 +2204,10 @@ export type Database = {
         }
         Update: {
           benchmark_return_pct?: number | null
-          conditions?: Json
+          conditions?: NonNullable<Json>
           created_at?: string
           example_date?: string
-          factors?: Json
+          factors?: NonNullable<Json>
           horizon?: string
           id?: string
           lane?: string
@@ -2187,6 +2229,7 @@ export type Database = {
           revision: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           formula_id: string
           lane: string
@@ -2214,29 +2257,30 @@ export type Database = {
           created_at: string
           evaluated_sessions: number
           formula_id: string
-          formula_spec: Json
+          formula_spec: NonNullable<Json>
           hypothesis_name: string
           id: string
           lane: string
-          metrics_achieved: Json
+          metrics_achieved: NonNullable<Json>
           opportunities: number
-          regime_context: Json
+          regime_context: NonNullable<Json>
           rejection_reason: string
           resurrectable: boolean
           seasonal_niche: string | null
           target_holding_days: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           evaluated_sessions: number
           formula_id: string
-          formula_spec: Json
+          formula_spec: NonNullable<Json>
           hypothesis_name: string
           id?: string
           lane: string
-          metrics_achieved: Json
+          metrics_achieved: NonNullable<Json>
           opportunities: number
-          regime_context: Json
+          regime_context: NonNullable<Json>
           rejection_reason: string
           resurrectable?: boolean
           seasonal_niche?: string | null
@@ -2246,13 +2290,13 @@ export type Database = {
           created_at?: string
           evaluated_sessions?: number
           formula_id?: string
-          formula_spec?: Json
+          formula_spec?: NonNullable<Json>
           hypothesis_name?: string
           id?: string
           lane?: string
-          metrics_achieved?: Json
+          metrics_achieved?: NonNullable<Json>
           opportunities?: number
-          regime_context?: Json
+          regime_context?: NonNullable<Json>
           rejection_reason?: string
           resurrectable?: boolean
           seasonal_niche?: string | null
@@ -2272,11 +2316,11 @@ export type Database = {
         Row: {
           created_at: string
           evaluation_start: string | null
-          formula_spec: Json
+          formula_spec: NonNullable<Json>
           id: string
-          in_sample_metrics: Json
+          in_sample_metrics: NonNullable<Json>
           lane: string
-          out_of_sample_metrics: Json
+          out_of_sample_metrics: NonNullable<Json>
           promoted_at: string | null
           promotion_policy: Json | null
           retired_at: string | null
@@ -2288,14 +2332,15 @@ export type Database = {
           version_number: number
           version_tag: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           evaluation_start?: string | null
-          formula_spec: Json
+          formula_spec: NonNullable<Json>
           id?: string
-          in_sample_metrics?: Json
+          in_sample_metrics?: NonNullable<Json>
           lane: string
-          out_of_sample_metrics?: Json
+          out_of_sample_metrics?: NonNullable<Json>
           promoted_at?: string | null
           promotion_policy?: Json | null
           retired_at?: string | null
@@ -2310,11 +2355,11 @@ export type Database = {
         Update: {
           created_at?: string
           evaluation_start?: string | null
-          formula_spec?: Json
+          formula_spec?: NonNullable<Json>
           id?: string
-          in_sample_metrics?: Json
+          in_sample_metrics?: NonNullable<Json>
           lane?: string
-          out_of_sample_metrics?: Json
+          out_of_sample_metrics?: NonNullable<Json>
           promoted_at?: string | null
           promotion_policy?: Json | null
           retired_at?: string | null
@@ -2331,7 +2376,7 @@ export type Database = {
       researcher_seasonality_patterns: {
         Row: {
           created_at: string
-          evidence: Json
+          evidence: NonNullable<Json>
           evidence_summary: string
           id: string
           identifier: string
@@ -2339,9 +2384,10 @@ export type Database = {
           pattern_type: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          evidence: Json
+          evidence: NonNullable<Json>
           evidence_summary: string
           id?: string
           identifier: string
@@ -2351,7 +2397,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          evidence?: Json
+          evidence?: NonNullable<Json>
           evidence_summary?: string
           id?: string
           identifier?: string
@@ -2372,7 +2418,7 @@ export type Database = {
       researchers: {
         Row: {
           best_edge: number | null
-          best_evidence: Json
+          best_evidence: NonNullable<Json>
           best_params: Json | null
           created_at: string
           enabled: boolean
@@ -2384,12 +2430,13 @@ export type Database = {
           last_run_at: string | null
           mission: string
           name: string
-          params: Json
+          params: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           best_edge?: number | null
-          best_evidence?: Json
+          best_evidence?: NonNullable<Json>
           best_params?: Json | null
           created_at?: string
           enabled?: boolean
@@ -2401,12 +2448,12 @@ export type Database = {
           last_run_at?: string | null
           mission?: string
           name: string
-          params?: Json
+          params?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           best_edge?: number | null
-          best_evidence?: Json
+          best_evidence?: NonNullable<Json>
           best_params?: Json | null
           created_at?: string
           enabled?: boolean
@@ -2418,7 +2465,7 @@ export type Database = {
           last_run_at?: string | null
           mission?: string
           name?: string
-          params?: Json
+          params?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -2434,6 +2481,7 @@ export type Database = {
           status: string
           universe_size: number
         }
+        ComputedFields: never
         Insert: {
           bars_as_of?: string | null
           created_at?: string
@@ -2459,7 +2507,7 @@ export type Database = {
       scan_scores: {
         Row: {
           close: number
-          factors: Json
+          factors: NonNullable<Json>
           id: string
           invalidation: string | null
           rank: number
@@ -2469,9 +2517,10 @@ export type Database = {
           ticker: string
           tradeable: boolean
         }
+        ComputedFields: never
         Insert: {
           close: number
-          factors?: Json
+          factors?: NonNullable<Json>
           id?: string
           invalidation?: string | null
           rank: number
@@ -2483,7 +2532,7 @@ export type Database = {
         }
         Update: {
           close?: number
-          factors?: Json
+          factors?: NonNullable<Json>
           id?: string
           invalidation?: string | null
           rank?: number
@@ -2503,6 +2552,384 @@ export type Database = {
           },
         ]
       }
+      sports_cleanup_audit: {
+        Row: {
+          category: string
+          created_at: string
+          deleted_count: number
+          id: string
+          reason: string
+          record_keys: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          deleted_count: number
+          id?: string
+          reason: string
+          record_keys: string[]
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          deleted_count?: number
+          id?: string
+          reason?: string
+          record_keys?: string[]
+        }
+        Relationships: []
+      }
+      sports_daily_pnl: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_entities: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_events: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_formula_rankings: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_formula_scores: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_formulas: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_holdings: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_relationships: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_score_components: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_source_evidence: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_source_runs: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_stock_evaluations: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_test_runs: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_universe_history: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
       strategies: {
         Row: {
           builtin: boolean
@@ -2510,15 +2937,16 @@ export type Database = {
           description: string
           id: string
           name: string
-          params: Json
+          params: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           builtin?: boolean
           created_at?: string
           description?: string
           id?: string
           name: string
-          params?: Json
+          params?: NonNullable<Json>
         }
         Update: {
           builtin?: boolean
@@ -2526,7 +2954,7 @@ export type Database = {
           description?: string
           id?: string
           name?: string
-          params?: Json
+          params?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -2546,7 +2974,7 @@ export type Database = {
           hold_days: number
           hold_horizon: string | null
           hold_target_date: string | null
-          horizon_history: Json
+          horizon_history: NonNullable<Json>
           id: string
           kept: number | null
           kind: string
@@ -2564,6 +2992,7 @@ export type Database = {
           strategy_id: string | null
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           auto_managed?: boolean
           broker_order_id?: string | null
@@ -2579,7 +3008,7 @@ export type Database = {
           hold_days?: number
           hold_horizon?: string | null
           hold_target_date?: string | null
-          horizon_history?: Json
+          horizon_history?: NonNullable<Json>
           id?: string
           kept?: number | null
           kind?: string
@@ -2612,7 +3041,7 @@ export type Database = {
           hold_days?: number
           hold_horizon?: string | null
           hold_target_date?: string | null
-          horizon_history?: Json
+          horizon_history?: NonNullable<Json>
           id?: string
           kept?: number | null
           kind?: string
@@ -2652,17 +3081,17 @@ export type Database = {
           data_source: string
           dedupe_key: string
           direction: string
-          entry_conditions: Json
-          exit_conditions: Json
-          formula: Json
+          entry_conditions: NonNullable<Json>
+          exit_conditions: NonNullable<Json>
+          formula: NonNullable<Json>
           history_end: string | null
           history_start: string | null
           id: string
           lane: string
-          limitations: Json
+          limitations: NonNullable<Json>
           lookback_sessions: number
           reason: string
-          results: Json
+          results: NonNullable<Json>
           sample_size: number
           scientist_name: string
           signal_at: string
@@ -2672,6 +3101,7 @@ export type Database = {
           strategy_version: string
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           assistant_id: string
           backtest_version: string
@@ -2683,17 +3113,17 @@ export type Database = {
           data_source?: string
           dedupe_key: string
           direction: string
-          entry_conditions?: Json
-          exit_conditions?: Json
-          formula?: Json
+          entry_conditions?: NonNullable<Json>
+          exit_conditions?: NonNullable<Json>
+          formula?: NonNullable<Json>
           history_end?: string | null
           history_start?: string | null
           id?: string
           lane: string
-          limitations?: Json
+          limitations?: NonNullable<Json>
           lookback_sessions?: number
           reason?: string
-          results?: Json
+          results?: NonNullable<Json>
           sample_size?: number
           scientist_name: string
           signal_at?: string
@@ -2714,17 +3144,17 @@ export type Database = {
           data_source?: string
           dedupe_key?: string
           direction?: string
-          entry_conditions?: Json
-          exit_conditions?: Json
-          formula?: Json
+          entry_conditions?: NonNullable<Json>
+          exit_conditions?: NonNullable<Json>
+          formula?: NonNullable<Json>
           history_end?: string | null
           history_start?: string | null
           id?: string
           lane?: string
-          limitations?: Json
+          limitations?: NonNullable<Json>
           lookback_sessions?: number
           reason?: string
-          results?: Json
+          results?: NonNullable<Json>
           sample_size?: number
           scientist_name?: string
           signal_at?: string
@@ -2747,6 +3177,7 @@ export type Database = {
           ticker: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           best_pick_ever?: boolean
@@ -2775,7 +3206,7 @@ export type Database = {
     }
     Functions: {
       bar_dates_present: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           bar_date: string
           ticker_count: number
@@ -2884,11 +3315,11 @@ export type Database = {
         Returns: {
           created_at: string
           evaluation_start: string | null
-          formula_spec: Json
+          formula_spec: NonNullable<Json>
           id: string
-          in_sample_metrics: Json
+          in_sample_metrics: NonNullable<Json>
           lane: string
-          out_of_sample_metrics: Json
+          out_of_sample_metrics: NonNullable<Json>
           promoted_at: string | null
           promotion_policy: Json | null
           retired_at: string | null
@@ -2912,7 +3343,7 @@ export type Database = {
         Returns: boolean
       }
       market_data_baseline: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           first_date: string
           last_date: string
@@ -2921,7 +3352,7 @@ export type Database = {
         }[]
       }
       market_data_ticker_ranges: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           first_date: string
           last_date: string
@@ -2935,7 +3366,24 @@ export type Database = {
           ticker: string
         }[]
       }
-      sweep_stalled_engineer_tasks: { Args: never; Returns: number }
+      sports_cleanup_records: {
+        Args: { p_category: string; p_keys: string[]; p_reason: string }
+        Returns: number
+      }
+      sports_storage_access_check: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      sports_storage_report: { Args: Record<PropertyKey, never>; Returns: Json }
+      sports_storage_tables: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      sports_verify_storage: { Args: Record<PropertyKey, never>; Returns: Json }
+      sweep_stalled_engineer_tasks: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
