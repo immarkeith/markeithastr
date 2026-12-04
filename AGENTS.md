@@ -14,3 +14,6 @@
 - Sports storage appends evidence and rejects changed-input key collisions; mutable domain lifecycles must be introduced explicitly in later phases rather than overwriting history.
 - Manual Sports cleanup requires one allowlisted category, explicit bounded keys, a reason and matching confirmation; P&L and cleanup audits are immutable, and the deletion matrix runs only in a rolled-back fixture transaction.
 - Sports writers check an operator-supplied byte budget and pause rather than prune; category reports measure actual database/relation bytes without automatic cleanup.
+- Sports events keep their first first-seen timestamp; re-ingesting the same event never rewrites it, and free-tier truncation is recorded as `possibly_truncated` rather than treated as complete coverage.
+- Company relationships are stored only with a cited source and validity dates; never seed sponsorships or media deals from memory.
+- Version 0 overrides at league/event level require an evidence note; without enough prior reactions or current volume the outcome is no-signal.
