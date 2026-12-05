@@ -1,0 +1,1749 @@
+{
+  "schema_version": 1,
+  "key": "sports-history:marquee-calendar:v2",
+  "sources": [
+    {
+      "key": "sports-history:v2:source:2020-summer-olympics",
+      "url": "https://en.wikipedia.org/wiki/2020_Summer_Olympics",
+      "excerpt": "Secondary reference article (2020 Summer Olympics) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2021-kentucky-derby",
+      "url": "https://en.wikipedia.org/wiki/2021_Kentucky_Derby",
+      "excerpt": "Secondary reference article (2021 Kentucky Derby) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2021-major-league-baseball-season",
+      "url": "https://en.wikipedia.org/wiki/2021_Major_League_Baseball_season",
+      "excerpt": "Secondary reference article (2021 Major League Baseball season) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2021-nba-finals",
+      "url": "https://en.wikipedia.org/wiki/2021_NBA_Finals",
+      "excerpt": "Secondary reference article (2021 NBA Finals) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2021-ncaa-division-i-mens-basketball-tournament",
+      "url": "https://en.wikipedia.org/wiki/2021_NCAA_Division_I_men%27s_basketball_tournament",
+      "excerpt": "Secondary reference article (2021 NCAA Division I men's basketball tournament) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2021-ncaa-division-i-womens-basketball-tournament",
+      "url": "https://en.wikipedia.org/wiki/2021_NCAA_Division_I_women%27s_basketball_tournament",
+      "excerpt": "Secondary reference article (2021 NCAA Division I women's basketball tournament) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2021-nfl-draft",
+      "url": "https://en.wikipedia.org/wiki/2021_NFL_draft",
+      "excerpt": "Secondary reference article (2021 NFL draft) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2021-nfl-season",
+      "url": "https://en.wikipedia.org/wiki/2021_NFL_season",
+      "excerpt": "Secondary reference article (2021 NFL season) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2021-stanley-cup-final",
+      "url": "https://en.wikipedia.org/wiki/2021_Stanley_Cup_Final",
+      "excerpt": "Secondary reference article (2021 Stanley Cup Final) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2021-world-series",
+      "url": "https://en.wikipedia.org/wiki/2021_World_Series",
+      "excerpt": "Secondary reference article (2021 World Series) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2022-kentucky-derby",
+      "url": "https://en.wikipedia.org/wiki/2022_Kentucky_Derby",
+      "excerpt": "Secondary reference article (2022 Kentucky Derby) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2022-major-league-baseball-season",
+      "url": "https://en.wikipedia.org/wiki/2022_Major_League_Baseball_season",
+      "excerpt": "Secondary reference article (2022 Major League Baseball season) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2022-nba-finals",
+      "url": "https://en.wikipedia.org/wiki/2022_NBA_Finals",
+      "excerpt": "Secondary reference article (2022 NBA Finals) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2022-ncaa-division-i-mens-basketball-tournament",
+      "url": "https://en.wikipedia.org/wiki/2022_NCAA_Division_I_men%27s_basketball_tournament",
+      "excerpt": "Secondary reference article (2022 NCAA Division I men's basketball tournament) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2022-ncaa-division-i-womens-basketball-tournament",
+      "url": "https://en.wikipedia.org/wiki/2022_NCAA_Division_I_women%27s_basketball_tournament",
+      "excerpt": "Secondary reference article (2022 NCAA Division I women's basketball tournament) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2022-nfl-draft",
+      "url": "https://en.wikipedia.org/wiki/2022_NFL_draft",
+      "excerpt": "Secondary reference article (2022 NFL draft) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2022-nfl-season",
+      "url": "https://en.wikipedia.org/wiki/2022_NFL_season",
+      "excerpt": "Secondary reference article (2022 NFL season) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2022-stanley-cup-final",
+      "url": "https://en.wikipedia.org/wiki/2022_Stanley_Cup_Final",
+      "excerpt": "Secondary reference article (2022 Stanley Cup Final) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2022-winter-olympics",
+      "url": "https://en.wikipedia.org/wiki/2022_Winter_Olympics",
+      "excerpt": "Secondary reference article (2022 Winter Olympics) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2022-world-series",
+      "url": "https://en.wikipedia.org/wiki/2022_World_Series",
+      "excerpt": "Secondary reference article (2022 World Series) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2023-kentucky-derby",
+      "url": "https://en.wikipedia.org/wiki/2023_Kentucky_Derby",
+      "excerpt": "Secondary reference article (2023 Kentucky Derby) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2023-major-league-baseball-season",
+      "url": "https://en.wikipedia.org/wiki/2023_Major_League_Baseball_season",
+      "excerpt": "Secondary reference article (2023 Major League Baseball season) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2023-nba-finals",
+      "url": "https://en.wikipedia.org/wiki/2023_NBA_Finals",
+      "excerpt": "Secondary reference article (2023 NBA Finals) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2023-ncaa-division-i-mens-basketball-tournament",
+      "url": "https://en.wikipedia.org/wiki/2023_NCAA_Division_I_men%27s_basketball_tournament",
+      "excerpt": "Secondary reference article (2023 NCAA Division I men's basketball tournament) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2023-ncaa-division-i-womens-basketball-tournament",
+      "url": "https://en.wikipedia.org/wiki/2023_NCAA_Division_I_women%27s_basketball_tournament",
+      "excerpt": "Secondary reference article (2023 NCAA Division I women's basketball tournament) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2023-nfl-draft",
+      "url": "https://en.wikipedia.org/wiki/2023_NFL_draft",
+      "excerpt": "Secondary reference article (2023 NFL draft) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2023-nfl-season",
+      "url": "https://en.wikipedia.org/wiki/2023_NFL_season",
+      "excerpt": "Secondary reference article (2023 NFL season) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2023-stanley-cup-final",
+      "url": "https://en.wikipedia.org/wiki/2023_Stanley_Cup_Final",
+      "excerpt": "Secondary reference article (2023 Stanley Cup Final) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2023-world-series",
+      "url": "https://en.wikipedia.org/wiki/2023_World_Series",
+      "excerpt": "Secondary reference article (2023 World Series) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2024-kentucky-derby",
+      "url": "https://en.wikipedia.org/wiki/2024_Kentucky_Derby",
+      "excerpt": "Secondary reference article (2024 Kentucky Derby) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2024-major-league-baseball-season",
+      "url": "https://en.wikipedia.org/wiki/2024_Major_League_Baseball_season",
+      "excerpt": "Secondary reference article (2024 Major League Baseball season) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2024-nba-finals",
+      "url": "https://en.wikipedia.org/wiki/2024_NBA_Finals",
+      "excerpt": "Secondary reference article (2024 NBA Finals) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2024-ncaa-division-i-mens-basketball-tournament",
+      "url": "https://en.wikipedia.org/wiki/2024_NCAA_Division_I_men%27s_basketball_tournament",
+      "excerpt": "Secondary reference article (2024 NCAA Division I men's basketball tournament) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2024-ncaa-division-i-womens-basketball-tournament",
+      "url": "https://en.wikipedia.org/wiki/2024_NCAA_Division_I_women%27s_basketball_tournament",
+      "excerpt": "Secondary reference article (2024 NCAA Division I women's basketball tournament) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2024-nfl-draft",
+      "url": "https://en.wikipedia.org/wiki/2024_NFL_draft",
+      "excerpt": "Secondary reference article (2024 NFL draft) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2024-nfl-season",
+      "url": "https://en.wikipedia.org/wiki/2024_NFL_season",
+      "excerpt": "Secondary reference article (2024 NFL season) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2024-stanley-cup-final",
+      "url": "https://en.wikipedia.org/wiki/2024_Stanley_Cup_Final",
+      "excerpt": "Secondary reference article (2024 Stanley Cup Final) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2024-summer-olympics",
+      "url": "https://en.wikipedia.org/wiki/2024_Summer_Olympics",
+      "excerpt": "Secondary reference article (2024 Summer Olympics) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2024-world-series",
+      "url": "https://en.wikipedia.org/wiki/2024_World_Series",
+      "excerpt": "Secondary reference article (2024 World Series) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2025-kentucky-derby",
+      "url": "https://en.wikipedia.org/wiki/2025_Kentucky_Derby",
+      "excerpt": "Secondary reference article (2025 Kentucky Derby) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2025-major-league-baseball-season",
+      "url": "https://en.wikipedia.org/wiki/2025_Major_League_Baseball_season",
+      "excerpt": "Secondary reference article (2025 Major League Baseball season) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2025-nba-finals",
+      "url": "https://en.wikipedia.org/wiki/2025_NBA_Finals",
+      "excerpt": "Secondary reference article (2025 NBA Finals) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2025-ncaa-division-i-mens-basketball-tournament",
+      "url": "https://en.wikipedia.org/wiki/2025_NCAA_Division_I_men%27s_basketball_tournament",
+      "excerpt": "Secondary reference article (2025 NCAA Division I men's basketball tournament) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2025-ncaa-division-i-womens-basketball-tournament",
+      "url": "https://en.wikipedia.org/wiki/2025_NCAA_Division_I_women%27s_basketball_tournament",
+      "excerpt": "Secondary reference article (2025 NCAA Division I women's basketball tournament) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2025-nfl-draft",
+      "url": "https://en.wikipedia.org/wiki/2025_NFL_draft",
+      "excerpt": "Secondary reference article (2025 NFL draft) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2025-nfl-season",
+      "url": "https://en.wikipedia.org/wiki/2025_NFL_season",
+      "excerpt": "Secondary reference article (2025 NFL season) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2025-stanley-cup-final",
+      "url": "https://en.wikipedia.org/wiki/2025_Stanley_Cup_Final",
+      "excerpt": "Secondary reference article (2025 Stanley Cup Final) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2025-world-series",
+      "url": "https://en.wikipedia.org/wiki/2025_World_Series",
+      "excerpt": "Secondary reference article (2025 World Series) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:2026-winter-olympics",
+      "url": "https://en.wikipedia.org/wiki/2026_Winter_Olympics",
+      "excerpt": "Secondary reference article (2026 Winter Olympics) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:college-football-playoff-national-championship",
+      "url": "https://en.wikipedia.org/wiki/College_Football_Playoff_National_Championship",
+      "excerpt": "Secondary reference article (College Football Playoff National Championship) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:super-bowl-lix",
+      "url": "https://en.wikipedia.org/wiki/Super_Bowl_LIX",
+      "excerpt": "Secondary reference article (Super Bowl LIX) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:super-bowl-lvi",
+      "url": "https://en.wikipedia.org/wiki/Super_Bowl_LVI",
+      "excerpt": "Secondary reference article (Super Bowl LVI) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:wrestlemania-37",
+      "url": "https://en.wikipedia.org/wiki/WrestleMania_37",
+      "excerpt": "Secondary reference article (WrestleMania 37) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:wrestlemania-38",
+      "url": "https://en.wikipedia.org/wiki/WrestleMania_38",
+      "excerpt": "Secondary reference article (WrestleMania 38) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:wrestlemania-39",
+      "url": "https://en.wikipedia.org/wiki/WrestleMania_39",
+      "excerpt": "Secondary reference article (WrestleMania 39) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:wrestlemania-41",
+      "url": "https://en.wikipedia.org/wiki/WrestleMania_41",
+      "excerpt": "Secondary reference article (WrestleMania 41) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v2:source:wrestlemania-xl",
+      "url": "https://en.wikipedia.org/wiki/WrestleMania_XL",
+      "excerpt": "Secondary reference article (WrestleMania XL) retrieved 2026-12-05; each linked event date was matched in its text. Pending official league confirmation.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    }
+  ],
+  "facts": [
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:super-bowl-lvi",
+      "payload": {
+        "source_key": "sports-history:v2:source:super-bowl-lvi",
+        "available_at": null,
+        "name": "Super Bowl LVI",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2022-02-13",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'February 13, 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:super-bowl-lix",
+      "payload": {
+        "source_key": "sports-history:v2:source:super-bowl-lix",
+        "available_at": null,
+        "name": "Super Bowl LIX",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2025-02-09",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'February 9, 2025' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nfl-kickoff-game-2021",
+      "payload": {
+        "source_key": "sports-history:v2:source:2021-nfl-season",
+        "available_at": null,
+        "name": "NFL Kickoff Game 2021",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2021-09-09",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "season_opener",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'September 9, 2021' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nfl-kickoff-game-2022",
+      "payload": {
+        "source_key": "sports-history:v2:source:2022-nfl-season",
+        "available_at": null,
+        "name": "NFL Kickoff Game 2022",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2022-09-08",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "season_opener",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'September 8, 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nfl-kickoff-game-2023",
+      "payload": {
+        "source_key": "sports-history:v2:source:2023-nfl-season",
+        "available_at": null,
+        "name": "NFL Kickoff Game 2023",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2023-09-07",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "season_opener",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'September 7, 2023' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nfl-kickoff-game-2024",
+      "payload": {
+        "source_key": "sports-history:v2:source:2024-nfl-season",
+        "available_at": null,
+        "name": "NFL Kickoff Game 2024",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2024-09-05",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "season_opener",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'September 5, 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nfl-kickoff-game-2025",
+      "payload": {
+        "source_key": "sports-history:v2:source:2025-nfl-season",
+        "available_at": null,
+        "name": "NFL Kickoff Game 2025",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2025-09-04",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "season_opener",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'September 4, 2025' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nfl-draft-2021-first-round",
+      "payload": {
+        "source_key": "sports-history:v2:source:2021-nfl-draft",
+        "available_at": null,
+        "name": "NFL Draft 2021 first round",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2021-04-29",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "draft",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 29, 2021' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nfl-draft-2022-first-round",
+      "payload": {
+        "source_key": "sports-history:v2:source:2022-nfl-draft",
+        "available_at": null,
+        "name": "NFL Draft 2022 first round",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2022-04-28",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "draft",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 28, 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nfl-draft-2023-first-round",
+      "payload": {
+        "source_key": "sports-history:v2:source:2023-nfl-draft",
+        "available_at": null,
+        "name": "NFL Draft 2023 first round",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2023-04-27",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "draft",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 27, 2023' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nfl-draft-2024-first-round",
+      "payload": {
+        "source_key": "sports-history:v2:source:2024-nfl-draft",
+        "available_at": null,
+        "name": "NFL Draft 2024 first round",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2024-04-25",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "draft",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 25, 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nfl-draft-2025-first-round",
+      "payload": {
+        "source_key": "sports-history:v2:source:2025-nfl-draft",
+        "available_at": null,
+        "name": "NFL Draft 2025 first round",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2025-04-24",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "draft",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 24, 2025' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nba-finals-2021-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2021-nba-finals",
+        "available_at": null,
+        "name": "NBA Finals 2021 Game 1",
+        "league": "NBA",
+        "sport": "Basketball",
+        "occurred_date": "2021-07-06",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'July 6, 2021' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nba-finals-2022-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2022-nba-finals",
+        "available_at": null,
+        "name": "NBA Finals 2022 Game 1",
+        "league": "NBA",
+        "sport": "Basketball",
+        "occurred_date": "2022-06-02",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'June 2, 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nba-finals-2023-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2023-nba-finals",
+        "available_at": null,
+        "name": "NBA Finals 2023 Game 1",
+        "league": "NBA",
+        "sport": "Basketball",
+        "occurred_date": "2023-06-01",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'June 1, 2023' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nba-finals-2024-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2024-nba-finals",
+        "available_at": null,
+        "name": "NBA Finals 2024 Game 1",
+        "league": "NBA",
+        "sport": "Basketball",
+        "occurred_date": "2024-06-06",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'June 6, 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:nba-finals-2025-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2025-nba-finals",
+        "available_at": null,
+        "name": "NBA Finals 2025 Game 1",
+        "league": "NBA",
+        "sport": "Basketball",
+        "occurred_date": "2025-06-05",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'June 5, 2025' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:world-series-2021-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2021-world-series",
+        "available_at": null,
+        "name": "World Series 2021 Game 1",
+        "league": "MLB",
+        "sport": "Baseball",
+        "occurred_date": "2021-10-26",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'October 26, 2021' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:world-series-2022-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2022-world-series",
+        "available_at": null,
+        "name": "World Series 2022 Game 1",
+        "league": "MLB",
+        "sport": "Baseball",
+        "occurred_date": "2022-10-28",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'October 28, 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:world-series-2023-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2023-world-series",
+        "available_at": null,
+        "name": "World Series 2023 Game 1",
+        "league": "MLB",
+        "sport": "Baseball",
+        "occurred_date": "2023-10-27",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'October 27, 2023' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:world-series-2024-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2024-world-series",
+        "available_at": null,
+        "name": "World Series 2024 Game 1",
+        "league": "MLB",
+        "sport": "Baseball",
+        "occurred_date": "2024-10-25",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'October 25, 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:world-series-2025-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2025-world-series",
+        "available_at": null,
+        "name": "World Series 2025 Game 1",
+        "league": "MLB",
+        "sport": "Baseball",
+        "occurred_date": "2025-10-24",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'October 24, 2025' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:mlb-opening-day-2021",
+      "payload": {
+        "source_key": "sports-history:v2:source:2021-major-league-baseball-season",
+        "available_at": null,
+        "name": "MLB Opening Day 2021",
+        "league": "MLB",
+        "sport": "Baseball",
+        "occurred_date": "2021-04-01",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "season_opener",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 1, 2021' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:mlb-opening-day-2022",
+      "payload": {
+        "source_key": "sports-history:v2:source:2022-major-league-baseball-season",
+        "available_at": null,
+        "name": "MLB Opening Day 2022",
+        "league": "MLB",
+        "sport": "Baseball",
+        "occurred_date": "2022-04-07",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "season_opener",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 7, 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:mlb-opening-day-2023",
+      "payload": {
+        "source_key": "sports-history:v2:source:2023-major-league-baseball-season",
+        "available_at": null,
+        "name": "MLB Opening Day 2023",
+        "league": "MLB",
+        "sport": "Baseball",
+        "occurred_date": "2023-03-30",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "season_opener",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'March 30, 2023' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:mlb-opening-day-2024",
+      "payload": {
+        "source_key": "sports-history:v2:source:2024-major-league-baseball-season",
+        "available_at": null,
+        "name": "MLB Opening Day 2024",
+        "league": "MLB",
+        "sport": "Baseball",
+        "occurred_date": "2024-03-28",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "season_opener",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'March 28, 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:mlb-opening-day-2025",
+      "payload": {
+        "source_key": "sports-history:v2:source:2025-major-league-baseball-season",
+        "available_at": null,
+        "name": "MLB Opening Day 2025",
+        "league": "MLB",
+        "sport": "Baseball",
+        "occurred_date": "2025-03-27",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "season_opener",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'March 27, 2025' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:ncaa-men-s-basketball-championship-2021",
+      "payload": {
+        "source_key": "sports-history:v2:source:2021-ncaa-division-i-mens-basketball-tournament",
+        "available_at": null,
+        "name": "NCAA Men's Basketball Championship 2021",
+        "league": "NCAA",
+        "sport": "Basketball",
+        "occurred_date": "2021-04-05",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 5, 2021' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:ncaa-men-s-basketball-championship-2022",
+      "payload": {
+        "source_key": "sports-history:v2:source:2022-ncaa-division-i-mens-basketball-tournament",
+        "available_at": null,
+        "name": "NCAA Men's Basketball Championship 2022",
+        "league": "NCAA",
+        "sport": "Basketball",
+        "occurred_date": "2022-04-04",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'on April 4 ' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:ncaa-men-s-basketball-championship-2023",
+      "payload": {
+        "source_key": "sports-history:v2:source:2023-ncaa-division-i-mens-basketball-tournament",
+        "available_at": null,
+        "name": "NCAA Men's Basketball Championship 2023",
+        "league": "NCAA",
+        "sport": "Basketball",
+        "occurred_date": "2023-04-03",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 3, 2023' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:ncaa-men-s-basketball-championship-2024",
+      "payload": {
+        "source_key": "sports-history:v2:source:2024-ncaa-division-i-mens-basketball-tournament",
+        "available_at": null,
+        "name": "NCAA Men's Basketball Championship 2024",
+        "league": "NCAA",
+        "sport": "Basketball",
+        "occurred_date": "2024-04-08",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 8, 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:ncaa-men-s-basketball-championship-2025",
+      "payload": {
+        "source_key": "sports-history:v2:source:2025-ncaa-division-i-mens-basketball-tournament",
+        "available_at": null,
+        "name": "NCAA Men's Basketball Championship 2025",
+        "league": "NCAA",
+        "sport": "Basketball",
+        "occurred_date": "2025-04-07",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 7, 2025' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:ncaa-women-s-basketball-championship-2021",
+      "payload": {
+        "source_key": "sports-history:v2:source:2021-ncaa-division-i-womens-basketball-tournament",
+        "available_at": null,
+        "name": "NCAA Women's Basketball Championship 2021",
+        "league": "NCAA",
+        "sport": "Basketball",
+        "occurred_date": "2021-04-04",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'on April 4 ' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:ncaa-women-s-basketball-championship-2022",
+      "payload": {
+        "source_key": "sports-history:v2:source:2022-ncaa-division-i-womens-basketball-tournament",
+        "available_at": null,
+        "name": "NCAA Women's Basketball Championship 2022",
+        "league": "NCAA",
+        "sport": "Basketball",
+        "occurred_date": "2022-04-03",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 3, 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:ncaa-women-s-basketball-championship-2023",
+      "payload": {
+        "source_key": "sports-history:v2:source:2023-ncaa-division-i-womens-basketball-tournament",
+        "available_at": null,
+        "name": "NCAA Women's Basketball Championship 2023",
+        "league": "NCAA",
+        "sport": "Basketball",
+        "occurred_date": "2023-04-02",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'on April 2 ' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:ncaa-women-s-basketball-championship-2024",
+      "payload": {
+        "source_key": "sports-history:v2:source:2024-ncaa-division-i-womens-basketball-tournament",
+        "available_at": null,
+        "name": "NCAA Women's Basketball Championship 2024",
+        "league": "NCAA",
+        "sport": "Basketball",
+        "occurred_date": "2024-04-07",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 7, 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:ncaa-women-s-basketball-championship-2025",
+      "payload": {
+        "source_key": "sports-history:v2:source:2025-ncaa-division-i-womens-basketball-tournament",
+        "available_at": null,
+        "name": "NCAA Women's Basketball Championship 2025",
+        "league": "NCAA",
+        "sport": "Basketball",
+        "occurred_date": "2025-04-06",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'day, April 6' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:cfp-national-championship-2021",
+      "payload": {
+        "source_key": "sports-history:v2:source:college-football-playoff-national-championship",
+        "available_at": null,
+        "name": "CFP National Championship 2021",
+        "league": "NCAA",
+        "sport": "American Football",
+        "occurred_date": "2021-01-11",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'January 11, 2021' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:cfp-national-championship-2022",
+      "payload": {
+        "source_key": "sports-history:v2:source:college-football-playoff-national-championship",
+        "available_at": null,
+        "name": "CFP National Championship 2022",
+        "league": "NCAA",
+        "sport": "American Football",
+        "occurred_date": "2022-01-10",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'January 10, 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:cfp-national-championship-2023",
+      "payload": {
+        "source_key": "sports-history:v2:source:college-football-playoff-national-championship",
+        "available_at": null,
+        "name": "CFP National Championship 2023",
+        "league": "NCAA",
+        "sport": "American Football",
+        "occurred_date": "2023-01-09",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'January 9, 2023' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:cfp-national-championship-2024",
+      "payload": {
+        "source_key": "sports-history:v2:source:college-football-playoff-national-championship",
+        "available_at": null,
+        "name": "CFP National Championship 2024",
+        "league": "NCAA",
+        "sport": "American Football",
+        "occurred_date": "2024-01-08",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'January 8, 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:cfp-national-championship-2025",
+      "payload": {
+        "source_key": "sports-history:v2:source:college-football-playoff-national-championship",
+        "available_at": null,
+        "name": "CFP National Championship 2025",
+        "league": "NCAA",
+        "sport": "American Football",
+        "occurred_date": "2025-01-20",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'January 20, 2025' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:stanley-cup-final-2021-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2021-stanley-cup-final",
+        "available_at": null,
+        "name": "Stanley Cup Final 2021 Game 1",
+        "league": "NHL",
+        "sport": "Ice Hockey",
+        "occurred_date": "2021-06-28",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'June 28, 2021' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:stanley-cup-final-2022-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2022-stanley-cup-final",
+        "available_at": null,
+        "name": "Stanley Cup Final 2022 Game 1",
+        "league": "NHL",
+        "sport": "Ice Hockey",
+        "occurred_date": "2022-06-15",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'June 15, 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:stanley-cup-final-2023-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2023-stanley-cup-final",
+        "available_at": null,
+        "name": "Stanley Cup Final 2023 Game 1",
+        "league": "NHL",
+        "sport": "Ice Hockey",
+        "occurred_date": "2023-06-03",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'June 3, 2023' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:stanley-cup-final-2024-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2024-stanley-cup-final",
+        "available_at": null,
+        "name": "Stanley Cup Final 2024 Game 1",
+        "league": "NHL",
+        "sport": "Ice Hockey",
+        "occurred_date": "2024-06-08",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'June 8, 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:stanley-cup-final-2025-game-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:2025-stanley-cup-final",
+        "available_at": null,
+        "name": "Stanley Cup Final 2025 Game 1",
+        "league": "NHL",
+        "sport": "Ice Hockey",
+        "occurred_date": "2025-06-04",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'June 4, 2025' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:wrestlemania-37-night-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:wrestlemania-37",
+        "available_at": null,
+        "name": "WrestleMania 37 Night 1",
+        "league": "WWE",
+        "sport": "Professional Wrestling",
+        "occurred_date": "2021-04-10",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "showcase",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 10, 2021' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:wrestlemania-38-night-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:wrestlemania-38",
+        "available_at": null,
+        "name": "WrestleMania 38 Night 1",
+        "league": "WWE",
+        "sport": "Professional Wrestling",
+        "occurred_date": "2022-04-02",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "showcase",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 2, 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:wrestlemania-39-night-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:wrestlemania-39",
+        "available_at": null,
+        "name": "WrestleMania 39 Night 1",
+        "league": "WWE",
+        "sport": "Professional Wrestling",
+        "occurred_date": "2023-04-01",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "showcase",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 1, 2023' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:wrestlemania-40-night-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:wrestlemania-xl",
+        "available_at": null,
+        "name": "WrestleMania 40 Night 1",
+        "league": "WWE",
+        "sport": "Professional Wrestling",
+        "occurred_date": "2024-04-06",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "showcase",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 6, 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:wrestlemania-41-night-1",
+      "payload": {
+        "source_key": "sports-history:v2:source:wrestlemania-41",
+        "available_at": null,
+        "name": "WrestleMania 41 Night 1",
+        "league": "WWE",
+        "sport": "Professional Wrestling",
+        "occurred_date": "2025-04-19",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "showcase",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'April 19, 2025' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:kentucky-derby-2021",
+      "payload": {
+        "source_key": "sports-history:v2:source:2021-kentucky-derby",
+        "available_at": null,
+        "name": "Kentucky Derby 2021",
+        "league": "Horse Racing",
+        "sport": "Horse Racing",
+        "occurred_date": "2021-05-01",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "showcase",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'May 1, 2021' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:kentucky-derby-2022",
+      "payload": {
+        "source_key": "sports-history:v2:source:2022-kentucky-derby",
+        "available_at": null,
+        "name": "Kentucky Derby 2022",
+        "league": "Horse Racing",
+        "sport": "Horse Racing",
+        "occurred_date": "2022-05-07",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "showcase",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'May 7, 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:kentucky-derby-2023",
+      "payload": {
+        "source_key": "sports-history:v2:source:2023-kentucky-derby",
+        "available_at": null,
+        "name": "Kentucky Derby 2023",
+        "league": "Horse Racing",
+        "sport": "Horse Racing",
+        "occurred_date": "2023-05-06",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "showcase",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'May 6, 2023' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:kentucky-derby-2024",
+      "payload": {
+        "source_key": "sports-history:v2:source:2024-kentucky-derby",
+        "available_at": null,
+        "name": "Kentucky Derby 2024",
+        "league": "Horse Racing",
+        "sport": "Horse Racing",
+        "occurred_date": "2024-05-04",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "showcase",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'May 4, 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:kentucky-derby-2025",
+      "payload": {
+        "source_key": "sports-history:v2:source:2025-kentucky-derby",
+        "available_at": null,
+        "name": "Kentucky Derby 2025",
+        "league": "Horse Racing",
+        "sport": "Horse Racing",
+        "occurred_date": "2025-05-03",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "showcase",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'May 3, 2025' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:tokyo-2020-summer-olympics-opening",
+      "payload": {
+        "source_key": "sports-history:v2:source:2020-summer-olympics",
+        "available_at": null,
+        "name": "Tokyo 2020 Summer Olympics opening",
+        "league": "Olympics",
+        "sport": "Multi-sport",
+        "occurred_date": "2021-07-23",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "opening",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string 'on July 23 ' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:beijing-2022-winter-olympics-opening",
+      "payload": {
+        "source_key": "sports-history:v2:source:2022-winter-olympics",
+        "available_at": null,
+        "name": "Beijing 2022 Winter Olympics opening",
+        "league": "Olympics",
+        "sport": "Multi-sport",
+        "occurred_date": "2022-02-04",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "opening",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string '4 February 2022' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:paris-2024-summer-olympics-opening",
+      "payload": {
+        "source_key": "sports-history:v2:source:2024-summer-olympics",
+        "available_at": null,
+        "name": "Paris 2024 Summer Olympics opening",
+        "league": "Olympics",
+        "sport": "Multi-sport",
+        "occurred_date": "2024-07-26",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "opening",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string '26 July 2024' present in source text"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v2:event:milan-cortina-2026-winter-olympics-opening",
+      "payload": {
+        "source_key": "sports-history:v2:source:2026-winter-olympics",
+        "available_at": null,
+        "name": "Milan Cortina 2026 Winter Olympics opening",
+        "league": "Olympics",
+        "sport": "Multi-sport",
+        "occurred_date": "2026-02-06",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "opening",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "curated_marquee_milestone_not_complete_season",
+        "verification": "date string '6 February 2026' present in source text"
+      }
+    }
+  ]
+}

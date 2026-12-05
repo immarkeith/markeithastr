@@ -14,6 +14,7 @@
 
 Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 
+- [x] Marquee calendar v2: 61 verified-date milestones imported (commercial deals + availability timestamps still need retrieved sources).
 - [ ] Detect the earliest reliably reconstructable start from available event, relationship, and market data; use no fixed calendar cutoff.
 - [x] Phase 1: Build isolated storage for every research category, private access, category reporting, explicit cleanup commands, and a rollback-only deletion/idempotency verification matrix without touching shared daily bars or P&L. Verified all 14 categories, 13 independent deletion cases and 26 tests; no research fixtures retained.
 - [ ] Phase 2 (in progress): Complete official marquee-milestone histories, point-in-time availability, dynamic ticker discovery, and time-scoped company relationships. A 15-game cap does not guarantee milestone coverage; game outcomes are not required.

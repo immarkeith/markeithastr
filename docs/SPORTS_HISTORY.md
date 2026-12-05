@@ -84,3 +84,16 @@ browser access, broker calls, automatic schedule, or graph is introduced.
 5. Reconcile a small chronological mathematical replay, preserving evaluations,
    holdings, methodology versions and immutable daily P&L before a longer run.
 6. Build the P&L-only graph after results are verified and its visual design is supplied.
+## Marquee calendar v2 (December 5, 2026)
+
+`data/sports/history-calendar-v2.json`: 61 date-only milestones across NFL, NBA, MLB,
+NCAA, NHL, WWE, horse racing and the Olympics (2021–2026), each linked to one of 57
+per-event reference articles. `scripts/build-sports-calendar.py` only admits a date whose
+string appears in its downloaded article text (raw pages fetched into `/tmp/w`).
+These are secondary sources (`search_excerpt`) pending official confirmation;
+availability stays unknown. Imported 118 records; a repeat appended zero.
+
+Not yet added: the commercial deals (NBA 2024, MLB 2021, NHL 2021, Olympics 2036,
+March Madness, TKO/Paramount) and the proposed SEC/announcement `available_at`
+timestamps. Those were drafted from memory in chat; each needs a retrieved source
+before import, per the cited-relationship rule.

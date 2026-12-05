@@ -80,3 +80,10 @@ describe("reviewed historical evidence", () => {
     expect(writer.rows.size).toBe(19);
   });
 });
+describe("marquee calendar v2", () => {
+  const calendar = JSON.parse(readFileSync(new URL("../../data/sports/history-calendar-v2.json", import.meta.url), "utf8")) as HistoryBundle;
+  it("validates date-only milestones with unknown availability", () => {
+    expect(() => validateHistory(calendar)).not.toThrow();
+    expect(calendar.facts.every((f) => f.payload["occurred_at"] === null && f.payload["available_at"] === null)).toBe(true);
+  });
+});
