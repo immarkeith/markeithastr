@@ -16,9 +16,17 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 
 - [ ] Detect the earliest reliably reconstructable start from available event, relationship, and market data; use no fixed calendar cutoff.
 - [x] Phase 1: Build isolated storage for every research category, private access, category reporting, explicit cleanup commands, and a rollback-only deletion/idempotency verification matrix without touching shared daily bars or P&L. Verified all 14 categories, 13 independent deletion cases and 26 tests; no research fixtures retained.
-- [ ] Phase 2 (in progress — TheSportsDB event ingestion done and verified; free tier returns at most 15 events per league-season, so a second free schedule source and sourced company relationships are next): Build free-source ingestion, historical events, dynamic ticker discovery, and time-scoped company relationships.
+- [ ] Phase 2 (in progress): Complete official marquee-milestone histories, point-in-time availability, dynamic ticker discovery, and time-scoped company relationships. A 15-game cap does not guarantee milestone coverage; game outcomes are not required.
+  - [x] TheSportsDB starter ingestion and explicit truncation reporting.
+  - [x] Reviewed history-bundle importer, cited evidence, exact-retry first-seen preservation, and shared ownership/commercial relationship typing.
+  - [x] Starter: four NFL milestones, Disney/ESPN ownership observation, NFL/ESPN agreement announcement, PARA→PSKY merger-successor and MODG→CALY same-company rename. See `docs/SPORTS_HISTORY.md` for source and availability limitations.
+  - [x] Real import/readback verified: 19 new records; repeat inserted zero, all 11 facts matched, and holdings/P&L remained empty.
+  - [ ] Complete multi-league milestone coverage and historical information-availability evidence; starter facts are currently excluded from signal replay.
+  - [ ] Expand operative commercial/ownership intervals, predecessor ticker coverage, shared SEC ingestion and price-validated universe discovery; never fix the universe at 100.
 - [ ] Phase 3 (Version 0 math and inheritance done with hand-checked tests; waits on Phase 2 relationship evidence): Implement Version 0, Company Role → League → Event inheritance, and independently recommended holding horizons.
+  - [ ] Learn horizons by company/context; implement ATR exits and record trailing momentum separately. Discovered horizons are expectations, not enforced holding contracts; no universal fixed 3% stop.
 - [ ] Phase 4: Reconcile a small point-in-time chronological replay, including immutable daily mathematical P&L.
+  - [ ] Compare own normal history, market, contemporaneous industry peers and similar non-event periods; record earnings/news confounders without claiming causation from correlation.
 - [ ] Phase 5: Add formula evolution, permanent version history, separate precise scores, and dated ranking snapshots.
 - [ ] Phase 6: Run full historical development, then add idempotent continuous after-close research and universe expansion.
 - [ ] Phase 7: Audit results and review retention categories without automatically deleting anything.

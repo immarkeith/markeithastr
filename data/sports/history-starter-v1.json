@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "key": "sports-history:starter:v1",
+  "sources": [
+    {
+      "key": "sports-history:v1:source:nfl-lv",
+      "url": "https://www.nfl.com/news/super-bowl-lv-overview",
+      "excerpt": "Super Bowl LV will be played at Raymond James Stadium in Tampa, Florida on February 7, 2021 .",
+      "published_at": null,
+      "retrieval": "official_page"
+    },
+    {
+      "key": "sports-history:v1:source:nfl-lvii",
+      "url": "https://www.nfl.com/news/super-bowl-lvii-event-info-overview",
+      "excerpt": "Super Bowl LVII will be played\u202fat State Farm Stadium in\u202fGlendale, Arizona on Sunday, February\u202f12, 2023 .",
+      "published_at": "2022-12-07T23:46:45.022Z",
+      "retrieval": "official_page"
+    },
+    {
+      "key": "sports-history:v1:source:nfl-lviii",
+      "url": "https://www.nfl.com/news/super-bowl-lviii-event-info-overview",
+      "excerpt": "Super Bowl LVIII will be played at Allegiant Stadium in Las Vegas, Nevada on Sunday, February 11, 2024.",
+      "published_at": "2023-09-19T17:20:29.687Z",
+      "retrieval": "official_page"
+    },
+    {
+      "key": "sports-history:v1:source:nfl-lx",
+      "url": "https://www.nfl.com/news/super-bowl-lx-event-info-overview",
+      "excerpt": "Super Bowl LX will be played at Levi\u2019s Stadium on Sunday, February 8, 2026.",
+      "published_at": "2026-01-15T15:50:14.264Z",
+      "retrieval": "official_page"
+    },
+    {
+      "key": "sports-history:v1:source:disney-2021-annual-report",
+      "url": "https://thewaltdisneycompany.com/app/uploads/2022/01/2021-Annual-Report.pdf",
+      "excerpt": "ESPN is owned 80% by the Company and 20% by Hearst Corporation (Hearst). PDF page 8 / report page 5; fiscal year ended October 2, 2021. Signature date November 24, 2021 is not treated as the publication timestamp.",
+      "published_at": null,
+      "retrieval": "official_pdf"
+    },
+    {
+      "key": "sports-history:v1:source:nfl-media-2021",
+      "url": "https://www.nfl.com/news/nfl-completes-long-term-media-distribution-agreements-through-2033-season",
+      "excerpt": "The National Football League announced today that it has signed long-term agreements with media partners Amazon, CBS, ESPN/ABC, FOX, and NBC for the distribution of NFL games. The new agreements will begin with the 2023 season and run through the 2033 season.",
+      "published_at": "2021-03-18T20:06:57.228Z",
+      "retrieval": "official_page"
+    },
+    {
+      "key": "sports-history:v1:source:paramount-psky",
+      "url": "https://ir.paramount.com/news-releases/news-release-details/skydance-media-and-paramount-global-complete-merger-creating/",
+      "excerpt": "August 7, 2025: Skydance Media and Paramount Global announced the completion of their merger. Paramount Class B shares will begin trading today on Nasdaq under the new ticker symbol PSKY.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v1:source:callaway-caly",
+      "url": "https://ir.callawaygolf.com/news-releases/news-release-details/topgolf-callaway-brands-officially-changes-its-name-back",
+      "excerpt": "January 16, 2026 at 9:00 AM EST: Callaway Golf Company, formerly Topgolf Callaway Brands Corp., announced its corporate rebrand and name change. Effective today, the Company will trade on the New York Stock Exchange under the new ticker symbol CALY.",
+      "published_at": "2026-01-16T14:00:00Z",
+      "retrieval": "search_excerpt"
+    }
+  ],
+  "facts": [
+    {
+      "category": "events",
+      "record_key": "sports-history:v1:event:nfl-super-bowl-lv",
+      "payload": {
+        "source_key": "sports-history:v1:source:nfl-lv",
+        "available_at": null,
+        "name": "Super Bowl LV",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2021-02-07",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": null,
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "single_verified_milestone_not_complete_season"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v1:event:nfl-super-bowl-lvii",
+      "payload": {
+        "source_key": "sports-history:v1:source:nfl-lvii",
+        "available_at": null,
+        "name": "Super Bowl LVII",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2023-02-12",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": "2022-12-07T23:46:45.022Z",
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "single_verified_milestone_not_complete_season"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v1:event:nfl-super-bowl-lviii",
+      "payload": {
+        "source_key": "sports-history:v1:source:nfl-lviii",
+        "available_at": null,
+        "name": "Super Bowl LVIII",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2024-02-11",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": "2023-09-19T17:20:29.687Z",
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "single_verified_milestone_not_complete_season"
+      }
+    },
+    {
+      "category": "events",
+      "record_key": "sports-history:v1:event:nfl-super-bowl-lx",
+      "payload": {
+        "source_key": "sports-history:v1:source:nfl-lx",
+        "available_at": null,
+        "name": "Super Bowl LX",
+        "league": "NFL",
+        "sport": "American Football",
+        "occurred_date": "2026-02-08",
+        "occurred_at": null,
+        "event_timezone": "America/New_York",
+        "date_precision": "day",
+        "event_type": "milestone",
+        "stage": "championship",
+        "source_published_at": "2026-01-15T15:50:14.264Z",
+        "announced_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "coverage": "single_verified_milestone_not_complete_season"
+      }
+    },
+    {
+      "category": "entities",
+      "record_key": "sports-history:v1:entity:disney",
+      "payload": {
+        "source_key": "sports-history:v1:source:disney-2021-annual-report",
+        "available_at": null,
+        "entity_id": "company:disney",
+        "name": "The Walt Disney Company",
+        "entity_type": "company",
+        "observed_ticker": "DIS",
+        "ticker_observed_on": "2021-10-02"
+      }
+    },
+    {
+      "category": "entities",
+      "record_key": "sports-history:v1:entity:espn",
+      "payload": {
+        "source_key": "sports-history:v1:source:disney-2021-annual-report",
+        "available_at": null,
+        "entity_id": "brand:espn",
+        "name": "ESPN",
+        "entity_type": "operating_business",
+        "standalone_listed_ticker": null
+      }
+    },
+    {
+      "category": "relationships",
+      "record_key": "sports-history:v1:ownership:disney-espn:2021-snapshot",
+      "payload": {
+        "source_key": "sports-history:v1:source:disney-2021-annual-report",
+        "available_at": null,
+        "from_entity": "company:disney",
+        "to_entity": "brand:espn",
+        "relationship_type": "ownership",
+        "ownership_percent": "80",
+        "valid_from": "2021-10-02",
+        "valid_to": "2021-10-03",
+        "scope": "Fiscal-year-end ownership observation only; no inferred acquisition date or indefinite continuation",
+        "validity_basis": "single_date_observation",
+        "source_published_at": null
+      }
+    },
+    {
+      "category": "entities",
+      "record_key": "sports-history:v1:entity:nfl",
+      "payload": {
+        "source_key": "sports-history:v1:source:nfl-media-2021",
+        "available_at": null,
+        "entity_id": "league:nfl",
+        "name": "National Football League",
+        "entity_type": "league"
+      }
+    },
+    {
+      "category": "relationships",
+      "record_key": "sports-history:v1:broadcasting:espn-nfl:2021-announcement",
+      "payload": {
+        "source_key": "sports-history:v1:source:nfl-media-2021",
+        "available_at": null,
+        "from_entity": "brand:espn",
+        "to_entity": "league:nfl",
+        "relationship_type": "broadcasting",
+        "valid_from": "2021-03-18",
+        "valid_to": "2021-03-19",
+        "scope": "Observed announcement of signed media distribution agreement; not proof of broadcasting every NFL event or an operative daily rights interval",
+        "validity_basis": "announcement_observation",
+        "effective_season": "2023",
+        "source_published_at": "2021-03-18T20:06:57.228Z",
+        "super_bowl_rotation_years": [
+          "2026",
+          "2030"
+        ]
+      }
+    },
+    {
+      "category": "entities",
+      "record_key": "sports-history:v1:transition:para-psky",
+      "payload": {
+        "source_key": "sports-history:v1:source:paramount-psky",
+        "available_at": null,
+        "entity_type": "ticker_transition",
+        "continuity_id": "business-lineage:paramount",
+        "predecessor_entity": "company:paramount-global",
+        "successor_entity": "company:paramount-skydance",
+        "previous_ticker": "PARA",
+        "next_ticker": "PSKY",
+        "effective_date": "2025-08-07",
+        "transition_type": "merger_successor",
+        "price_series_policy": "preserve_original_tickers_no_splice_or_conversion",
+        "historical_listing_start": null
+      }
+    },
+    {
+      "category": "entities",
+      "record_key": "sports-history:v1:transition:modg-caly",
+      "payload": {
+        "source_key": "sports-history:v1:source:callaway-caly",
+        "available_at": null,
+        "entity_type": "ticker_transition",
+        "continuity_id": "company:callaway",
+        "predecessor_entity": "company:callaway",
+        "successor_entity": "company:callaway",
+        "previous_ticker": "MODG",
+        "next_ticker": "CALY",
+        "effective_date": "2026-01-16",
+        "transition_type": "rename",
+        "price_series_policy": "preserve_original_tickers_no_splice_or_conversion",
+        "historical_listing_start": null
+      }
+    }
+  ]
+}

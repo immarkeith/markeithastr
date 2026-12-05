@@ -17,3 +17,6 @@
 - Sports events keep their first first-seen timestamp; re-ingesting the same event never rewrites it, and free-tier truncation is recorded as `possibly_truncated` rather than treated as complete coverage.
 - Company relationships are stored only with a cited source and validity dates; never seed sponsorships or media deals from memory.
 - Version 0 overrides at league/event level require an evidence note; without enough prior reactions or current volume the outcome is no-signal.
+- Shared research identity helpers live in `src/research/` without provider or storage dependencies so every researcher can reuse ownership/commercial typing and cited ticker transitions.
+- Reviewed Sports history bundles are validated before writes, preflight changed-input collisions, and preserve stored first-seen timestamps on retries; imports are resumable and never produce holdings or P&L.
+- Date-only milestones retain a local calendar date and null occurrence time; source publication metadata is not automatically historical availability, preventing fabricated midnight timestamps or look-ahead leakage.

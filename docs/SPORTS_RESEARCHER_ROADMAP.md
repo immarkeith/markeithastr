@@ -25,6 +25,25 @@ the historical tests.
 - Every storage category is independently removable. In particular, deleting scores must not delete rankings, and deleting either must not alter P&L.
 - No automatic retention deletion. If free storage approaches its limit, pause and report rather than silently discarding research.
 - Runtime remains within GitHub, Vercel, the database, and approved free data providers. No paid source or Lovable runtime dependency.
+- Major-event dates are primary inputs; individual game results are not required. A capped game response still cannot certify complete milestone coverage.
+- Preserve original ticker history and evidence-dated continuity: PARA→PSKY is a merger successor, while MODG→CALY is a same-company rename. Never infer continuous price returns across either transition.
+- Corporate ownership and commercial rights are different evidence types; Exhibit 21 does not establish sponsorships, broadcasting, licensing or every other agreement.
+- An event-associated return is not proof of causation; compare own history, market, industry peers and matched non-event periods, with earnings/news confounders.
+- Discovered holding horizons are company/context-specific expectations, not mandatory holding contracts. Initial risk exits use ATR; trailing momentum is a separate research variable, never a universal fixed 3% stop.
+
+## Verified implementation status
+
+- [x] Shared market-data foundation and daily automation (prior verification).
+- [x] Phase 1 isolated storage: 14 categories, private access, explicit cleanup and rollback-only deletion matrix (prior verification).
+- [x] Phase 2 starter TheSportsDB ingestion; truncation remains explicit.
+- [x] Phase 2 reviewed history import and shared identity helpers: cited milestones, ownership/commercial typing, effective-dated ticker transitions and first-seen-safe retries.
+- [x] Starter evidence: four NFL milestones, Disney/ESPN fiscal-2021 ownership observation, NFL/ESPN agreement announcement, PARA→PSKY (2025-08-07) and MODG→CALY (2026-01-16). These are observations, not complete operative relationship histories.
+- [ ] Phase 2 exit gate: complete multi-league coverage, historical availability, operative relationship intervals and price-validated universe. Starter facts have unknown historical availability and cannot generate signals yet; details in `docs/SPORTS_HISTORY.md`.
+- [x] Phase 3 Version 0 starter math and inheritance tests (prior verification).
+- [ ] Phase 3 extensions: learned company/context horizons, ATR exits and separate trailing momentum measurements.
+- [ ] Phase 4: four-control event study and manually reconciled chronological mathematical P&L.
+- [ ] Phases 5–7: formula evolution, continuous research, full-run audit and retention review.
+- [ ] Phase 8 P&L-only graph: deferred until verified results and requested design.
 
 ## Storage map: separate facts, calculations, and results
 
@@ -131,12 +150,14 @@ rather than hardcoded. Missing early evidence is never replaced with assumptions
 6. Mark open holdings using actual subsequent daily bars and append the day's P&L under the formula version that governed it.
 7. Evaluate evidence only after outcomes are eligible; protected validation periods remain untouched by discovery.
 8. Save run checkpoints so retries continue idempotently without repeating or duplicating completed work.
+9. Compare each event window with the company's own normal history, market performance, contemporaneous industry peers and matched non-event calendar periods. Preserve all controls and earnings/news confounders; classify association and unresolved evidence rather than assert causation.
 
 ### Point-in-time P&L rules to lock before the run
 
 - Signal cutoff and earliest permitted entry session/price.
 - Standard mathematical allocation and treatment of overlapping holdings.
 - Holding-period exit, early-exit, delisting, halt, and missing-bar behavior.
+- Company/context-specific discovered horizons versus ATR-based safety exits; trailing momentum is recorded independently. A horizon is an expected edge duration, not an obligation to hold or an unvalidated universal liquidation rule.
 - Mark-to-market convention and any modeled friction.
 - Treatment of events announced during, before, or after market hours.
 

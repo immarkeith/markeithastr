@@ -8,6 +8,13 @@ import {
 export class SportsResearchStore {
   constructor(private readonly db: typeof supabaseAdmin = supabaseAdmin) {}
 
+  async get(selected: SportsCategory, recordKey: string): Promise<StoredRecord | null> {
+    const { data, error } = await this.db.from(SPORTS_CATEGORIES[selected])
+      .select("id,record_key,schema_version,payload").eq("record_key", recordKey).maybeSingle();
+    if (error) throw new Error(`Sports history read failed: ${error.message}`);
+    return data as StoredRecord | null;
+  }
+
   async report(): Promise<StorageReport> {
     const { data, error } = await this.db.rpc("sports_storage_report");
     if (error) throw new Error(`Sports storage report failed: ${error.message}`);
