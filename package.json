@@ -14,7 +14,9 @@
     "sports:verify": "tsx scripts/sports-storage.ts verify",
     "sports:cleanup": "tsx scripts/sports-storage.ts cleanup",
     "sports:ingest": "tsx scripts/sports-ingest.ts",
-    "sports:history": "tsx scripts/sports-history.ts"
+    "sports:history": "tsx scripts/sports-history.ts",
+    "sports:universe": "tsx scripts/sports-universe.ts",
+    "sports:replay": "tsx scripts/sports-replay.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0"

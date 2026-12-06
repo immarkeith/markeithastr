@@ -21,22 +21,55 @@ export class SportsResearchStore {
     return data as unknown as StorageReport;
   }
 
-  /** Append-only library API. Decimal scores/P&L must be passed as strings, not JS floats. */
-  async append(selected: SportsCategory, recordKey: string, payload: Snapshot, budgetBytes: number, schemaVersion = 1): Promise<StoredRecord> {
-    if (!recordKey.trim() || !Number.isInteger(schemaVersion) || schemaVersion < 1) throw new Error("Record key and positive schema version required");
-    canonical(payload);
+  async list(selected: SportsCategory): Promise<StoredRecord[]> {
+    const output: StoredRecord[] = [];
+    const pageSize = 1000;
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await this.db.from(SPORTS_CATEGORIES[selected])
+        .select("id,record_key,schema_version,payload").order("record_key").range(from, from + pageSize - 1);
+      if (error) throw new Error(`Sports history list failed: ${error.message}`);
+      output.push(...data as StoredRecord[]);
+      if (data.length < pageSize) return output;
+    }
+  }
+
+  /** One capacity check per replay batch; exact retries are verified and never rewrite history. */
+  async appendBatch(records: Array<{ category: SportsCategory; key: string; payload: Snapshot; schemaVersion?: number }>, budgetBytes: number) {
+    for (const record of records) {
+      const version = record.schemaVersion ?? 1;
+      if (!record.key.trim() || !Number.isInteger(version) || version < 1) throw new Error("Record key and positive schema version required");
+      canonical(record.payload);
+    }
     const report = await this.report();
     if (storageCapacity(report.database_bytes, budgetBytes).paused) throw new Error("Sports research paused: storage budget reached; no data was deleted");
-    const table = SPORTS_CATEGORIES[selected];
-    const { data, error } = await this.db.from(table).insert({
-      record_key: recordKey, schema_version: schemaVersion, payload: payload as NonNullable<Json>,
-    }).select("id,record_key,schema_version,payload").single();
-    if (!error) return data as StoredRecord;
-    if (error.code !== "23505") throw new Error(`Sports append failed: ${error.message}`);
-    const existing = await this.db.from(table).select("id,record_key,schema_version,payload").eq("record_key", recordKey).single();
-    if (existing.error) throw new Error(`Could not verify Sports retry: ${existing.error.message}`);
-    const stored = existing.data as StoredRecord;
-    assertSameRecord(stored, payload, schemaVersion);
+    let appended = 0, unchanged = 0;
+    const storedRecords: StoredRecord[] = [];
+    for (const record of records) {
+      const schemaVersion = record.schemaVersion ?? 1;
+      const table = SPORTS_CATEGORIES[record.category];
+      const { data, error } = await this.db.from(table).insert({
+        record_key: record.key, schema_version: schemaVersion, payload: record.payload as NonNullable<Json>,
+      }).select("id,record_key,schema_version,payload").single();
+      if (!error) {
+        storedRecords.push(data as StoredRecord);
+        appended++;
+        continue;
+      }
+      if (error.code !== "23505") throw new Error(`Sports append failed: ${error.message}`);
+      const existing = await this.get(record.category, record.key);
+      if (!existing) throw new Error("Could not verify Sports retry");
+      assertSameRecord(existing, record.payload, schemaVersion);
+      storedRecords.push(existing);
+      unchanged++;
+    }
+    return { appended, unchanged, records: storedRecords };
+  }
+
+  /** Append-only library API. Decimal scores/P&L must be passed as strings, not JS floats. */
+  async append(selected: SportsCategory, recordKey: string, payload: Snapshot, budgetBytes: number, schemaVersion = 1): Promise<StoredRecord> {
+    const result = await this.appendBatch([{ category: selected, key: recordKey, payload, schemaVersion }], budgetBytes);
+    const stored = result.records[0];
+    if (!stored) throw new Error("Sports append returned no record");
     return stored;
   }
 

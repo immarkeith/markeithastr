@@ -16,6 +16,10 @@ export interface CatchUpOptions {
   end?: string;
   mode?: "catch-up" | "daily";
   batchSize?: number;
+  /** Explicitly reviewed additions to the dynamic research universe; existing bars are still reused. */
+  additionalTickers?: string[];
+  /** Bounds a reviewed addition run to only those symbols instead of scanning the whole shared history. */
+  onlyAdditionalTickers?: boolean;
 }
 
 function errorMessage(error: unknown): string {
@@ -65,10 +69,18 @@ export async function runCatchUp(
       return { ...emptySummary, runId, before, after, newBars: 0 };
     }
 
-    const [tickers, existingKeys] = await Promise.all([
+    const requestedAdditions = [...new Set((options.additionalTickers ?? []).map((ticker) => ticker.toUpperCase()))]
+      .filter((ticker) => /^[A-Z][A-Z0-9.-]{0,14}$/.test(ticker));
+    const [storedTickers, existingKeys] = await Promise.all([
       store.getTickerRanges(),
-      store.getExistingBarKeys(start, sessions[sessions.length - 1]?.date ?? end),
+      store.getExistingBarKeys(start, sessions[sessions.length - 1]?.date ?? end, options.onlyAdditionalTickers ? requestedAdditions : undefined),
     ]);
+    const lastSession = sessions[sessions.length - 1]?.date ?? end;
+    const known = new Set(storedTickers.map(({ ticker }) => ticker));
+    const additions = requestedAdditions.filter((ticker) => !known.has(ticker))
+      .map((ticker) => ({ ticker, first_date: start, last_date: lastSession }));
+    const selectedStored = options.onlyAdditionalTickers ? storedTickers.filter(({ ticker }) => requestedAdditions.includes(ticker)) : storedTickers;
+    const tickers = [...selectedStored, ...additions];
     const expected = expectedCoverage(tickers, sessions, before.last_date);
     const missingBefore = missingKeys(expected.keys, existingKeys);
     const tickersToFetch = tickers.filter(({ ticker }) =>
@@ -172,6 +184,7 @@ export async function runCatchUp(
         feed: "iex",
         adjustment: "raw",
         newBars,
+        additionalTickers: additions.map(({ ticker }) => ticker),
         failedBatches: failures,
       },
     };

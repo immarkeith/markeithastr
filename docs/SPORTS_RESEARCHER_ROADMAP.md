@@ -41,8 +41,8 @@ the historical tests.
 - [x] Commercial v3: five cited announcements and eight partner observations (NBA, MLB, Olympics, NCAA men’s basketball and UFC). Date-only announcements do not certify historical availability or operative intervals; parent/predecessor ticker mapping remains gated.
 - [ ] Phase 2 exit gate: complete multi-league coverage, historical availability, operative relationship intervals and price-validated universe. Starter facts have unknown historical availability and cannot generate signals yet; details in `docs/SPORTS_HISTORY.md`.
 - [x] Phase 3 Version 0 starter math and inheritance tests (prior verification).
-- [ ] Phase 3 extensions: learned company/context horizons, ATR exits and separate trailing momentum measurements.
-- [ ] Phase 4: four-control event study and manually reconciled chronological mathematical P&L.
+- [ ] Phase 3 extensions: learned company/context horizons remain open; initial ATR(14) gap/touch exits and separate trailing-momentum observations are implemented and hand-tested.
+- [ ] Phase 4: four-control event study and chronological replay engine are implemented, including six hand-reconciled tests. The real five-candidate audit saved 11 records and zero P&L because parent/ticker evidence remains gated; authentic qualifying P&L and its manual reconciliation remain open. See `docs/SPORTS_BACKTEST.md`.
 - [ ] Phases 5–7: formula evolution, continuous research, full-run audit and retention review.
 - [ ] Phase 8 P&L-only graph: deferred until verified results and requested design.
 

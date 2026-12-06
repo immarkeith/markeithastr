@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "key": "sports-history:universe-coverage:v4",
+  "sources": [
+    {
+      "key": "sports-history:v1:source:paramount-psky",
+      "url": "https://ir.paramount.com/news-releases/news-release-details/skydance-media-and-paramount-global-complete-merger-creating/",
+      "excerpt": "August 7, 2025: Skydance Media and Paramount Global announced the completion of their merger. Paramount Class B shares will begin trading today on Nasdaq under the new ticker symbol PSKY.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v1:source:callaway-caly",
+      "url": "https://ir.callawaygolf.com/news-releases/news-release-details/topgolf-callaway-brands-officially-changes-its-name-back",
+      "excerpt": "January 16, 2026 at 9:00 AM EST: Callaway Golf Company, formerly Topgolf Callaway Brands Corp., announced its corporate rebrand and name change. Effective today, the Company will trade on the New York Stock Exchange under the new ticker symbol CALY.",
+      "published_at": "2026-01-16T14:00:00Z",
+      "retrieval": "search_excerpt"
+    }
+  ],
+  "facts": [
+    {
+      "category": "universe",
+      "record_key": "sports-history:v4:coverage:modg-alpaca-iex",
+      "payload": {
+        "source_key": "sports-history:v1:source:callaway-caly",
+        "available_at": null,
+        "ticker": "MODG",
+        "coverage_status": "original_ticker_history_unresolved_missing",
+        "provider": "Alpaca raw IEX daily bars",
+        "requested_start": "2020-07-27",
+        "requested_end": "2026-12-01",
+        "returned_bars": 0,
+        "interpretation": "Provider-confirmed empty response only; not evidence that the company or listing did not exist. Do not substitute CALY responses for original MODG history."
+      }
+    },
+    {
+      "category": "universe",
+      "record_key": "sports-history:v4:coverage:caly-identity-interval",
+      "payload": {
+        "source_key": "sports-history:v1:source:callaway-caly",
+        "available_at": null,
+        "ticker": "CALY",
+        "coverage_status": "pre_rename_identity_unverified_excluded_from_replay",
+        "provider": "Alpaca raw IEX daily bars",
+        "returned_bars": 1596,
+        "provider_first_date": "2020-07-27",
+        "provider_last_date": "2026-12-01",
+        "cited_rename_effective_date": "2026-01-16",
+        "interpretation": "The successor-symbol response includes dates before the cited rename. Preserve the response, but exclude pre-effective-date bars from point-in-time replay pending identity review; never relabel them as MODG bars."
+      }
+    },
+    {
+      "category": "universe",
+      "record_key": "sports-history:v4:coverage:para-identity-interval",
+      "payload": {
+        "source_key": "sports-history:v1:source:paramount-psky",
+        "available_at": null,
+        "ticker": "PARA",
+        "coverage_status": "post_merger_identity_unverified_excluded_from_replay",
+        "provider": "Alpaca raw IEX daily bars",
+        "returned_bars": 1186,
+        "provider_first_date": "2021-02-12",
+        "provider_last_date": "2026-12-01",
+        "cited_merger_effective_date": "2025-08-07",
+        "interpretation": "The predecessor-symbol response includes dates on and after the cited merger completion. Preserve the response, but exclude the post-transition interval from point-in-time replay pending identity review; never splice it into PSKY."
+      }
+    }
+  ]
+}

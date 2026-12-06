@@ -61,7 +61,7 @@ class FakeStore implements MarketDataStore {
 const calendar = [{ date: "2026-11-27", open: "09:30", close: "13:00" }];
 const now = new Date("2026-11-30T22:00:00Z");
 
-function clientWithBars(getDailyBars: () => Promise<DailyBar[]>): AlpacaMarketDataClient {
+function clientWithBars(getDailyBars: (tickers: string[]) => Promise<DailyBar[]>): AlpacaMarketDataClient {
   return {
     getCalendar: async () => calendar,
     getDailyBars,
@@ -89,6 +89,17 @@ describe("catch-up integration", () => {
     expect(store.bars.has(barKey("DIS", "2026-11-27"))).toBe(false);
     expect(store.gaps.find((gap) => gap.ticker === "DIS")?.status).toBe("verified_no_bar");
     expect(store.finishStatus).toBe("completed");
+  });
+
+  it("backfills an explicitly added universe ticker without duplicating known coverage", async () => {
+    const store = new FakeStore();
+    const result = await runCatchUp(clientWithBars(async (tickers) => tickers.includes("NKE") ? [{
+      ticker: "NKE", bar_date: "2026-11-27", open: 50, high: 52, low: 49, close: 51, volume: 900,
+    }] : []), store, { now, start: "2026-11-27", end: "2026-11-27", additionalTickers: ["NKE"], onlyAdditionalTickers: true });
+    expect(result.newBars).toBe(1);
+    expect(store.bars.get(barKey("NKE", "2026-11-27"))?.close).toBe(51);
+    expect(result.details?.["additionalTickers"]).toEqual(["NKE"]);
+    expect(result.unresolvedGaps).toBe(0);
   });
 
   it("leaves failed downloads explicitly unresolved for a safe retry", async () => {

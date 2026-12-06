@@ -24,11 +24,16 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
   - [x] Real import/readback verified: 19 new records; repeat inserted zero, all 11 facts matched, and holdings/P&L remained empty.
   - [ ] Complete multi-league milestone coverage and historical information-availability evidence; starter facts are currently excluded from signal replay.
   - [x] Commercial v3: NBA, MLB, Olympics, NCAA and UFC evidence imported (5 sources + 8 observations); retry inserted zero and read-only comparison verified all 13. All 56 tests passed; storage 469,183,635 bytes; holdings/P&L remain empty. Unsupported exact UTC times were excluded; operative intervals and historical parent/ticker routing remain unverified.
+  - [x] Added 12,648 authentic bars for ten reviewed research symbols with zero unresolved gaps; baseline is 3,267,628 rows across 2,426 tickers. MODG/CALY/PARA identity-coverage warnings are explicit in universe v4.
   - [ ] Expand operative commercial/ownership intervals, predecessor ticker coverage, shared SEC ingestion and price-validated universe discovery; never fix the universe at 100.
 - [ ] Phase 3 (Version 0 math and inheritance done with hand-checked tests; waits on Phase 2 relationship evidence): Implement Version 0, Company Role → League → Event inheritance, and independently recommended holding horizons.
-  - [ ] Learn horizons by company/context; implement ATR exits and record trailing momentum separately. Discovered horizons are expectations, not enforced holding contracts; no universal fixed 3% stop.
-- [ ] Phase 4: Reconcile a small point-in-time chronological replay, including immutable daily mathematical P&L.
-  - [ ] Compare own normal history, market, contemporaneous industry peers and similar non-event periods; record earnings/news confounders without claiming causation from correlation.
+  - [x] Implement initial ATR(14) gap/touch exits and record trailing momentum separately; no universal fixed 3% stop.
+  - [ ] Learn horizons by company/context. Discovered horizons are expectations, not enforced holding contracts.
+- [ ] Phase 4: Chronological replay and six hand-reconciled mathematical tests pass; authentic qualifying P&L still waits on evidence-gated candidates.
+  - [x] Compare own normal history, market, contemporaneous industry peers and similar non-event periods; record earnings/news confounders without claiming causation from correlation.
+  - [x] Save all candidates, equal-cash multi-qualifier allocation, finite-cash rejections, realistic gap fills and stock/event P&L breakdowns; exact retries add zero.
+  - [x] Real five-candidate audit appended 11 records and zero empty P&L rows; every candidate remains explicitly evidence-blocked. See `docs/SPORTS_BACKTEST.md`.
+  - [ ] Verify ownership and operative exposure, run authentic qualifying P&L, and manually reconcile that real interval before the graph.
 - [ ] Phase 5: Add formula evolution, permanent version history, separate precise scores, and dated ranking snapshots.
 - [ ] Phase 6: Run full historical development, then add idempotent continuous after-close research and universe expansion.
 - [ ] Phase 7: Audit results and review retention categories without automatically deleting anything.

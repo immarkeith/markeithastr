@@ -145,3 +145,7 @@ through a read-only writer that refuses any append. The complete suite passed 56
 tests across 12 files. Database size was 469,183,635 bytes (30,816,365 bytes below
 the explicit 500,000,000-byte ceiling); holdings and daily P&L were both zero.
 No shared market bars, live trading, or cleanup of historical evidence was changed.
+
+## Universe coverage warnings v4 (December 6, 2026)
+
+The reviewed ten-symbol price addition saved 12,648 new shared daily bars with zero unresolved download gaps. `data/sports/history-universe-v4.json` adds three explicit universe-category warnings: MODG's empty response is unresolved original-ticker coverage rather than nonexistence; CALY's pre-rename responses and PARA's post-merger responses are preserved but excluded from point-in-time replay pending identity review. The v4 import appended three facts and retained the two cited sources; its exact retry appended zero. See `docs/SPORTS_BACKTEST.md` for the replay audit and methodology.

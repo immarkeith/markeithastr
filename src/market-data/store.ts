@@ -11,7 +11,7 @@ export type RunStatus = "running" | "completed" | "completed_with_gaps" | "faile
 export interface MarketDataStore {
   getBaseline(): Promise<Baseline>;
   getTickerRanges(): Promise<TickerRange[]>;
-  getExistingBarKeys(start: string, end: string): Promise<Set<string>>;
+  getExistingBarKeys(start: string, end: string, tickers?: string[]): Promise<Set<string>>;
   upsertBars(bars: DailyBar[]): Promise<void>;
   upsertGaps(gaps: GapRecord[]): Promise<void>;
   createRun(mode: RunSummary["mode"], start: string, end: string): Promise<string>;

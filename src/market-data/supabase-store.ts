@@ -50,18 +50,19 @@ export class SupabaseMarketDataStore implements MarketDataStore {
     }
   }
 
-  async getExistingBarKeys(start: string, end: string): Promise<Set<string>> {
+  async getExistingBarKeys(start: string, end: string, tickers?: string[]): Promise<Set<string>> {
     const output = new Set<string>();
     const pageSize = 1000;
     for (let from = 0; ; from += pageSize) {
-      const { data, error } = await this.db
+      let query = this.db
         .from("daily_bars")
         .select("ticker,bar_date")
         .gte("bar_date", start)
         .lte("bar_date", end)
         .order("ticker")
-        .order("bar_date")
-        .range(from, from + pageSize - 1);
+        .order("bar_date");
+      if (tickers && tickers.length > 0) query = query.in("ticker", tickers);
+      const { data, error } = await query.range(from, from + pageSize - 1);
       if (error) throw new Error(`Could not read existing daily bars: ${error.message}`);
       for (const row of data) output.add(barKey(row.ticker, row.bar_date));
       if (data.length < pageSize) return output;

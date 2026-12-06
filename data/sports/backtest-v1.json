@@ -1,0 +1,26 @@
+{
+  "key": "sports-backtest:open-to-open:v1",
+  "methodologyVersion": "sports-replay-v1",
+  "startDate": "2020-07-27",
+  "endDate": "2026-12-01",
+  "startingCash": "100000",
+  "marketTicker": "SPY",
+  "atrSessions": 14,
+  "atrStopMultiple": 2,
+  "baselineWindows": 20,
+  "matchedWindows": 4,
+  "events": [
+    { "key": "sports-history:v2:event:mlb-opening-day-2022", "name": "MLB Opening Day 2022", "league": "MLB", "stage": "season_opener", "occurredDate": "2022-04-07", "announcedDate": null, "availabilityStatus": "schedule_availability_unverified_missing_post_event_entry_only" },
+    { "key": "sports-history:v2:event:mlb-opening-day-2023", "name": "MLB Opening Day 2023", "league": "MLB", "stage": "season_opener", "occurredDate": "2023-03-30", "announcedDate": null, "availabilityStatus": "schedule_availability_unverified_missing_post_event_entry_only" },
+    { "key": "sports-history:v2:event:mlb-opening-day-2024", "name": "MLB Opening Day 2024", "league": "MLB", "stage": "season_opener", "occurredDate": "2024-03-28", "announcedDate": null, "availabilityStatus": "schedule_availability_unverified_missing_post_event_entry_only" },
+    { "key": "sports-history:v2:event:mlb-opening-day-2025", "name": "MLB Opening Day 2025", "league": "MLB", "stage": "season_opener", "occurredDate": "2025-03-27", "announcedDate": null, "availabilityStatus": "schedule_availability_unverified_missing_post_event_entry_only" },
+    { "key": "sports-history:v1:event:nfl-super-bowl-lx", "name": "Super Bowl LX", "league": "NFL", "stage": "championship", "occurredDate": "2026-02-08", "announcedDate": null, "availabilityStatus": "schedule_availability_unverified_missing_post_event_entry_only" }
+  ],
+  "candidates": [
+    { "key": "dis-mlb-opening-2022", "eventKey": "sports-history:v2:event:mlb-opening-day-2022", "ticker": "DIS", "role": "broadcaster", "relationshipKey": "sports-history:v3:broadcasting:mlb:1:announcement", "relationshipAnnouncedDate": "2021-05-13", "exposureValidFrom": "2022-04-07", "exposureValidTo": "2022-04-08", "parentEvidenceStatus": "unverified_missing", "exposureEvidenceStatus": "unverified_missing", "peers": ["CMCSA", "NFLX"] },
+    { "key": "dis-mlb-opening-2023", "eventKey": "sports-history:v2:event:mlb-opening-day-2023", "ticker": "DIS", "role": "broadcaster", "relationshipKey": "sports-history:v3:broadcasting:mlb:1:announcement", "relationshipAnnouncedDate": "2021-05-13", "exposureValidFrom": "2023-03-30", "exposureValidTo": "2023-03-31", "parentEvidenceStatus": "unverified_missing", "exposureEvidenceStatus": "unverified_missing", "peers": ["CMCSA", "NFLX"] },
+    { "key": "dis-mlb-opening-2024", "eventKey": "sports-history:v2:event:mlb-opening-day-2024", "ticker": "DIS", "role": "broadcaster", "relationshipKey": "sports-history:v3:broadcasting:mlb:1:announcement", "relationshipAnnouncedDate": "2021-05-13", "exposureValidFrom": "2024-03-28", "exposureValidTo": "2024-03-29", "parentEvidenceStatus": "unverified_missing", "exposureEvidenceStatus": "unverified_missing", "peers": ["CMCSA", "NFLX"] },
+    { "key": "dis-mlb-opening-2025", "eventKey": "sports-history:v2:event:mlb-opening-day-2025", "ticker": "DIS", "role": "broadcaster", "relationshipKey": "sports-history:v3:broadcasting:mlb:1:announcement", "relationshipAnnouncedDate": "2021-05-13", "exposureValidFrom": "2025-03-27", "exposureValidTo": "2025-03-28", "parentEvidenceStatus": "unverified_missing", "exposureEvidenceStatus": "unverified_missing", "peers": ["CMCSA", "NFLX"] },
+    { "key": "dis-nfl-super-bowl-2026", "eventKey": "sports-history:v1:event:nfl-super-bowl-lx", "ticker": "DIS", "role": "broadcaster", "relationshipKey": "sports-history:v1:broadcasting:espn-nfl:2021-announcement", "relationshipAnnouncedDate": "2021-03-18", "exposureValidFrom": "2026-02-08", "exposureValidTo": "2026-02-09", "parentEvidenceStatus": "unverified_missing", "exposureEvidenceStatus": "unverified_missing", "peers": ["CMCSA", "NFLX"] }
+  ]
+}
