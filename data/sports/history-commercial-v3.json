@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "key": "sports-history:commercial:v3",
+  "sources": [
+    {
+      "key": "sports-history:v3:source:nba",
+      "url": "https://pr.nba.com/nba-walt-disney-company-nbcuniversal-amazon-prime-video-media-agreements/",
+      "excerpt": "The National Basketball Association (NBA) today announced the renewal of its partnership with The Walt Disney Company and new agreements with NBCUniversal (NBCU) and Amazon under which ABC/ESPN, NBC/Peacock and Prime Video will telecast NBA games beginning with the 2025-26 season and running through the 2035-36 season.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v3:source:mlb",
+      "url": "https://www.mlb.com/press-release/press-release-walt-disney-company-espn-mlb-rights-extension",
+      "excerpt": "The Walt Disney Company, ESPN and Major League Baseball today announced the entities have reached a long-term, wide-ranging rights extension for a fully exclusive, marquee schedule. The robust seven-year agreement begins in 2022 and extends through the 2028 season.",
+      "published_at": null,
+      "retrieval": "official_page"
+    },
+    {
+      "key": "sports-history:v3:source:ioc",
+      "url": "https://corporate.comcast.com/press/releases/ioc-comcast-nbcuniversal-groundbreaking-partnership-olympic-media-rights-agreement-until-2036",
+      "excerpt": "The agreement includes not only the media rights on all platforms in the United States of America for the Olympic Games through to 2036, but also new, innovative joint strategic initiatives and projects. The extension of the media rights for the 2033-2036 cycle, covering the Olympic Winter Games Salt Lake City-Utah 2034 and the Olympic Games 2036 (host yet to be determined), is valued at USD 3 billion.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v3:source:ncaa",
+      "url": "https://www.ncaa.org/news/2016/4/12/turner-cbs-and-the-ncaa-reach-long-term-multimedia-rights-extension-for-ncaa-division-i-men-s-basketball-championship.aspx?print=true",
+      "excerpt": "The NCAA today announced an eight-year extension of its multimedia rights agreement with CBS Sports and Turner, a division of Time Warner, for the Division I Men’s Basketball Championship. The new contract extends the agreement through 2032, and ensures that one of the premier American sports events will be telecast by two of the world’s preeminent media companies for almost two more decades.",
+      "published_at": null,
+      "retrieval": "search_excerpt"
+    },
+    {
+      "key": "sports-history:v3:source:ufc",
+      "url": "https://www.ufc.com/news/paramount-and-tko-announce-historic-ufc-media-rights-agreement",
+      "excerpt": "August 11, 2025 – Paramount, a Skydance Corporation, (“Paramount”) (NASDAQ: PSKY) and TKO Group Holdings, Inc. (“TKO”) (NYSE: TKO), a premium sports and entertainment company, today announced a seven-year media rights agreement in which Paramount will become the exclusive home of all UFC events in the U.S. Starting in 2026, Paramount will exclusively distribute UFC’s full slate of 13 marquee numbered events and 30 Fight Nights via its direct-to-consumer streaming platform, Paramount+, with select numbered events to be simulcast on CBS.",
+      "published_at": null,
+      "retrieval": "official_page"
+    }
+  ],
+  "facts": [
+    {
+      "category": "relationships",
+      "record_key": "sports-history:v3:broadcasting:nba:1:announcement",
+      "payload": {
+        "source_key": "sports-history:v3:source:nba",
+        "from_entity": "brand:espn",
+        "to_entity": "league:nba",
+        "relationship_type": "broadcasting",
+        "company_role": "broadcaster",
+        "valid_from": "2024-07-24",
+        "valid_to": "2024-07-25",
+        "validity_basis": "announcement_observation",
+        "scope": "ABC/ESPN; NBA Finals, Christmas Day and specified regular-season packages; observed announcement only, not a daily operative rights interval",
+        "announced_date": "2024-07-24",
+        "announced_at": null,
+        "source_published_at": null,
+        "available_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "operative_valid_from": null,
+        "operative_valid_to": null,
+        "announced_start_season": "2025-26",
+        "announced_end_season": "2035-36",
+        "operative_status": "requires_effective_dates_and_amendment_review",
+        "parent_ticker_resolution": "requires_cited_point_in_time_ownership_and_listing_evidence"
+      }
+    },
+    {
+      "category": "relationships",
+      "record_key": "sports-history:v3:broadcasting:nba:2:announcement",
+      "payload": {
+        "source_key": "sports-history:v3:source:nba",
+        "from_entity": "brand:nbcuniversal",
+        "to_entity": "league:nba",
+        "relationship_type": "broadcasting",
+        "company_role": "broadcaster",
+        "valid_from": "2024-07-24",
+        "valid_to": "2024-07-25",
+        "validity_basis": "announcement_observation",
+        "scope": "NBC/Peacock; opening night, All-Star and specified regular-season packages; observed announcement only, not a daily operative rights interval",
+        "announced_date": "2024-07-24",
+        "announced_at": null,
+        "source_published_at": null,
+        "available_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "operative_valid_from": null,
+        "operative_valid_to": null,
+        "announced_start_season": "2025-26",
+        "announced_end_season": "2035-36",
+        "operative_status": "requires_effective_dates_and_amendment_review",
+        "parent_ticker_resolution": "requires_cited_point_in_time_ownership_and_listing_evidence"
+      }
+    },
+    {
+      "category": "relationships",
+      "record_key": "sports-history:v3:broadcasting:nba:3:announcement",
+      "payload": {
+        "source_key": "sports-history:v3:source:nba",
+        "from_entity": "company:amazon",
+        "to_entity": "league:nba",
+        "relationship_type": "broadcasting",
+        "company_role": "broadcaster",
+        "valid_from": "2024-07-24",
+        "valid_to": "2024-07-25",
+        "validity_basis": "announcement_observation",
+        "scope": "Prime Video; NBA Cup, Play-In and specified regular-season packages; observed announcement only, not a daily operative rights interval",
+        "announced_date": "2024-07-24",
+        "announced_at": null,
+        "source_published_at": null,
+        "available_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "operative_valid_from": null,
+        "operative_valid_to": null,
+        "announced_start_season": "2025-26",
+        "announced_end_season": "2035-36",
+        "operative_status": "requires_effective_dates_and_amendment_review",
+        "parent_ticker_resolution": "requires_cited_point_in_time_ownership_and_listing_evidence"
+      }
+    },
+    {
+      "category": "relationships",
+      "record_key": "sports-history:v3:broadcasting:mlb:1:announcement",
+      "payload": {
+        "source_key": "sports-history:v3:source:mlb",
+        "from_entity": "brand:espn",
+        "to_entity": "league:mlb",
+        "relationship_type": "broadcasting",
+        "company_role": "broadcaster",
+        "valid_from": "2021-05-13",
+        "valid_to": "2021-05-14",
+        "validity_basis": "announcement_observation",
+        "scope": "Specified TV, radio, Spanish-language and streaming packages; World Series radio rights are not World Series TV rights; observed announcement only, not a daily operative rights interval",
+        "announced_date": "2021-05-13",
+        "announced_at": null,
+        "source_published_at": null,
+        "available_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "operative_valid_from": null,
+        "operative_valid_to": null,
+        "announced_start_season": "2022",
+        "announced_end_season": "2028",
+        "operative_status": "requires_effective_dates_and_amendment_review",
+        "parent_ticker_resolution": "requires_cited_point_in_time_ownership_and_listing_evidence"
+      }
+    },
+    {
+      "category": "relationships",
+      "record_key": "sports-history:v3:broadcasting:ioc:1:announcement",
+      "payload": {
+        "source_key": "sports-history:v3:source:ioc",
+        "from_entity": "brand:nbcuniversal",
+        "to_entity": "organization:ioc",
+        "relationship_type": "broadcasting",
+        "company_role": "broadcaster",
+        "valid_from": "2025-03-13",
+        "valid_to": "2025-03-14",
+        "validity_basis": "announcement_observation",
+        "scope": "US Olympic media rights extension for the 2033–2036 cycle; separate strategic partnership begins in 2025; observed announcement only, not a daily operative rights interval",
+        "announced_date": "2025-03-13",
+        "announced_at": null,
+        "source_published_at": null,
+        "available_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "operative_valid_from": null,
+        "operative_valid_to": null,
+        "announced_start_season": "2033",
+        "announced_end_season": "2036",
+        "operative_status": "requires_effective_dates_and_amendment_review",
+        "parent_ticker_resolution": "requires_cited_point_in_time_ownership_and_listing_evidence"
+      }
+    },
+    {
+      "category": "relationships",
+      "record_key": "sports-history:v3:broadcasting:ncaa:1:announcement",
+      "payload": {
+        "source_key": "sports-history:v3:source:ncaa",
+        "from_entity": "brand:cbs-sports",
+        "to_entity": "organization:ncaa",
+        "relationship_type": "broadcasting",
+        "company_role": "broadcaster",
+        "valid_from": "2016-04-12",
+        "valid_to": "2016-04-13",
+        "validity_basis": "announcement_observation",
+        "scope": "Division I Men’s Basketball Championship; not all NCAA sports or women’s March Madness; observed announcement only, not a daily operative rights interval",
+        "announced_date": "2016-04-12",
+        "announced_at": null,
+        "source_published_at": null,
+        "available_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "operative_valid_from": null,
+        "operative_valid_to": null,
+        "announced_start_season": null,
+        "announced_end_season": "2032",
+        "operative_status": "requires_effective_dates_and_amendment_review",
+        "parent_ticker_resolution": "requires_cited_point_in_time_ownership_and_listing_evidence"
+      }
+    },
+    {
+      "category": "relationships",
+      "record_key": "sports-history:v3:broadcasting:ncaa:2:announcement",
+      "payload": {
+        "source_key": "sports-history:v3:source:ncaa",
+        "from_entity": "brand:turner-sports",
+        "to_entity": "organization:ncaa",
+        "relationship_type": "broadcasting",
+        "company_role": "broadcaster",
+        "valid_from": "2016-04-12",
+        "valid_to": "2016-04-13",
+        "validity_basis": "announcement_observation",
+        "scope": "Division I Men’s Basketball Championship; source names Time Warner in 2016, not WBD; observed announcement only, not a daily operative rights interval",
+        "announced_date": "2016-04-12",
+        "announced_at": null,
+        "source_published_at": null,
+        "available_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "operative_valid_from": null,
+        "operative_valid_to": null,
+        "announced_start_season": null,
+        "announced_end_season": "2032",
+        "operative_status": "requires_effective_dates_and_amendment_review",
+        "parent_ticker_resolution": "requires_cited_point_in_time_ownership_and_listing_evidence"
+      }
+    },
+    {
+      "category": "relationships",
+      "record_key": "sports-history:v3:broadcasting:ufc:1:announcement",
+      "payload": {
+        "source_key": "sports-history:v3:source:ufc",
+        "from_entity": "company:paramount-skydance",
+        "to_entity": "organization:ufc",
+        "relationship_type": "broadcasting",
+        "company_role": "broadcaster",
+        "valid_from": "2025-08-11",
+        "valid_to": "2025-08-12",
+        "validity_basis": "announcement_observation",
+        "scope": "US UFC events via Paramount+ with selected CBS simulcasts; TKO is the named contractual counterparty; observed announcement only, not a daily operative rights interval",
+        "announced_date": "2025-08-11",
+        "announced_at": null,
+        "source_published_at": null,
+        "available_at": null,
+        "availability_status": "needs_historical_publication_evidence",
+        "operative_valid_from": null,
+        "operative_valid_to": null,
+        "announced_start_season": "2026",
+        "announced_end_season": null,
+        "operative_status": "requires_effective_dates_and_amendment_review",
+        "parent_ticker_resolution": "requires_cited_point_in_time_ownership_and_listing_evidence",
+        "counterparty_entity": "company:tko",
+        "observed_tickers": [
+          "PSKY",
+          "TKO"
+        ],
+        "ticker_observed_on": "2025-08-11",
+        "term_years": 7
+      }
+    }
+  ]
+}

@@ -14,7 +14,7 @@
 
 Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 
-- [x] Marquee calendar v2: 61 verified-date milestones imported (commercial deals + availability timestamps still need retrieved sources).
+- [x] Marquee calendar v2: 61 verified-date milestones imported; commercial v3 adds eight sourced observations, while historical availability remains outstanding.
 - [ ] Detect the earliest reliably reconstructable start from available event, relationship, and market data; use no fixed calendar cutoff.
 - [x] Phase 1: Build isolated storage for every research category, private access, category reporting, explicit cleanup commands, and a rollback-only deletion/idempotency verification matrix without touching shared daily bars or P&L. Verified all 14 categories, 13 independent deletion cases and 26 tests; no research fixtures retained.
 - [ ] Phase 2 (in progress): Complete official marquee-milestone histories, point-in-time availability, dynamic ticker discovery, and time-scoped company relationships. A 15-game cap does not guarantee milestone coverage; game outcomes are not required.
@@ -23,6 +23,7 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
   - [x] Starter: four NFL milestones, Disney/ESPN ownership observation, NFL/ESPN agreement announcement, PARA→PSKY merger-successor and MODG→CALY same-company rename. See `docs/SPORTS_HISTORY.md` for source and availability limitations.
   - [x] Real import/readback verified: 19 new records; repeat inserted zero, all 11 facts matched, and holdings/P&L remained empty.
   - [ ] Complete multi-league milestone coverage and historical information-availability evidence; starter facts are currently excluded from signal replay.
+  - [x] Commercial v3: NBA, MLB, Olympics, NCAA and UFC evidence imported (5 sources + 8 observations); retry inserted zero and read-only comparison verified all 13. All 56 tests passed; storage 469,183,635 bytes; holdings/P&L remain empty. Unsupported exact UTC times were excluded; operative intervals and historical parent/ticker routing remain unverified.
   - [ ] Expand operative commercial/ownership intervals, predecessor ticker coverage, shared SEC ingestion and price-validated universe discovery; never fix the universe at 100.
 - [ ] Phase 3 (Version 0 math and inheritance done with hand-checked tests; waits on Phase 2 relationship evidence): Implement Version 0, Company Role → League → Event inheritance, and independently recommended holding horizons.
   - [ ] Learn horizons by company/context; implement ATR exits and record trailing momentum separately. Discovered horizons are expectations, not enforced holding contracts; no universal fixed 3% stop.

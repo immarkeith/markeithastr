@@ -20,3 +20,4 @@
 - Shared research identity helpers live in `src/research/` without provider or storage dependencies so every researcher can reuse ownership/commercial typing and cited ticker transitions.
 - Reviewed Sports history bundles are validated before writes, preflight changed-input collisions, and preserve stored first-seen timestamps on retries; imports are resumable and never produce holdings or P&L.
 - Date-only milestones retain a local calendar date and null occurrence time; source publication metadata is not automatically historical availability, preventing fabricated midnight timestamps or look-ahead leakage.
+- Commercial announcement observations use one-day observation intervals and separate announced season terms; operative rights and parent/ticker resolution require independently cited effective dates and amendment review, preventing announced terms from becoming perpetual exposure.

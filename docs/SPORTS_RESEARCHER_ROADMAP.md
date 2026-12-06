@@ -38,6 +38,7 @@ the historical tests.
 - [x] Phase 2 starter TheSportsDB ingestion; truncation remains explicit.
 - [x] Phase 2 reviewed history import and shared identity helpers: cited milestones, ownership/commercial typing, effective-dated ticker transitions and first-seen-safe retries.
 - [x] Starter evidence: four NFL milestones, Disney/ESPN fiscal-2021 ownership observation, NFL/ESPN agreement announcement, PARA→PSKY (2025-08-07) and MODG→CALY (2026-01-16). These are observations, not complete operative relationship histories.
+- [x] Commercial v3: five cited announcements and eight partner observations (NBA, MLB, Olympics, NCAA men’s basketball and UFC). Date-only announcements do not certify historical availability or operative intervals; parent/predecessor ticker mapping remains gated.
 - [ ] Phase 2 exit gate: complete multi-league coverage, historical availability, operative relationship intervals and price-validated universe. Starter facts have unknown historical availability and cannot generate signals yet; details in `docs/SPORTS_HISTORY.md`.
 - [x] Phase 3 Version 0 starter math and inheritance tests (prior verification).
 - [ ] Phase 3 extensions: learned company/context horizons, ATR exits and separate trailing momentum measurements.

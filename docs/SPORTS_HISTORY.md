@@ -93,7 +93,55 @@ string appears in its downloaded article text (raw pages fetched into `/tmp/w`).
 These are secondary sources (`search_excerpt`) pending official confirmation;
 availability stays unknown. Imported 118 records; a repeat appended zero.
 
-Not yet added: the commercial deals (NBA 2024, MLB 2021, NHL 2021, Olympics 2036,
-March Madness, TKO/Paramount) and the proposed SEC/announcement `available_at`
-timestamps. Those were drafted from memory in chat; each needs a retrieved source
-before import, per the cited-relationship rule.
+At the v2 stage, commercial deals and proposed exact availability timestamps were
+held back pending retrieved sources. The v3 package below adds five requested deals;
+NHL commercial history and SEC availability remain outstanding.
+
+## Commercial observations v3 (December 6, 2026)
+
+`data/sports/history-commercial-v3.json` contains five cited sources and eight
+commercial observations: three NBA partners, ESPN/MLB, NBCUniversal/IOC,
+CBS and Turner/NCAA, and Paramount/UFC with TKO as named counterparty.
+
+- NBA: July 24, 2024; announced rights from 2025–26 through 2035–36.
+- MLB: May 13, 2021; originally announced 2022–2028 terms, not a claim that
+  those terms remained unchanged. Amendment/termination review is still required.
+- Olympics: **March 13, 2025**, not January; extension covers the 2033–2036 cycle.
+  The separate strategic partnership starts in 2025.
+- NCAA: April 12, 2016; Division I **men's** basketball rights through 2032.
+  The release names Turner as a division of Time Warner, not WBD in 2016.
+- UFC: August 11, 2025; seven-year US agreement beginning in 2026, with PSKY
+  and TKO identified by the official release. This is not an ownership assertion.
+
+MLB and UFC pages were retrieved directly. NBA and NCAA refused direct requests;
+Comcast's IOC release timed out. Their official-page search excerpts are saved as
+`search_excerpt`, never misrepresented as downloaded pages.
+
+**Correction to the chat draft:** its five exact UTC announcement times were not
+supported by retrieved timezone-qualified evidence. No such times are imported.
+`announced_date` is verified; `announced_at`, `published_at` and `available_at`
+remain null. All eight observations stay excluded from signal replay.
+
+The one-day `valid_from`/`valid_to` intervals describe announcement observations
+only. Announced seasons are separate from unknown operative daily boundaries.
+No automatic ESPN→DIS, NBCUniversal→CMCSA, CBS→PARA/PSKY or Turner→WBD routing
+is claimed: these need dated ownership, corporate continuity and listing evidence.
+Original stock bars and earlier snapshots are unchanged.
+
+Validate or import with the same independent CLI:
+
+```sh
+bun run sports:history --file data/sports/history-commercial-v3.json
+bun run sports:history --file data/sports/history-commercial-v3.json --write --budget-bytes 500000000
+```
+
+Next: verify historical publication availability, operative rights including later
+amendments, corporate parent/predecessor mappings and actual price coverage before
+the four-control event study and small chronological P&L replay. No new key, account,
+paid subscription, schedule or manual SQL is needed for this package.
+
+Verification: imported 13 records, repeated with zero inserts, then compared all 13
+through a read-only writer that refuses any append. The complete suite passed 56
+tests across 12 files. Database size was 469,183,635 bytes (30,816,365 bytes below
+the explicit 500,000,000-byte ceiling); holdings and daily P&L were both zero.
+No shared market bars, live trading, or cleanup of historical evidence was changed.
