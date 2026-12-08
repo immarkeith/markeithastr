@@ -1,0 +1,725 @@
+{
+  "key": "sports-continuous:walk-forward:v1",
+  "methodologyVersion": "sports-continuous-v1",
+  "startDate": "2020-07-27",
+  "endDate": "2026-12-07",
+  "marketTicker": "SPY",
+  "slippagePerSide": 0.0005,
+  "initialStopAtr": 2,
+  "trailStopAtr": 2,
+  "minSetupObservations": 10,
+  "gradeLookbackSessions": 252,
+  "minGradeSamples": 20,
+  "expectedNetFloor": 0.0025,
+  "minGrade": 80,
+  "preEventSessions": 10,
+  "setupParams": {
+    "compressionMax": 4.5,
+    "breakoutMinRvol": 1.5,
+    "pullbackMaxRsi": 45,
+    "climaxRvol": 2.0
+  },
+  "universe": [
+    {
+      "ticker": "DKNG",
+      "role": "betting",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "FLUT",
+      "role": "betting",
+      "eligibleFrom": "2024-01-30",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "PENN",
+      "role": "betting",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "CZR",
+      "role": "betting",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "MGM",
+      "role": "betting",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "WYNN",
+      "role": "betting",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "RSI",
+      "role": "betting",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "BALY",
+      "role": "betting",
+      "eligibleFrom": "2020-11-09",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "ACEL",
+      "role": "betting",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "LNW",
+      "role": "betting",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "GENI",
+      "role": "betting",
+      "eligibleFrom": "2020-10-16",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "SRAD",
+      "role": "betting",
+      "eligibleFrom": "2021-09-14",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "LVS",
+      "role": "betting",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "MCRI",
+      "role": "betting",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "RRR",
+      "role": "betting",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "NKE",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "UAA",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "UA",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "LULU",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "DECK",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "ONON",
+      "role": "apparel",
+      "eligibleFrom": "2021-09-15",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "SKX",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "COLM",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "FL",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "DKS",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "HIBB",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "BGFV",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "VFC",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "RL",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "LEVI",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "WWW",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "SHOO",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "AEO",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "URBN",
+      "role": "apparel",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "DIS",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "CMCSA",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "FOXA",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "FOX",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "WBD",
+      "role": "broadcaster",
+      "eligibleFrom": "2022-04-11",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "PARA",
+      "role": "broadcaster",
+      "eligibleFrom": "2021-02-12",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "PSKY",
+      "role": "broadcaster",
+      "eligibleFrom": "2025-08-07",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "ROKU",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "FUBO",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-10-08",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "AMZN",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "AAPL",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "GOOGL",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "NFLX",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "SONY",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "SPOT",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "NWSA",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "SIRI",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "WMG",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "IMAX",
+      "role": "broadcaster",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "CALY",
+      "role": "equipment",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "GOLF",
+      "role": "equipment",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "PTON",
+      "role": "equipment",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "BOWL",
+      "role": "equipment",
+      "eligibleFrom": "2021-12-16",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "XPOF",
+      "role": "equipment",
+      "eligibleFrom": "2021-07-23",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "LTH",
+      "role": "equipment",
+      "eligibleFrom": "2021-10-07",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "PLNT",
+      "role": "equipment",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "VSTO",
+      "role": "equipment",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "SWBI",
+      "role": "equipment",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "HOG",
+      "role": "equipment",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "THO",
+      "role": "equipment",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "WGO",
+      "role": "equipment",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "MSGS",
+      "role": "venue",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "MSGE",
+      "role": "venue",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "BATRA",
+      "role": "venue",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "BATRK",
+      "role": "venue",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "MANU",
+      "role": "venue",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "TKO",
+      "role": "venue",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "LYV",
+      "role": "venue",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "EDR",
+      "role": "venue",
+      "eligibleFrom": "2021-04-29",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "FWONA",
+      "role": "venue",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "FWONK",
+      "role": "venue",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "FUN",
+      "role": "venue",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "CHDN",
+      "role": "venue",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "PEP",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "KO",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "STZ",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "TAP",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "MNST",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "CELH",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "F",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "GM",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "TM",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "HMC",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "CCEP",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "DEO",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "T",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "VZ",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "CHTR",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "BWA",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "TPR",
+      "role": "sponsor",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Major sponsors, auto and beverage; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "TTWO",
+      "role": "gaming",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports gaming, cards and collectibles; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "HAS",
+      "role": "gaming",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports gaming, cards and collectibles; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "GME",
+      "role": "gaming",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports gaming, cards and collectibles; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "EA",
+      "role": "gaming",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports gaming, cards and collectibles; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "MAT",
+      "role": "gaming",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports gaming, cards and collectibles; non-exclusive and not evidence of a commercial relationship."
+    },
+    {
+      "ticker": "EBAY",
+      "role": "gaming",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "basis": "Approved starter primary-business research tag: Sports gaming, cards and collectibles; non-exclusive and not evidence of a commercial relationship."
+    }
+  ],
+  "catalystLinks": []
+}

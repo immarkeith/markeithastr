@@ -1,9 +1,21 @@
 import type { CompanyRole } from "../formula-v0";
 import type { SetupName, SetupParams } from "./setups";
 
+export type ResearchRole = CompanyRole | "equipment" | "gaming";
+
+export interface RoleExposure {
+  role: ResearchRole;
+  primary: boolean;
+  eligibleFrom: string;
+  eligibleTo: string | null;
+  basis: string;
+}
+
 export interface UniverseMember {
   ticker: string;
-  role: CompanyRole;
+  /** Compact starter classification. Full time-scoped multi-role histories use roles. */
+  role: ResearchRole;
+  roles?: RoleExposure[];
   eligibleFrom: string;
   eligibleTo: string | null;
   basis: string;
@@ -45,7 +57,7 @@ export interface Trade {
   key: string;
   setup: SetupName;
   ticker: string;
-  role: CompanyRole;
+  role: ResearchRole;
   signalDate: string;
   entryDate: string;
   entryOpen: number;
@@ -57,6 +69,7 @@ export interface Trade {
   extended: boolean;
   activationDate: string | null;
   actualSessions: number;
+  missingBarDates: string[];
   grossReturn: number;
   netReturn: number;
   /** [date, gross value, net value] per held session; values are per one share. */

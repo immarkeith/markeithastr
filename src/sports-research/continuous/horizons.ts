@@ -1,6 +1,7 @@
 import type { DailyBar } from "../../market-data/types";
 
-export const HORIZON_GRID = [2, 3, 5, 7, 10, 15, 20] as const;
+/** Full empirical spectrum: tactical, intermediate/seasonal and structural; no role receives a fixed horizon. */
+export const HORIZON_GRID = [2, 3, 5, 10, 20, 40, 60, 120, 252] as const;
 
 export function netReturn(entryOpen: number, exitPrice: number, slippage: number): number {
   return (exitPrice * (1 - slippage)) / (entryOpen * (1 + slippage)) - 1;

@@ -59,7 +59,7 @@ export interface StudyControls {
 }
 
 export interface ReplayRecord {
-  category: "evaluations" | "components" | "holdings" | "pnl" | "runs";
+  category: "formulas" | "scores" | "rankings" | "evaluations" | "components" | "holdings" | "pnl" | "runs" | "universe";
   key: string;
   payload: Snapshot;
 }
