@@ -1,0 +1,22 @@
+{
+  "key": "sports-continuous:walk-forward:v1:intraday-targets",
+  "methodologyVersion": "sports-continuous-v1",
+  "asOf": "2026-12-08",
+  "fiveMinuteTickers": [
+    "BGFV",
+    "FL",
+    "HIBB",
+    "SKX",
+    "VSTO",
+    "WBD"
+  ],
+  "hourlyTickers": [
+    "BGFV",
+    "FL",
+    "HIBB",
+    "SKX",
+    "VSTO",
+    "WBD"
+  ],
+  "selection": "Only hypothetical stocks held during the respective rolling windows; no whole-universe intraday archive."
+}

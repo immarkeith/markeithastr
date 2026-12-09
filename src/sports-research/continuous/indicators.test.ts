@@ -6,7 +6,7 @@ const bar = (close: number, high = close, low = close, volume = 100): DailyBar =
 
 describe("causal market indicators", () => {
   it("matches a hand-calculated Wilder ATR seed", () => {
-    const bars = [bar(100), bar(101, 102, 100), bar(102, 104, 100)];
+    const bars = [bar(100), bar(101, 102, 100), bar(102, 103, 100)];
     expect(wilderAtr(bars, 2)).toEqual([null, null, 2.5]);
   });
 

@@ -39,6 +39,15 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 - [ ] Phase 7: Audit results and review retention categories without automatically deleting anything.
 - [ ] Phase 8: Build the P&L-only graph only when the user requests it and supplies the visual design.
 
+### Continuous specialist completion
+
+- [x] Save the approved 100-stock starter universe with non-exclusive, effective-dated multi-role support and the full tactical-to-structural horizon grid.
+- [x] Add verified-before-prune held-stock intraday tables (5m/7 days and 1h/30 days), isolated from permanent daily bars.
+- [x] Add hand-calculated breakout, pullback, ATR, horizon, shrinkage, curved-grade and universe tests; real retention integration passed.
+- [ ] Finish authentic daily coverage through 2026-12-08, run the full chronological replay and independently reconcile sample trades.
+- [ ] Save the canonical research/P&L snapshots, pull targeted intraday bars for recent hypothetical holdings, and verify idempotent retries.
+- [ ] Build the P&L-only graph from the saved series after reviewing the verified run.
+
 ## Later rebuild stages
 
 - [ ] Other researchers' independent math, scoring, holding horizons, and mathematical result logging.

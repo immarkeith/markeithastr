@@ -1,0 +1,28 @@
+name: Sports held-stock intraday sync
+on:
+  schedule:
+    # Broad UTC coverage for both Eastern DST offsets; the exchange calendar skips closed/off-hours runs.
+    - cron: "*/5 13-21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      backfill: { description: "Pull the full rolling 7-day and 30-day windows", type: boolean, default: false }
+concurrency: { group: sports-held-stock-intraday, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Sync only backtest-selected held stocks
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+        run: |
+          ARGS="--write --budget-bytes 495000000"
+          if [ "${{ inputs.backfill }}" = "true" ]; then ARGS="$ARGS --backfill"; fi
+          bun run sports:intraday -- $ARGS

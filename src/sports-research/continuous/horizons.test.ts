@@ -16,10 +16,14 @@ describe("empirical horizons and adaptive exits", () => {
 
   it("matches a hand-calculated 4% horizon return and a realistic gap-down fill", () => {
     const bars = [bar("2026-01-01", 100, 102, 96, 101), bar("2026-01-02", 100, 103, 99, 102), bar("2026-01-03", 104, 105, 103, 104)];
-    expect(fixedHorizonOutcome(bars, 0, 2, 95, 0)).toMatchObject({ net: 0.04, maturityIndex: 2, exit: "horizon_open" });
+    const horizon = fixedHorizonOutcome(bars, 0, 2, 95, 0);
+    expect(horizon).toMatchObject({ maturityIndex: 2, exit: "horizon_open" });
+    expect(horizon?.net).toBeCloseTo(0.04);
     const gap = bars.map((item) => ({ ...item })); gap[1] = bar("2026-01-02", 90, 91, 89, 90);
-    expect(fixedHorizonOutcome(gap, 0, 2, 95, 0)).toMatchObject({ net: -0.1, maturityIndex: 1, exit: "gap_stop" });
-    expect(netReturn(100, 104, 0)).toBe(0.04);
+    const stopped = fixedHorizonOutcome(gap, 0, 2, 95, 0);
+    expect(stopped).toMatchObject({ maturityIndex: 1, exit: "gap_stop" });
+    expect(stopped?.net).toBeCloseTo(-0.1);
+    expect(netReturn(100, 104, 0)).toBeCloseTo(0.04);
   });
 
   it("starts the trailing high at activation and ratchets without decreasing", () => {

@@ -1,5 +1,5 @@
 import { assertDateString } from "./calendar";
-import type { DailyBar, MarketSession } from "./types";
+import type { DailyBar, IntradayBar, IntradayTimeframe, MarketSession } from "./types";
 
 interface AlpacaBar {
   t: string;
@@ -98,6 +98,41 @@ export class AlpacaMarketDataClient {
     assertDateString(end, "calendar end");
     const response = await this.request<MarketSession[]>(this.tradingBaseUrl, "/v2/calendar", new URLSearchParams({ start, end }));
     return response.map(({ date, open, close }) => ({ date, open, close }));
+  }
+
+  async getIntradayBars(
+    tickers: string[],
+    timeframe: IntradayTimeframe,
+    start: string,
+    endExclusive: string,
+  ): Promise<IntradayBar[]> {
+    if (tickers.length === 0) return [];
+    if (tickers.length > 100) throw new Error("Alpaca symbol batches cannot exceed 100");
+    if (Number.isNaN(Date.parse(start)) || Number.isNaN(Date.parse(endExclusive)) || Date.parse(endExclusive) <= Date.parse(start)) {
+      throw new Error("Intraday bars require a valid increasing UTC interval");
+    }
+    const output = new Map<string, IntradayBar>();
+    let pageToken: string | null = null;
+    do {
+      const params = new URLSearchParams({
+        symbols: tickers.join(","), timeframe, start, end: endExclusive,
+        limit: "10000", adjustment: "raw", feed: "iex", sort: "asc",
+      });
+      if (pageToken) params.set("page_token", pageToken);
+      const page = await this.request<BarsPage>(this.dataBaseUrl, "/v2/stocks/bars", params);
+      for (const [rawTicker, bars] of Object.entries(page.bars ?? {})) {
+        const ticker = rawTicker.toUpperCase();
+        for (const bar of bars ?? []) {
+          if (!bar.t || Number.isNaN(Date.parse(bar.t)) || ![bar.o, bar.h, bar.l, bar.c, bar.v].every(isFiniteNumber) || bar.o <= 0 || bar.h <= 0 || bar.l <= 0 || bar.c <= 0 || bar.v < 0) {
+            throw new Error(`Alpaca returned an invalid intraday bar for ${ticker}`);
+          }
+          const normalized: IntradayBar = { ticker, bar_time: new Date(bar.t).toISOString(), open: bar.o, high: bar.h, low: bar.l, close: bar.c, volume: Math.round(bar.v) };
+          output.set(`${ticker}\u0000${normalized.bar_time}`, normalized);
+        }
+      }
+      pageToken = page.next_page_token;
+    } while (pageToken);
+    return [...output.values()];
   }
 
   async getDailyBars(

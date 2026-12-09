@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "../integrations/supabase/client.server";
 import type { Json } from "../integrations/supabase/types";
+import { chunks } from "../market-data/gaps";
 import {
   SPORTS_CATEGORIES, assertSameRecord, canonical, cleanupSelection, storageCapacity,
   type SportsCategory, type Snapshot, type StoredRecord, type StorageReport,
@@ -42,9 +43,11 @@ export class SportsResearchStore {
     }
     const report = await this.report();
     if (storageCapacity(report.database_bytes, budgetBytes).paused) throw new Error("Sports research paused: storage budget reached; no data was deleted");
+    const estimatedBytes = records.reduce((total, record) => total + new TextEncoder().encode(canonical(record.payload)).length + 512, 0);
+    if (report.database_bytes + estimatedBytes > budgetBytes) throw new Error(`Sports research paused: conservative write estimate ${estimatedBytes} bytes would exceed the storage budget; no data was deleted`);
     let appended = 0, unchanged = 0;
     const storedRecords: StoredRecord[] = [];
-    for (const record of records) {
+    const insertOne = async (record: { category: SportsCategory; key: string; payload: Snapshot; schemaVersion?: number }) => {
       const schemaVersion = record.schemaVersion ?? 1;
       const table = SPORTS_CATEGORIES[record.category];
       const { data, error } = await this.db.from(table).insert({
@@ -53,7 +56,7 @@ export class SportsResearchStore {
       if (!error) {
         storedRecords.push(data as StoredRecord);
         appended++;
-        continue;
+        return;
       }
       if (error.code !== "23505") throw new Error(`Sports append failed: ${error.message}`);
       const existing = await this.get(record.category, record.key);
@@ -61,6 +64,21 @@ export class SportsResearchStore {
       assertSameRecord(existing, record.payload, schemaVersion);
       storedRecords.push(existing);
       unchanged++;
+    };
+    for (const selected of Object.keys(SPORTS_CATEGORIES) as SportsCategory[]) {
+      const selectedRecords = records.filter((record) => record.category === selected);
+      for (const batch of chunks(selectedRecords, 500)) {
+        const { data, error } = await this.db.from(SPORTS_CATEGORIES[selected]).insert(batch.map((record) => ({
+          record_key: record.key, schema_version: record.schemaVersion ?? 1, payload: record.payload as NonNullable<Json>,
+        }))).select("id,record_key,schema_version,payload");
+        if (!error) {
+          storedRecords.push(...data as StoredRecord[]);
+          appended += data.length;
+          continue;
+        }
+        if (error.code !== "23505") throw new Error(`Sports append failed: ${error.message}`);
+        for (const record of batch) await insertOne(record);
+      }
     }
     return { appended, unchanged, records: storedRecords };
   }

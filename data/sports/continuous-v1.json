@@ -2,7 +2,7 @@
   "key": "sports-continuous:walk-forward:v1",
   "methodologyVersion": "sports-continuous-v1",
   "startDate": "2020-07-27",
-  "endDate": "2026-12-07",
+  "endDate": "2026-12-08",
   "marketTicker": "SPY",
   "slippagePerSide": 0.0005,
   "initialStopAtr": 2,
@@ -87,8 +87,8 @@
       "ticker": "LNW",
       "role": "betting",
       "eligibleFrom": "2020-07-27",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2025-11-12",
+      "basis": "Approved starter primary-business research tag: Sports betting and gaming; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "GENI",
@@ -171,8 +171,8 @@
       "ticker": "SKX",
       "role": "apparel",
       "eligibleFrom": "2020-07-27",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2025-09-11",
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "COLM",
@@ -185,8 +185,8 @@
       "ticker": "FL",
       "role": "apparel",
       "eligibleFrom": "2020-07-27",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2025-09-05",
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "DKS",
@@ -199,15 +199,15 @@
       "ticker": "HIBB",
       "role": "apparel",
       "eligibleFrom": "2020-07-27",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2024-07-24",
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "BGFV",
       "role": "apparel",
       "eligibleFrom": "2020-07-27",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2025-10-01",
+      "basis": "Approved starter primary-business research tag: Apparel, footwear and retail; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "VFC",
@@ -290,8 +290,8 @@
       "ticker": "WBD",
       "role": "broadcaster",
       "eligibleFrom": "2022-04-11",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2026-10-05",
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "PARA",
@@ -304,15 +304,15 @@
       "ticker": "PSKY",
       "role": "broadcaster",
       "eligibleFrom": "2025-08-07",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2026-10-05",
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "ROKU",
       "role": "broadcaster",
       "eligibleFrom": "2020-07-27",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2026-11-06",
+      "basis": "Approved starter primary-business research tag: Media, streaming and broadcast; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "FUBO",
@@ -416,8 +416,8 @@
       "ticker": "BOWL",
       "role": "equipment",
       "eligibleFrom": "2021-12-16",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2024-12-11",
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "XPOF",
@@ -444,8 +444,8 @@
       "ticker": "VSTO",
       "role": "equipment",
       "eligibleFrom": "2020-07-27",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2024-11-26",
+      "basis": "Approved starter primary-business research tag: Equipment, golf, fitness and outdoor; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "SWBI",
@@ -479,8 +479,8 @@
       "ticker": "MSGS",
       "role": "venue",
       "eligibleFrom": "2020-07-27",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2026-10-26",
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "MSGE",
@@ -528,8 +528,8 @@
       "ticker": "EDR",
       "role": "venue",
       "eligibleFrom": "2021-04-29",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2025-03-21",
+      "basis": "Approved starter primary-business research tag: Venues, franchises and live events; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "FWONA",
@@ -703,8 +703,8 @@
       "ticker": "EA",
       "role": "gaming",
       "eligibleFrom": "2020-07-27",
-      "eligibleTo": null,
-      "basis": "Approved starter primary-business research tag: Sports gaming, cards and collectibles; non-exclusive and not evidence of a commercial relationship."
+      "eligibleTo": "2026-08-04",
+      "basis": "Approved starter primary-business research tag: Sports gaming, cards and collectibles; non-exclusive and not evidence of a commercial relationship. Price eligibility ends at the last stored bar followed by provider-confirmed no-bar status."
     },
     {
       "ticker": "MAT",

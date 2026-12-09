@@ -964,6 +964,80 @@ export type Database = {
         }
         Relationships: []
       }
+      intraday_bars_1h: {
+        Row: {
+          bar_time: string
+          close: number
+          created_at: string
+          high: number
+          low: number
+          open: number
+          source: string
+          ticker: string
+          volume: number
+        }
+        ComputedFields: never
+        Insert: {
+          bar_time: string
+          close: number
+          created_at?: string
+          high: number
+          low: number
+          open: number
+          source?: string
+          ticker: string
+          volume: number
+        }
+        Update: {
+          bar_time?: string
+          close?: number
+          created_at?: string
+          high?: number
+          low?: number
+          open?: number
+          source?: string
+          ticker?: string
+          volume?: number
+        }
+        Relationships: []
+      }
+      intraday_bars_5m: {
+        Row: {
+          bar_time: string
+          close: number
+          created_at: string
+          high: number
+          low: number
+          open: number
+          source: string
+          ticker: string
+          volume: number
+        }
+        ComputedFields: never
+        Insert: {
+          bar_time: string
+          close: number
+          created_at?: string
+          high: number
+          low: number
+          open: number
+          source?: string
+          ticker: string
+          volume: number
+        }
+        Update: {
+          bar_time?: string
+          close?: number
+          created_at?: string
+          high?: number
+          low?: number
+          open?: number
+          source?: string
+          ticker?: string
+          volume?: number
+        }
+        Relationships: []
+      }
       lead_tests: {
         Row: {
           contributing_rules: NonNullable<Json>
@@ -3357,6 +3431,13 @@ export type Database = {
           first_date: string
           last_date: string
           ticker: string
+        }[]
+      }
+      prune_intraday_bars: {
+        Args: { p_now?: string }
+        Returns: {
+          five_minute_deleted: number
+          hourly_deleted: number
         }[]
       }
       scan_input: {

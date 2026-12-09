@@ -20,7 +20,7 @@ describe("dynamic non-exclusive universe roles", () => {
 
   it("requires unique tickers and one evidenced primary classification", () => {
     expect(() => validateUniverse([member, member])).toThrow("Duplicate universe ticker");
-    expect(() => validateUniverse([{ ...member, roles: [{ ...member.roles[1]!, primary: false }] }])).toThrow("Exactly one primary role");
+    expect(() => validateUniverse([{ ...member, roles: [{ ...member.roles![1]!, primary: false }] }])).toThrow("Exactly one primary role");
     expect(() => validateUniverse([{ ...member, basis: "" }])).toThrow("Universe basis missing");
   });
 });

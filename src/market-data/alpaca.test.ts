@@ -1,7 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
 import { AlpacaMarketDataClient } from "./alpaca";
 
-describe("Alpaca daily bars", () => {
+describe("Alpaca market bars", () => {
+  it("pulls raw IEX five-minute bars with exact UTC timestamps", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
+      bars: { DIS: [{ t: "2026-12-07T14:30:00Z", o: 100.5, h: 101, l: 100, c: 100.8, v: 1200 }] },
+      next_page_token: null,
+    }));
+    const client = new AlpacaMarketDataClient({ keyId: "id", secretKey: "secret", fetchImpl });
+    await expect(client.getIntradayBars(["DIS"], "5Min", "2026-12-07T00:00:00Z", "2026-12-08T00:00:00Z")).resolves.toEqual([
+      { ticker: "DIS", bar_time: "2026-12-07T14:30:00.000Z", open: 100.5, high: 101, low: 100, close: 100.8, volume: 1200 },
+    ]);
+    const url = String(fetchImpl.mock.calls[0]?.[0]);
+    expect(url).toContain("timeframe=5Min");
+    expect(url).toContain("feed=iex");
+    expect(url).toContain("adjustment=raw");
+  });
+
   it("reads the exchange calendar array with early-close times", async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(Response.json([
       { date: "2026-11-27", open: "09:30", close: "13:00" },

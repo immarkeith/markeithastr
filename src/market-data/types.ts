@@ -10,6 +10,18 @@ export interface DailyBar {
   volume: number;
 }
 
+export type IntradayTimeframe = "5Min" | "1Hour";
+
+export interface IntradayBar {
+  ticker: string;
+  bar_time: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
 export interface MarketSession {
   date: string;
   open: string;

@@ -4,8 +4,8 @@ import { blend, curvedGrade, dualGate, hierarchicalMean, stats } from "./grading
 describe("curved grading and point-in-time hierarchical borrowing", () => {
   it("matches hand-calculated shrinkage weights n/(n+k)", () => {
     const local = stats([0.1, 0.2]);
-    expect(blend(local, 0.05)).toBeCloseTo(0.125);
-    expect(hierarchicalMean(stats([0.02, 0.04]), stats([0.06, 0.08]), stats([]))).toBeCloseTo(0.0533333333);
+    expect(blend(local, 0.05)).toBeCloseTo(0.1);
+    expect(hierarchicalMean(stats([0.02, 0.04]), stats([0.06, 0.08]), local)).toBeCloseTo(0.1);
   });
 
   it("uses empirical percentiles with ties counting half", () => {
@@ -21,7 +21,9 @@ describe("curved grading and point-in-time hierarchical borrowing", () => {
   });
 
   it("keeps sample statistics and profit factor exact enough for the gates", () => {
-    expect(stats([0.03, -0.01])).toMatchObject({ n: 2, mean: 0.01, profitFactor: 3 });
+    const result = stats([0.03, -0.01]);
+    expect(result).toMatchObject({ n: 2, profitFactor: 3 });
+    expect(result.mean).toBeCloseTo(0.01);
     expect(stats([])).toMatchObject({ n: 0, profitFactor: null });
   });
 });

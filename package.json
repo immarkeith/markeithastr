@@ -16,7 +16,9 @@
     "sports:ingest": "tsx scripts/sports-ingest.ts",
     "sports:history": "tsx scripts/sports-history.ts",
     "sports:universe": "tsx scripts/sports-universe.ts",
-    "sports:replay": "tsx scripts/sports-replay.ts"
+    "sports:replay": "tsx scripts/sports-replay.ts",
+    "sports:continuous": "tsx scripts/sports-continuous.ts",
+    "sports:intraday": "tsx scripts/sports-intraday.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0"
