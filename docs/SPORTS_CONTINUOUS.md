@@ -25,7 +25,7 @@ The continuous Sports Researcher is paper-only. It monitors the approved 100-sto
 bun run sports:continuous -- --targets-out data/sports/intraday-targets-v1.json
 
 # Append the same deterministic snapshots; exact retries change nothing
-bun run sports:continuous -- --targets-out data/sports/intraday-targets-v1.json --write --budget-bytes 495000000
+bun run sports:continuous -- --targets-out data/sports/intraday-targets-v1.json --write --budget-bytes 500000000
 
 # Pull only selected holdings for the complete rolling windows
 bun run sports:intraday -- --backfill --write --budget-bytes 495000000
@@ -42,3 +42,27 @@ The replay reads shared bars with pagination. Formula definitions, universe hist
 - The GitHub workflow polls during broad UTC coverage for Eastern regular hours. Alpaca's exchange calendar skips holidays and off-hours runs. GitHub scheduling is best-effort, not an execution-grade timing guarantee.
 
 The target file is regenerated from each canonical replay. Later continuous research must refresh it as newly qualified positions open; static historical targets must not be represented as live recommendations.
+
+## Canonical run v1 (saved 2026-12-10, data through 2026-12-08)
+
+Paper-only research result; poor performance, not a recommendation. 153,284 authentic bars, 1,601 sessions, curve from 2021-04-19.
+
+| Measure | Value |
+| --- | --- |
+| Trades found / fully marked / excluded | 114 / 105 / 9 |
+| Net return (gross) | −57.04% (−55.91%) |
+| Profit factor | 0.512 |
+| Win rate | 13.33% (14 wins, 91 losses) |
+| Average win / loss | +25.66% / −7.71% |
+| Max drawdown | 63.46% |
+| SPY buy-and-hold / max drawdown | +86.86% / 24.51% |
+| Average scheduled / actual sessions | 178.9 / 42.1 |
+| Peak concurrent trades | 9 |
+
+- All 105 marked trades were volatility breakouts; the pullback setup produced no qualifying trade.
+- Exits: 74 initial stop touch, 17 initial stop gap open, 10 checkpoint with unhealthy momentum, 3 extension deteriorated, 1 trailing stop touch.
+- Excluded from canonical P&L for missing held-session bars: AEO, MGM and FUBO (one missing bar each) and HIBB, VSTO, SKX, FL, BGFV and WBD (bars end while open). No prices were synthesized.
+- Reconciliation: every net return was recomputed independently from entry open, exit price and 0.05% slippage per side (105/105 match); six sample trades were checked against stored daily bars for entry open, session count and first stop breach.
+- Saved 5,928 append-only records; a read-only recomputation matched all 5,928 with none missing or changed. Storage verification passed with P&L immutable and shared bars protected.
+- Intraday targets are empty: no fully marked trade was held in the 7-day or 30-day window, so no intraday bars were pulled.
+- Storage after the save: 494,881,939 bytes. The CLI retry preflight adds a conservative estimate even when a retry would add nothing, so an exact retry is now refused under a 500,000,000-byte budget; use the read-only comparison instead. Little headroom remains for further research writes.

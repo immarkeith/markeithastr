@@ -44,8 +44,9 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 - [x] Save the approved 100-stock starter universe with non-exclusive, effective-dated multi-role support and the full tactical-to-structural horizon grid.
 - [x] Add verified-before-prune held-stock intraday tables (5m/7 days and 1h/30 days), isolated from permanent daily bars.
 - [x] Add hand-calculated breakout, pullback, ATR, horizon, shrinkage, curved-grade and universe tests; real retention integration passed.
-- [ ] Finish authentic daily coverage through 2026-12-08, run the full chronological replay and independently reconcile sample trades.
-- [ ] Save the canonical research/P&L snapshots, pull targeted intraday bars for recent hypothetical holdings, and verify idempotent retries.
+- [x] Authentic daily coverage through 2026-12-08, full chronological replay and independent reconciliation (105/105 net returns recomputed; six trades checked against stored bars). Result: −57.04% net, profit factor 0.512; see `docs/SPORTS_CONTINUOUS.md`.
+- [x] Saved 5,928 canonical snapshots; read-only recomputation matched all. Intraday targets are empty (no fully marked holding in the rolling windows), so zero intraday bars were pulled.
+- [ ] Storage is at 494,881,939 of 500,000,000 bytes: decide how to free or bound space before further research writes (waits on the user; nothing is auto-deleted).
 - [ ] Build the P&L-only graph from the saved series after reviewing the verified run.
 
 ## Later rebuild stages
