@@ -6,7 +6,7 @@
 - Daily bars are raw, unadjusted IEX data fetched in bounded symbol batches with pagination. Upserts use `(ticker, bar_date)` for idempotent retries.
 - Never synthesize absent prices. Distinguish resolved downloads, provider-confirmed empty responses and unresolved failures in the private audit tables.
 - Market-data code may read with the live Alpaca key but must never call order endpoints; only a separately authorized future live engine may place orders.
-- Keep the preview's static placeholder until the dashboard stage; data-foundation checks use the CLI and tests rather than adding dashboard UI prematurely.
+- Keep the portable static frontend in `public/`; the requested Sports P&L screen reads a compact offline export of immutable saved results, so it needs no runtime platform or database credentials. Data-foundation checks remain CLI/test-only.
 - Daily sync runs twice by design: Vercel Cron `/api/market-data/daily` (Bearer `CRON_SECRET`) and a later GitHub Actions backup; both are safe because daily mode is idempotent and catches up from the last stored session.
 - Cron times are UTC and set after the latest possible close (DST-safe); the calendar's 15-minute settlement check decides what is actually complete.
 - Sports Phase 1 is a standalone storage library and CLI with service-only database access; no app UI, broker imports, or runtime platform dependency, to keep research isolated.
@@ -23,3 +23,5 @@
 - Commercial announcement observations use one-day observation intervals and separate announced season terms; operative rights and parent/ticker resolution require independently cited effective dates and amendment review, preventing announced terms from becoming perpetual exposure.
 - Sports replay is deterministic and paper-only: post-event next-session open entries, matured resolved four-control history, equal available-cash allocation across all qualifiers, realistic ATR gap/touch exits, immutable decimal-string P&L, and explicit evidence/missing-data gates.
 - `src/sports-research/continuous/` is the independent no-cash-limit walk-forward engine; its CLI writes separate research snapshots, while the targeted intraday CLI handles only backtest-selected holdings so broad archives cannot exhaust free storage.
+
+- `scripts/sports-graph-export.ts` reads only the canonical saved run, formula and P&L, validates terminal reconciliation, and exports chart-safe fields; it never regenerates results or widens service-only database access.

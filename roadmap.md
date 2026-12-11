@@ -37,7 +37,7 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 - [ ] Phase 5: Add formula evolution, permanent version history, separate precise scores, and dated ranking snapshots.
 - [ ] Phase 6: Run full historical development, then add idempotent continuous after-close research and universe expansion.
 - [ ] Phase 7: Audit results and review retention categories without automatically deleting anything.
-- [ ] Phase 8: Build the P&L-only graph only when the user requests it and supplies the visual design.
+- [x] Phase 8: User requested the Sports P&L-only frontend first; implement the saved-baseline view without event or price overlays.
 
 ### Continuous specialist completion
 
@@ -46,8 +46,9 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 - [x] Add hand-calculated breakout, pullback, ATR, horizon, shrinkage, curved-grade and universe tests; real retention integration passed.
 - [x] Authentic daily coverage through 2026-12-08, full chronological replay and independent reconciliation (105/105 net returns recomputed; six trades checked against stored bars). Result: −57.04% net, profit factor 0.512; see `docs/SPORTS_CONTINUOUS.md`.
 - [x] Saved 5,928 canonical snapshots; read-only recomputation matched all. Intraday targets are empty (no fully marked holding in the rolling windows), so zero intraday bars were pulled.
-- [ ] Storage is at 494,881,939 of 500,000,000 bytes: decide how to free or bound space before further research writes (waits on the user; nothing is auto-deleted).
-- [ ] Build the P&L-only graph from the saved series after reviewing the verified run.
+- [ ] Storage is at 494,881,939 of 500,000,000 bytes: decide how to free or bound space before further research writes (waits on a separately agreed policy; “option 1” meant the graph first, not approval of market-data cleanup).
+- [x] Build the P&L-only graph from 1,418 saved daily points, with time ranges, SPY/gross toggles, drawdown, session inspection, CSV export and retained formula context.
+- [x] Verify the frontend on desktop/mobile: saved return, 1Y/custom selection, session inspection, SPY/gross toggles, drawdown, formula dialog and CSV all passed with no browser errors; four baseline tests passed.
 
 ## Later rebuild stages
 

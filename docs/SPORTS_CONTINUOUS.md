@@ -66,3 +66,11 @@ Paper-only research result; poor performance, not a recommendation. 153,284 auth
 - Saved 5,928 append-only records; a read-only recomputation matched all 5,928 with none missing or changed. Storage verification passed with P&L immutable and shared bars protected.
 - Intraday targets are empty: no fully marked trade was held in the 7-day or 30-day window, so no intraday bars were pulled.
 - Storage after the save: 494,881,939 bytes. The CLI retry preflight adds a conservative estimate even when a retry would add nothing, so an exact retry is now refused under a 500,000,000-byte budget; use the read-only comparison instead. Little headroom remains for further research writes.
+
+## Sports P&L frontend
+
+The portable static frontend in `public/` displays the saved canonical baseline, not a new replay. `bun scripts/sports-graph-export.ts` performs a trusted read-only export of the run summary, formula and 1,418 P&L points into `public/data/sports-baseline.json`, checks terminal return reconciliation, and includes no credentials, holdings, ticker contributions or raw source evidence. The published frontend can serve the snapshot without any platform-specific runtime or database access. Refresh the export explicitly after a future verified canonical run; it is not a live-data screen.
+
+The chart offers daily ALL, 1Y, 6M, YTD and custom date windows, optional SPY and gross-return comparisons, a separate drawdown view, pointer or keyboard-slider session inspection, and CSV export of the selected original points. All return values remain since inception when zooming; the summary statistics always cover the full baseline. No stock-price overlays, event markers, fabricated intraday history, dollar allocation or trade recommendations are added. Nine unresolved trades remain excluded as in the original saved run. Formula details come from the retained version rather than new assumptions.
+
+No market data, test records, formulas or P&L were deleted or changed. The user clarified that “option 1” meant building this frontend first, not approval of active-universe retention or cleanup.
