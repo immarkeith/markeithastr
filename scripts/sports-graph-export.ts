@@ -25,3 +25,15 @@ await writeFile("public/data/sports-baseline.json", JSON.stringify({
   universe: run.payload["universe_size"], metrics, formula: formula.payload, points,
 }));
 console.log(`Exported ${points.length} saved P&L points; terminal net return reconciled. No database writes.`);
+
+const holdings = (await store.list("holdings")).filter(row => row.record_key.startsWith(`${key}:trade:`));
+const trades = holdings.filter(row => row.payload["canonical_curve_included"] === true).map(({record_key, payload: p}) => ({
+  recordKey: record_key, runKey: key, researcher: "Sports Researcher", ticker: p["ticker"],
+  buyDate: p["entry_date"], exitDate: p["exit_date"], tradingDaysHeld: p["actual_sessions"],
+  calendarDaysHeld: Math.round((Date.parse(String(p["exit_date"])) - Date.parse(String(p["entry_date"]))) / 86400000),
+  entryPrice: p["entry_price"], exitPrice: p["exit_price"], pnlPct: p["net_return_pct"],
+  exitReason: p["exit_reason"], extended: p["extended"],
+})).sort((a,b) => String(a.buyDate).localeCompare(String(b.buyDate)) || String(a.ticker).localeCompare(String(b.ticker)));
+if (trades.length !== Number(metrics["closed_trades"])) throw new Error("Saved trade count mismatch");
+await writeFile("public/data/sports-trades.json", JSON.stringify({key, formulaVersion: "sports-continuous-v1", excluded: holdings.length - trades.length, trades}));
+console.log(`Exported ${trades.length} exact saved trades; no recomputation or writes.`);

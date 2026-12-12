@@ -50,6 +50,22 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 - [x] Build the P&L-only graph from 1,418 saved daily points, with time ranges, SPY/gross toggles, drawdown, session inspection, CSV export and retained formula context.
 - [x] Verify the frontend on desktop/mobile: saved return, 1Y/custom selection, session inspection, SPY/gross toggles, drawdown, formula dialog and CSV all passed with no browser errors; four baseline tests passed.
 
+## Current execution: permanent references, graphs and sequential researchers
+
+- [x] Add official researcher concept file before other researcher changes, with calendar checkpoints, tightened extension stops, retention and evidence gates.
+- [x] Save the historical benchmark list in a private immutable database record, repository reference and accessible Holding benchmarks tab. Counts are archived prior analysis, not freshly verified probability estimates.
+- [x] Export 105 existing canonical Sports investments with exact decimal prices/returns; preserve nine exclusions and original formula/run identity.
+- [x] Redesign Sports view: single net P&L line, period-equity returns, eight ranges, exact dates, details with background SPY, and History tab.
+- [ ] Sequential next-researcher implementation and tests: Short-Term → C&E → Popular → Day-2-Day → BYOB → Long-Term. Each requires normalized feature definitions, independent entry/exit gates, calibrated tighter extension stops and chronological validation before promotion.
+- [ ] Revalidate archived raw-price benchmarks for corporate actions and authentic session coverage before using them as calibration targets. They are not 50% success estimates.
+- [ ] Popular adaptive checkpoint interpretation awaits user answer; provisional initial checkpoint is 3 calendar weeks.
+- [ ] Recover Long-Term numerical formula (missing from supplied specification); obtain point-in-time fundamental/news/attention inputs or explicitly authorize reduced-data variants. Do not fabricate full-formula results from OHLCV alone.
+- [ ] New Sports rule version: adaptive checkpoint from mature prior results and stricter post-checkpoint stops; retain the existing baseline untouched.
+- [ ] Per completed run: save formula/input definitions, summary, daily net P&L, costs/gross context, background SPY, exact compact trade list and exclusions; independently reconcile before next researcher.
+- [ ] Intraday: daily open/close can support a labeled prior-session-signal baseline, not historical within-session timing or stop order. Authentic intraday data is needed for full Day-2-Day execution claims.
+- [ ] Continuous research: bounded free on-demand pulls and required rolling lookbacks; redesign current archive-refilling daily automation before cleanup.
+- [ ] Cleanup only after all seven verified runs: inventory actual bytes and dependencies; preserve formulas, benchmark references, run summaries, P&L, trades and evidence limitations. Delete only confirmed raw intermediate categories and agreed market-history scope; no active-universe policy or deletion executed.
+
 ## Later rebuild stages
 
 - [ ] Other researchers' independent math, scoring, holding horizons, and mathematical result logging.

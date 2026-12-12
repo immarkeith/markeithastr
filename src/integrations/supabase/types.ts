@@ -2447,6 +2447,28 @@ export type Database = {
         }
         Relationships: []
       }
+      researcher_holding_benchmarks: {
+        Row: {
+          created_at: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          payload: NonNullable<Json>
+          record_key: string
+          schema_version?: number
+        }
+        Update: {
+          created_at?: string
+          payload?: NonNullable<Json>
+          record_key?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
       researcher_seasonality_patterns: {
         Row: {
           created_at: string

@@ -25,3 +25,7 @@
 - `src/sports-research/continuous/` is the independent no-cash-limit walk-forward engine; its CLI writes separate research snapshots, while the targeted intraday CLI handles only backtest-selected holdings so broad archives cannot exhaust free storage.
 
 - `scripts/sports-graph-export.ts` reads only the canonical saved run, formula and P&L, validates terminal reconciliation, and exports chart-safe fields; it never regenerates results or widens service-only database access.
+
+- Holding benchmark references are immutable private snapshots with portable offline copies; archive reported counts with provenance rather than relabeling them as success probabilities.
+- Frontend period returns divide endpoint equity by the saved session immediately preceding the selected range (100 at inception); never subtract cumulative returns.
+- Trade exports preserve decimal strings and original run/formula identity; new researcher rules require new immutable runs, never rewrite Sports baseline.

@@ -1,81 +1,11 @@
-import { selectRange, plotValue, csvFor } from './graph-model.js';
-const $ = id => document.getElementById(id);
-const pct = value => value === null || value === undefined ? '—' : `${Number(value) > 0 ? '+' : ''}${Number(value).toFixed(2)}%`;
-const unsignedPct = value => `${Number(value).toFixed(2)}%`;
-const shortDate = date => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric', timeZone:'UTC' });
-const escape = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function rows(id, values) { $(id).innerHTML = values.map(([label,value,cls='']) => `<div class="data-row"><span>${escape(label)}</span><strong class="${cls}">${escape(value)}</strong></div>`).join(''); }
-let data, points = [], mode = 'return', range = 'ALL', selected = null, geometry;
-function update() {
-  points = selectRange(data.points, range, $('start-date').value, $('end-date').value);
-  document.querySelectorAll('[data-range]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.range===range)));
-  document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===mode)));
-  document.querySelector('.custom-dates').hidden = range !== 'CUSTOM';
-  $('date-error').textContent = range === 'CUSTOM' && $('start-date').value > $('end-date').value ? 'From date must precede To date.' : '';
-  $('spy-toggle').disabled = mode === 'drawdown'; $('gross-toggle').disabled = mode === 'drawdown';
-  $('session').max = String(Math.max(0,points.length-1)); $('session').disabled = !points.length;
-  selected = null; $('tooltip').hidden = true;
-  $('session').value = String(Math.max(0, points.length-1)); $('session-date').textContent = points.at(-1)?.date ?? '—';
-  $('chart-basis').textContent = mode === 'return' ? 'Cumulative return since inception (%)' : 'Drawdown from prior peak (%)';
-  $('visible-range').textContent = points.length ? `${shortDate(points[0].date)} — ${shortDate(points.at(-1).date)} · ${points.length.toLocaleString()} sessions` : 'No saved sessions';
-  $('download').disabled = !points.length; draw();
-}
-function draw() {
-  const svg = $('chart'), width = Math.max(300,svg.clientWidth), height = svg.clientHeight;
-  svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
-  svg.setAttribute('aria-label',mode === 'return' ? `Cumulative net P&L from ${points[0]?.date ?? 'no sessions'} to ${points.at(-1)?.date ?? 'no sessions'}, percentages since inception` : 'Historical drawdown from prior equity peak');
-  $('empty').hidden = Boolean(points.length); if (!points.length) {svg.innerHTML = '';return;}
-  const left = 46, right = width-15, top = 15, bottom = height-30;
-  const series = ['net']; if (mode === 'return' && $('spy-toggle').checked) series.push('benchmark'); if (mode === 'return' && $('gross-toggle').checked) series.push('gross');
-  const values = series.flatMap(s=>points.map(p=>plotValue(p,mode,s))).filter(v=>v!==null && Number.isFinite(v));
-  let min = Math.min(0,...values), max = Math.max(0,...values); const padding = Math.max(5,(max-min)*.08); min-=padding; max+=padding;
-  const x = i => left + (points.length===1 ? (right-left)/2 : i/(points.length-1)*(right-left));
-  const y = value => bottom-(value-min)/(max-min)*(bottom-top);
-  geometry = {left,right,top,bottom,x,y,width};
-  let html = '';
-  for(let i=0;i<=4;i++) {const value=min+(max-min)*i/4, yy=y(value);html+=`<line class="grid-line" x1="${left}" y1="${yy}" x2="${right}" y2="${yy}"/><text class="axis-label" text-anchor="end" x="${left-10}" y="${yy+3}">${value.toFixed(0)}%</text>`;}
-  html+=`<line class="zero-line" x1="${left}" x2="${right}" y1="${y(0)}" y2="${y(0)}"/>`;
-  const ticks = Math.min(width<500 ? 3 : 6,points.length);
-  for(let t=0;t<ticks;t++){const i=Math.round(t/(Math.max(1,ticks-1))*(points.length-1)),date=points[i].date;html+=`<text class="axis-label" x="${x(i)}" y="${height-7}" text-anchor="${t===0?'start':t===ticks-1?'end':'middle'}">${new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'2-digit',timeZone:'UTC'})}</text>`;}
-  for (const s of [...series].reverse()) {
-    let path='', gap=true;
-    points.forEach((p,i)=>{const v=plotValue(p,mode,s);if(v===null){gap=true;return;}path+=`${gap?'M':'L'}${x(i).toFixed(2)},${y(v).toFixed(2)} `;gap=false;});
-    if(mode==='drawdown') html+=`<path class="drawdown-fill" d="M${x(0)},${y(0)} ${path.replace(/^M/,'L')} L${x(points.length-1)},${y(0)} Z"/>`;
-    html+=`<path class="${mode==='drawdown'?'drawdown-line':s==='net'?'net-line':s==='benchmark'?'spy-line':'gross-line'}" d="${path}"/>`;
-  }
-  if (selected !== null && points[selected]) {const p=points[selected];html+=`<line class="crosshair" x1="${x(selected)}" x2="${x(selected)}" y1="${top}" y2="${bottom}"/><circle class="selected-dot" cx="${x(selected)}" cy="${y(plotValue(p,mode))}" r="4"/>`;}
-  svg.innerHTML = html;
-}
-function inspect(index) {
-  if(!points.length)return;
-  selected=Math.max(0,Math.min(points.length-1,index)); const p=points[selected];
-  $('session').value=String(selected); $('session-date').textContent=p.date;
-  const values = mode === 'drawdown' ? [['Drawdown',unsignedPct(p.drawdown)]] : [['Sports · net',pct(p.returnPct)],...($('spy-toggle').checked?[['SPY',pct(p.benchmark)]]:[]),...($('gross-toggle').checked?[['Sports · gross',pct(Number(p.gross)-100)]]:[])];
-  values.push(['Open trades',String(p.openTrades)]);
-  $('tooltip').innerHTML=`<strong>${escape(shortDate(p.date))}</strong>${values.map(([label,value])=>`<div class="tooltip-row"><span>${escape(label)}</span><span>${escape(value)}</span></div>`).join('')}`;
-  $('tooltip').hidden=false; draw();
-  const box=$('tooltip'); box.style.left=`${Math.max(48,Math.min(geometry.x(selected)+14,geometry.width-box.offsetWidth-10))}px`;
-}
-document.querySelectorAll('[data-range]').forEach(el=>el.addEventListener('click',()=>{range=el.dataset.range;update();}));
-document.querySelectorAll('[data-mode]').forEach(el=>el.addEventListener('click',()=>{mode=el.dataset.mode;update();}));
-['spy-toggle','gross-toggle','start-date','end-date'].forEach(id=>$(id).addEventListener('change',update));
-$('chart').addEventListener('pointermove',event=>{if(!geometry || !points.length)return;const xx=event.clientX-$('chart').getBoundingClientRect().left;inspect(Math.round((xx-geometry.left)/(geometry.right-geometry.left)*(points.length-1)));});
-$('chart').addEventListener('pointerleave',()=>{$('tooltip').hidden=true;selected=null;draw();});
-$('session').addEventListener('input',()=>inspect(Number($('session').value)));
-$('download').addEventListener('click',()=>{if(!points.length)return;const url=URL.createObjectURL(new Blob([csvFor(points)],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download=`astr-sports-pnl-${points[0].date}-${points.at(-1).date}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-$('formula-button').addEventListener('click',()=>$('formula-dialog').showModal());
-$('close-formula').addEventListener('click',()=>$('formula-dialog').close());
-$('formula-dialog').addEventListener('click',e=>{if(e.target===$('formula-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
-try {
-  const response=await fetch('/data/sports-baseline.json');if(!response.ok)throw new Error('Saved baseline unavailable');data=await response.json();
-  if(!data.points?.length||!data.metrics)throw new Error('Saved baseline is incomplete');
-  const m=data.metrics,f=data.formula;
-  $('net-total').textContent=pct(m.total_return_net_pct);$('max-dd').textContent=unsignedPct(m.max_drawdown_pct);$('profit-factor').textContent=Number(m.profit_factor).toFixed(3);$('spy-total').textContent=pct(m.spy_buy_and_hold_pct);
-  rows('trade-stats', [['Verified closed trades',m.closed_trades],['Win rate',unsignedPct(m.win_rate_pct)],['Average win',pct(m.average_win_pct),'positive'],['Average loss',pct(m.average_loss_pct),'negative'],['Average actual hold',`${Number(m.average_actual_sessions).toFixed(1)} sessions`]]);
-  rows('context-stats',[['Starting universe',`${data.universe} stocks`],['Curve inception',shortDate(data.points[0].date)],['Data through',shortDate(data.asOf)],['Unresolved trades excluded',m.unresolved_trades],['Slippage / commissions','0.05% per side / $0']]);
-  rows('formula-stats',[['Methodology',data.methodology],['Setups','Volatility breakout / trend pullback'],['Candidate horizons',`${f.horizon_grid.join(', ')} sessions`],['Expected net return gate',`> ${unsignedPct(Number(f.expected_net_floor)*100)}`],['Profit factor gate','> 1.0'],['Minimum curved grade',f.minimum_curved_grade],['Initial / trailing stop',`${Number(f.initial_stop_atr)} / ${Number(f.trail_stop_atr)} × ATR14`]]);
-  $('provenance').textContent=`${data.points.length.toLocaleString()} saved daily P&L records · ${data.methodology}`;
-  $('start-date').value=data.points[0].date;$('end-date').value=data.asOf;
-  ['start-date','end-date'].forEach(id=>{$(id).min=data.points[0].date;$(id).max=data.asOf;});
-  $('loading').hidden=true;$('content').hidden=false;update();new ResizeObserver(()=>{draw();}).observe($('chart'));
-} catch(error) { $('loading').textContent='The saved baseline could not be loaded. Please reload to try again.';$('loading').setAttribute('role','alert');$('download').disabled=true;$('formula-button').disabled=true; }
+import {selectRange,periodSeries} from './graph-model.js';
+const $=id=>document.getElementById(id), pct=n=>n==null?'—':`${Number(n)>0?'+':''}${Number(n).toFixed(2)}%`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data,points=[],range='All',geometry;
+function details(){const m=data.metrics;const rows=[['Expected hold','Duration pending'],['Performance · '+range,pct(points.at(-1)?.periodPct)],['SPY · '+range,pct(points.at(-1)?.spyPeriodPct)],['Formula','sports-continuous-v1'],['Methodology',data.methodology],['Research sessions',`${data.points[0].date} → ${data.asOf}`],['Coverage',`${data.universe} starter stocks`],['Verified / excluded trades',`${m.closed_trades} / ${m.unresolved_trades}`],['Maximum drawdown',pct(-Number(m.max_drawdown_pct))],['Profit factor',Number(m.profit_factor).toFixed(3)],['Actual average hold',`${Number(m.average_actual_sessions).toFixed(1)} sessions`],['Slippage / commissions','0.05% per side / $0']];$('detail-rows').innerHTML=rows.map(([a,b])=>`<div class="detail-row"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`).join('');}
+function update(){points=periodSeries(data.points,selectRange(data.points,range==='All'?'ALL':range));const end=points.at(-1);$('return').textContent=pct(end?.periodPct);$('return').className='headline '+(end?.periodPct>=0?'positive':'negative');$('performance').style.setProperty('--curve',end?.periodPct>=0?'#27d99b':'#f07883');$('dates').textContent=points.length?`${points[0].date} → ${end.date}`:'No saved sessions';$('latest').textContent=range==='Today'?`Today shows latest saved session: ${data.asOf}, not current-session results.`:'';$('session').max=String(Math.max(0,points.length-1));$('session').value=$('session').max;$('session-date').textContent=end?.date??'';document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.range===range)));$('tooltip').hidden=true;details();draw();}
+function draw(){const svg=$('chart'),w=Math.max(300,svg.clientWidth),h=svg.clientHeight;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);if(!points.length){svg.innerHTML='';return;}const l=64,r=w-15,t=20,b=h-34;let low=Math.min(-20,...points.map(p=>p.periodPct)),high=Math.max(20,...points.map(p=>p.periodPct));low=Math.floor(low/10)*10;high=Math.ceil(high/10)*10;const x=i=>l+(points.length===1?.5:i/(points.length-1))*(r-l),y=v=>b-(v-low)/(high-low)*(b-t);geometry={x,y,l,r};let html='<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--curve)" stop-opacity=".20"/><stop offset="100%" stop-color="var(--curve)" stop-opacity="0"/></linearGradient></defs>';for(let i=0;i<=4;i++){let v=low+(high-low)*i/4;html+=`<line class="grid" x1="${l}" x2="${r}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${l-8}" y="${y(v)+4}" text-anchor="end">${v>0?'+':''}${v.toFixed(0)}%</text>`;}html+=`<line class="zero" x1="${l}" x2="${r}" y1="${y(0)}" y2="${y(0)}"/><text class="axis" transform="translate(12 ${h/2}) rotate(-90)" text-anchor="middle">P&amp;L (%)</text>`;const path=points.map((p,i)=>`${i?'L':'M'}${x(i)},${y(p.periodPct)}`).join(' ');html+=`<path class="area" d="${path} L${x(points.length-1)},${y(0)} L${x(0)},${y(0)} Z"/><path class="line" d="${path}"/>`;if(points.length===1)html+=`<circle cx="${x(0)}" cy="${y(points[0].periodPct)}" r="4" fill="var(--curve)"/>`;for(let i=0;i<3;i++){const k=Math.round(i*(points.length-1)/2);html+=`<text class="axis" x="${x(k)}" y="${h-8}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${points[k].date.slice(0,7)}</text>`;}svg.innerHTML=html;}
+function inspect(i){const p=points[Math.max(0,Math.min(points.length-1,i))];if(!p)return;$('tooltip').textContent=`${p.date} · ${pct(p.periodPct)} net P&L`;$('tooltip').hidden=false;$('session-date').textContent=p.date;}
+$('chart').addEventListener('pointermove',e=>{if(geometry)inspect(Math.round((e.clientX-$('chart').getBoundingClientRect().left-geometry.l)/(geometry.r-geometry.l)*(points.length-1)));});$('chart').addEventListener('pointerleave',()=>{$('tooltip').hidden=true;});$('session').addEventListener('input',()=>inspect(Number($('session').value)));
+document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{range=b.dataset.range;update();}));document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{for(const id of ['performance','history','benchmarks'])$(id).hidden=id!==b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));draw();}));$('details').addEventListener('click',()=>$('dialog').showModal());$('close').addEventListener('click',()=>$('dialog').close());
+try{const load=async path=>{const r=await fetch(path);if(!r.ok)throw Error('Saved results unavailable');return r.json();};const [baseline,history,benchmarks]=await Promise.all([load('/data/sports-baseline.json'),load('/data/sports-trades.json'),load('/data/holding-benchmarks-v1.json')]);data=baseline;$('trades').innerHTML=history.trades.map(t=>`<tr><td>${esc(t.ticker)}<small>${esc(t.researcher)}</small></td><td>${esc(t.buyDate)}</td><td>${esc(t.exitDate)}</td><td>${t.calendarDaysHeld} calendar days<small>${t.tradingDaysHeld} sessions</small></td><td class="${Number(t.pnlPct)>=0?'positive':'negative'}">${pct(t.pnlPct)}</td><td>${esc(t.exitReason.replaceAll('_',' '))}</td></tr>`).join('');$('benchmark-rows').innerHTML=benchmarks.benchmarks.map(b=>`<tr><td>${esc(b.label)}</td><td>${pct(b.gainPct)}</td><td>${Number(b.opportunities).toLocaleString()}${b.countStatus?' (approximate cutoff)':''}</td></tr>`).join('');$('loading').hidden=true;$('content').hidden=false;update();new ResizeObserver(draw).observe($('chart'));}catch(e){$('loading').textContent='Saved results could not be loaded. Reload to try again.';$('loading').setAttribute('role','alert');}
