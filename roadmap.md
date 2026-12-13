@@ -57,16 +57,22 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 - [x] Export 105 existing canonical Sports investments with exact decimal prices/returns; preserve nine exclusions and original formula/run identity.
 - [x] Redesign Sports view: single net P&L line, period-equity returns, eight ranges, exact dates, details with background SPY, and History tab.
 - [x] Short-Term Spike V1: rules, seven tests, full replay, independent reconciliation of all 10,366 resolved trades, four permanent records saved and read back (+136.44% net, profit factor 1.095, 54 unresolved excluded). Researcher switcher added to the graph page.
-- [ ] Sequential next-researcher implementation and tests: C&E → Popular → Day-2-Day → BYOB → Long-Term. Each requires normalized feature definitions, independent entry/exit gates, calibrated tighter extension stops and chronological validation before promotion.
+- [x] Remaining five starter baselines on the shared swing engine (`src/researchers/engine.ts`, registry in `registry.ts`): each run once without tuning, independently reconciled trade by trade and curve point by curve point, four permanent records saved and read back, exported to the graph switcher.
+  - [x] Consumer & Entertainment V1 (price-only, 57 stocks, 1-week checkpoint): 1,974 resolved / 9 unresolved, net −1.30%, profit factor 0.968.
+  - [x] Popular V1 (dollar-volume attention proxy, 3 weeks then own finished winners): 4,031 / 39, net −6.73%, profit factor 1.064.
+  - [x] Day-2-Day V1 (open→close, daily bars only): 3,517 / 0, net −93.08%, profit factor 0.911.
+  - [x] BYOB V1 (15 supplied stocks, hold learned from own winners, 14-day starting value): 308 / 4, net +80.16%, profit factor 1.173.
+  - [x] Long-Term V1 (unweighted trend consistency + resilience, 3 calendar months): 1,575 / 9, net +50.73%, profit factor 1.223.
+- [ ] Owner review of the seven saved baselines and of two assumptions made here: BYOB's 14-calendar-day starting hold and Long-Term's unweighted two-factor score.
 - [ ] Revalidate archived raw-price benchmarks for corporate actions and authentic session coverage before using them as calibration targets. They are not 50% success estimates.
 - [x] Popular checkpoint settled: 3 calendar weeks initially, then adapting only from outcomes already known at each replay date.
-- [ ] Short-Term Spike follow-ups for a later version: expected-net-per-session ranking, 1/2/3-session horizon comparison, calibrated stop multiples; storage is 495,520,915 of 500,000,000 bytes, about 0.5 MB used per whole-market researcher.
-- [ ] Recover Long-Term numerical formula (missing from supplied specification); obtain point-in-time fundamental/news/attention inputs or explicitly authorize reduced-data variants. Do not fabricate full-formula results from OHLCV alone.
+- [ ] Short-Term Spike follow-ups for a later version: expected-net-per-session ranking, 1/2/3-session horizon comparison, calibrated stop multiples; storage after all seven is 496,381,075 of 500,000,000 bytes.
+- [ ] Recover Long-Term numerical formula (missing from supplied specification); obtain point-in-time fundamental/news/attention inputs for full-formula versions. The five saved V1 runs are labelled reduced-data experiments, not full-formula results.
 - [ ] New Sports rule version: adaptive checkpoint from mature prior results and stricter post-checkpoint stops; retain the existing baseline untouched.
-- [ ] Per completed run: save formula/input definitions, summary, daily net P&L, costs/gross context, background SPY, exact compact trade list and exclusions; independently reconcile before next researcher.
+- [x] Per completed run: save formula/input definitions, summary, daily net P&L, costs/gross context, background SPY, exact compact trade list and exclusions; independently reconcile before next researcher.
 - [ ] Intraday: daily open/close can support a labeled prior-session-signal baseline, not historical within-session timing or stop order. Authentic intraday data is needed for full Day-2-Day execution claims.
 - [ ] Continuous research: bounded free on-demand pulls and required rolling lookbacks; redesign current archive-refilling daily automation before cleanup.
-- [ ] Cleanup only after all seven verified runs: inventory actual bytes and dependencies; preserve formulas, benchmark references, run summaries, P&L, trades and evidence limitations. Delete only confirmed raw intermediate categories and agreed market-history scope; no active-universe policy or deletion executed.
+- [ ] Cleanup (all seven runs are now saved; waits on owner approval of scope): inventory actual bytes and dependencies; preserve formulas, benchmark references, run summaries, P&L, trades and evidence limitations. Delete only confirmed raw intermediate categories and agreed market-history scope; no active-universe policy or deletion executed.
 
 ## Later rebuild stages
 

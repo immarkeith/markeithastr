@@ -1,6 +1,87 @@
 [
-  {"id":"sports","name":"Sports Researcher","hold":"Duration pending","baseline":"/data/sports-baseline.json","trades":"/data/sports-trades.json","coverage":"100 starter stocks",
-   "notes":["Duration pending: the saved formula learns stock/setup-specific horizons; no representative expected duration was saved. Actual average holding time is not the expected checkpoint.","A checkpoint is not a required exit. Future versions tighten stops after extension, but gaps can still cause losses. This existing baseline has not been changed.","Research is paper-only, equally weighting fully marked concurrent hypothetical trades without cash or slot limits. Unresolved trades are excluded. Daily data cannot establish intraday execution paths."]},
-  {"id":"short-term-spike","name":"Short-Term Spike Researcher","hold":"3 days","baseline":"/data/short-term-spike-baseline.json","trades":"/data/short-term-spike-trades.json",
-   "notes":["Suggested hold is 3 calendar days. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.","Formula V1: S = 0.30 momentum acceleration + 0.25 relative volume + 0.20 own past results + 0.15 breakout + 0.10 strength versus the market. Every stock that qualifies is bought at the next open as its own simulated trade.","Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."]}
+ {
+  "id": "sports",
+  "name": "Sports Researcher",
+  "hold": "Duration pending",
+  "baseline": "/data/sports-baseline.json",
+  "trades": "/data/sports-trades.json",
+  "coverage": "100 starter stocks",
+  "notes": [
+   "Duration pending: the saved formula learns stock/setup-specific horizons; no representative expected duration was saved. Actual average holding time is not the expected checkpoint.",
+   "A checkpoint is not a required exit. Future versions tighten stops after extension, but gaps can still cause losses. This existing baseline has not been changed.",
+   "Research is paper-only, equally weighting fully marked concurrent hypothetical trades without cash or slot limits. Unresolved trades are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
+  "id": "day-2-day",
+  "name": "Day-2-Day Researcher",
+  "hold": "Same day",
+  "baseline": "/data/day-2-day-baseline.json",
+  "trades": "/data/day-2-day-trades.json",
+  "notes": [
+   "Buys at the open and always sells the same trading day; nothing is held overnight.",
+   "Formula V1 with news left out because no news history is stored: S = (0.25 momentum + 0.20 volume + 0.20 own past results + 0.10 remaining potential + 0.05 opening behaviour + 0.05 market) / 0.85. Only daily prices are stored, so it can only buy at the open, and real costs at the open are likely higher than the 0.05% used.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
+  "id": "short-term-spike",
+  "name": "Short-Term Spike Researcher",
+  "hold": "3 days",
+  "baseline": "/data/short-term-spike-baseline.json",
+  "trades": "/data/short-term-spike-trades.json",
+  "notes": [
+   "Suggested hold is 3 calendar days. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
+   "Formula V1: S = 0.30 momentum acceleration + 0.25 relative volume + 0.20 own past results + 0.15 breakout + 0.10 strength versus the market. Every stock that qualifies is bought at the next open as its own simulated trade.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
+  "id": "consumer-entertainment",
+  "name": "Consumer & Entertainment Researcher",
+  "hold": "1 week",
+  "baseline": "/data/consumer-entertainment-baseline.json",
+  "trades": "/data/consumer-entertainment-trades.json",
+  "notes": [
+   "Suggested hold is 1 calendar week. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
+   "Reduced-data test: consumer demand, catalysts and earnings (55% of the official formula) have no stored history, so only price trend, volume and risk were scored: S = (0.20 trend + 0.15 volume + 0.10 risk) / 0.45, over 57 consumer and entertainment stocks.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
+  "id": "popular",
+  "name": "Popular Researcher",
+  "hold": "3 weeks, then learned",
+  "baseline": "/data/popular-baseline.json",
+  "trades": "/data/popular-trades.json",
+  "notes": [
+   "Suggested hold starts at 3 calendar weeks. After 20 of its own trades have finished, it becomes the average hold of its own finished winners, using only trades already closed at each date. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
+   "Attention is estimated from dollar-volume surges only; no news, search or social history is stored. Entry and exit are scored separately: a trade is also sold when both attention and price have faded.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
+  "id": "long-term",
+  "name": "Long-Term Researcher",
+  "hold": "3 months",
+  "baseline": "/data/long-term-baseline.json",
+  "trades": "/data/long-term-trades.json",
+  "notes": [
+   "Suggested hold is 3 calendar months. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
+   "Reduced-data test: business growth has no stored history and the official weights were never confirmed, so trend consistency and resilience were averaged equally among stocks already leading the market.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
+  "id": "byob",
+  "name": "BYOB Researcher",
+  "hold": "Learned per stock",
+  "baseline": "/data/byob-baseline.json",
+  "trades": "/data/byob-trades.json",
+  "notes": [
+   "Suggested hold is learned from its own finished winners: each stock's own once it has 3, otherwise all BYOB winners once there are 5, starting from 14 calendar days. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
+   "Reduced-data test over the 15 stocks you supplied: fundamentals, news and specialist input have no stored history, so S = (0.25 own past results + 0.15 trend + 0.10 volume + 0.10 risk) / 0.60. The list was chosen in 2026, so this shows how the formula trades these stocks, not that they could have been picked in advance.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ }
 ]

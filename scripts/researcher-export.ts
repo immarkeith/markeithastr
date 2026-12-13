@@ -3,8 +3,13 @@ import { ResearcherResultsStore } from "../src/researchers/store";
 import type { Snapshot, SnapshotValue } from "../src/sports-research/storage";
 
 // Trusted offline export of one saved researcher run for the portable graph page. Reads only; never recomputes results.
-const RESEARCHERS: Record<string, { key: string; name: string }> = {
+const RESEARCHERS: Record<string, { key: string; name: string; coverage?: string }> = {
   "short-term-spike": { key: "short-term-spike:walk-forward:v1", name: "Short-Term Spike Researcher" },
+  "consumer-entertainment": { key: "consumer-entertainment:walk-forward:v1", name: "Consumer & Entertainment Researcher", coverage: "57 consumer and entertainment stocks" },
+  "byob": { key: "byob:walk-forward:v1", name: "BYOB Researcher", coverage: "15 stocks you supplied" },
+  "long-term": { key: "long-term:walk-forward:v1", name: "Long-Term Researcher" },
+  "popular": { key: "popular:walk-forward:v1", name: "Popular Researcher" },
+  "day-2-day": { key: "day-2-day:walk-forward:v1", name: "Day-2-Day Researcher" },
 };
 const id = process.argv[2] ?? "";
 const entry = RESEARCHERS[id];
@@ -31,7 +36,7 @@ const resolved = trades.filter((r) => r[9] !== "unresolved");
 if (trades.length !== Number(metrics["trades"]) || resolved.length !== Number(metrics["verified_trades"])) throw new Error("Saved trade count mismatch");
 await writeFile(`public/data/${id}-baseline.json`, JSON.stringify({
   key: entry.key, methodology: run["methodology_version"], asOf: run["end_date"],
-  coverage: `${Number(run["tickers"]).toLocaleString("en-US")} stocks, whole stored market`, metrics, formula, points,
+  coverage: entry.coverage ?? `${Number(run["tickers"]).toLocaleString("en-US")} stocks, whole stored market`, metrics, formula, points,
 }));
 await writeFile(`public/data/${id}-trades.json`, JSON.stringify({
   key: entry.key, formulaVersion: run["methodology_version"], researcher: entry.name, excluded: trades.length - resolved.length,

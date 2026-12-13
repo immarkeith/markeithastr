@@ -2,3 +2,5 @@
 
 - Researchers after Sports live in `src/researchers/<name>/` on the shared `market.ts` (dense session-aligned bars, NaN for absent) and `curve.ts`; each saves four append-only `researcher_results` records (formula, run, curve, trades) so results survive market-history cleanup.
 - Every qualifier is an independent hypothetical trade (no slot or cash caps, no maximum hold); missing factor inputs are omitted and weights renormalised, never scored neutral.
+- Swing researchers are rule sets on `engine.ts` (`runSwingReplay`), listed in `registry.ts`, which `scripts/researcher-run.ts` runs; a saved key is permanent, so any rule change is a new version and key, never an edit to a saved one.
+- Same-session researchers decide only from data through the prior close plus the opening price, so nothing from the traded session leaks into its own signal.

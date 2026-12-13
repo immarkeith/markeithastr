@@ -256,3 +256,18 @@ Result over 1,601 sessions and 2,462 tickers (July 27, 2020 – December 8, 2026
 An earlier chat-mode preview (1,555 trades, +590.85%) is not canonical: it capped concurrent positions at five, forced exits at 15 sessions and scored missing history as neutral, all of which conflict with the standing research rules.
 
 Known limits: daily raw bars only, so the intraday order of highs, lows and stops is unknown; no news, float or sector inputs; expected-return-per-session ranking and 1/2/3-session horizon comparison from the detailed specification are not implemented in V1.
+
+
+## Remaining five V1 starter baselines — saved December 13, 2026
+
+Each was run once, not tuned, on `src/researchers/engine.ts` (next-open entries, 2×ATR-style gap/touch stops, checkpoint then tighten-only stop, no cash, slot or maximum-hold limits) and saved in `researcher_results` as `:formula`, `:run`, `:curve`, `:trades`. The complete executable definitions (every factor transform, filter and threshold) are in each saved `:formula` record and its module. All are **reduced-data experiments**: factors with no stored input are omitted and the remaining official weights renormalised, never scored neutral. Span: 1,601 sessions, July 27, 2020 – December 8, 2026; 0.05% slippage per side. Every resolved trade and every curve point was independently recomputed from stored bars with zero differences.
+
+| Researcher (key prefix) | Tested score | Universe | Checkpoint | Resolved / unresolved | Net | Gross | Profit factor | Win rate | Max drawdown | SPY same span |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Consumer & Entertainment (`consumer-entertainment`) | (0.20T + 0.15V + 0.10R) / 0.45; D, C, E omitted | 57 listed stocks | 7 calendar days | 1,974 / 9 | −1.30% | +21.89% | 0.968 | 41.90% | 36.91% | +134.58% |
+| Popular (`popular`) | entry (0.20 pop + 0.20 price + 0.10 history + 0.10 supporting) / 0.60; separate exit (pop + price) / 2 | whole market | 21 calendar days until 20 own trades closed, then average hold of own closed winners | 4,031 / 39 | −6.73% | +6.46% | 1.064 | 38.19% | 49.58% | +130.59% |
+| Day-2-Day (`day-2-day`) | (0.25M + 0.20V + 0.20H + 0.10P + 0.05O + 0.05C) / 0.85; N omitted | whole market | same session, always | 3,517 / 0 | −93.08% | −81.43% | 0.911 | 45.75% | 95.41% | +132.06% |
+| BYOB (`byob`) | (0.25H + 0.15T + 0.10V + 0.10R) / 0.60; F, N, I omitted | 15 supplied stocks | average hold of the stock's own closed winners (3+), else all BYOB winners (5+), else 14 calendar days | 308 / 4 | +80.16% | +97.63% | 1.173 | 39.61% | 62.22% | +134.58% |
+| Long-Term (`long-term`) | (trend consistency + resilience) / 2, unweighted; growth omitted | whole market | 3 calendar months | 1,575 / 9 | +50.73% | +57.85% | 1.223 | 30.43% | 27.45% | +92.31% |
+
+Limits to keep in view: Popular's attention is a dollar-volume proxy only. Day-2-Day can only buy at the open because no minute data is stored, and a stop is assumed hit whenever the day's low reached it. BYOB's list was supplied in 2026, so its result is not evidence the stocks could have been chosen in advance; its 14-day starting hold is an assumption awaiting owner confirmation. Long-Term's official weights remain unconfirmed; the unweighted score is a labelled experiment. The C&E universe is a fixed present-day list. Earlier chat-mode Python previews of these five are not canonical (one capped trades per session, used same-day volume at the open, or sold at the checkpoint close).
