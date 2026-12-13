@@ -2,6 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { loadMarketCsv } from "../src/researchers/market";
 import { d6, type ResearchTrade } from "../src/researchers/curve";
 import { RESEARCHERS } from "../src/researchers/registry";
+import { EVIDENCE_STATUS, STUDY_BOUNDARY, segmentStats } from "../src/researchers/segments";
 import type { Snapshot } from "../src/sports-research/storage";
 
 // Runs one researcher over a read-only CSV copy of daily_bars. Dry run by default; --write appends the four permanent records.
@@ -28,6 +29,16 @@ async function main(): Promise<void> {
   const reasons: Record<string, number> = {};
   for (const t of result.trades) reasons[t.exitReason] = (reasons[t.exitReason] ?? 0) + 1;
   const history = tradeRows(result.trades);
+  // A later version carries its own comparison with the saved baseline, replayed here on the same bars; the baseline's records are not touched.
+  const baseline = def.candidateOf ? RESEARCHERS[def.candidateOf]!.run(market) : null;
+  const comparison = def.candidateOf && baseline ? {
+    evidence_status: EVIDENCE_STATUS,
+    comparison: {
+      boundary: STUDY_BOUNDARY, split_rule: "closed trades by entry date; a trade entered before the boundary can finish after it; sums of trade returns are not a portfolio return",
+      candidate: segmentStats(result.trades),
+      baseline: { key: RESEARCHERS[def.candidateOf]!.key, total_return_net_pct: baseline.metrics["total_return_net_pct"] ?? null, max_drawdown_pct: baseline.metrics["max_drawdown_pct"] ?? null, profit_factor: baseline.metrics["profit_factor"] ?? null, ...segmentStats(baseline.trades) },
+    },
+  } : {};
   const records: Array<{ key: string; payload: Snapshot }> = [
     { key: `${def.key}:formula`, payload: def.formula },
     { key: `${def.key}:run`, payload: {
@@ -36,7 +47,7 @@ async function main(): Promise<void> {
       point_in_time: def.pointInTime,
       unresolved_policy: "trades with a missing held-session bar or a suspected split are kept in the trade list as unresolved and excluded from the curve and metrics",
       curve_model: "equal weight across all resolved open hypothetical trades each session, index 100 at first entry, net of slippage",
-      broker_orders: false,
+      broker_orders: false, ...comparison,
       ...(result.universeMissing?.length ? { universe_tickers_without_stored_bars: result.universeMissing } : {}),
     } },
     { key: `${def.key}:curve`, payload: {

@@ -6,10 +6,15 @@
 - [x] Preserve 44 available exploratory source scripts as inert evidence with input/source hashes; no raw archive or credentials committed.
 - [x] Document actual storage inventory and owner-controlled GitHub/Vercel/Supabase deployment prerequisites in `docs/ASTR_DEPLOYMENT_OWNERSHIP.md`.
 - [x] Verify owner's personal site at `https://markeithastr.vercel.app`: HTTP 200, all seven researcher charts and C&E history load with requests only to that host.
+- [x] Add the owner's 14-test battery to every researcher's refinement; retract the first all-at-once report; document the eight-concern audit with what was and was not confirmed.
+- [x] Implement, replay, independently reconcile and save six V2 candidates (new keys, V1 untouched) with V1 comparison; add them to the graph picker. All Experimental; Sports has no V2.
+- [x] Package the full price history as downloadable zip and Parquet files with checksums; database unchanged.
+- [ ] Build on-demand reading of price history from owner-held external storage (address kept as a secret) and verify it before any market-history cleanup.
+- [ ] Remaining 14-test work on the real engines: weights for the five non-Spike weighted formulas, sensitivity for all but Spike V1, Sports holding/threshold sweeps, trade autopsies (tests 5–9) per researcher, and two more refinement cycles each.
 - [ ] Verify deployed GitHub revision and external account ownership (requires repository/deployment account evidence); public-site checks do not establish these.
 - [ ] Verify owner-controlled database destination and GitHub schedules; migrate required data/credentials safely before claiming independence.
 - [ ] In owner order: Day-2-Day, Short-Term, BYOB, Long-Term, Popular, C&E, Sports: audit session-complete indicators, maturity splits and candidate definitions; at least three meaningful development cycles when data supports them, without forced profitability.
-- [ ] Reconcile and append official V2 formulas, summaries, P&L and histories before graph version selection; V1 stays immutable. Previously exposed validation periods are not fresh final evidence.
+- [x] Reconcile and append V2 candidate formulas, summaries, P&L and histories; V1 stays immutable. Previously exposed validation periods are not fresh final evidence.
 - [ ] Use genuinely unobserved data for final qualification; unreliable formulas remain Experimental. No live authorization.
 
 The older Sports phases below include outstanding evidence-gated event work; saved continuous baselines do not complete those separate phases.
@@ -80,7 +85,7 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 - [ ] Owner review of the seven saved baselines and of two assumptions made here: BYOB's 14-calendar-day starting hold and Long-Term's unweighted two-factor score.
 - [ ] Revalidate archived raw-price benchmarks for corporate actions and authentic session coverage before using them as calibration targets. They are not 50% success estimates.
 - [x] Popular checkpoint settled: 3 calendar weeks initially, then adapting only from outcomes already known at each replay date.
-- [ ] Short-Term Spike follow-ups for a later version: expected-net-per-session ranking, 1/2/3-session horizon comparison, calibrated stop multiples; storage after all seven is 496,381,075 of 500,000,000 bytes.
+- [ ] Short-Term Spike follow-ups for a later version: expected-net-per-session ranking, 1/2/3-session horizon comparison, calibrated stop multiples; storage after the six V2 runs is 497,126,547 of 500,000,000 bytes.
 - [ ] Recover Long-Term numerical formula (missing from supplied specification); obtain point-in-time fundamental/news/attention inputs for full-formula versions. The five saved V1 runs are labelled reduced-data experiments, not full-formula results.
 - [ ] New Sports rule version: adaptive checkpoint from mature prior results and stricter post-checkpoint stops; retain the existing baseline untouched.
 - [x] Per completed run: save formula/input definitions, summary, daily net P&L, costs/gross context, background SPY, exact compact trade list and exclusions; independently reconcile before next researcher.

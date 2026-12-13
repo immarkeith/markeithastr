@@ -38,6 +38,19 @@ Current shared archive: **3,330,083 bars, 2,462 tickers, 1,601 distinct stored d
 
 The six non-Sports researchers have 24 saved V1 records. Sports uses its separate canonical storage. Compact formulas, curves and trade exports are much smaller than the market archive. No table was cleared or moved in this request.
 
+## Off-database copy of the price history
+
+On December 13, 2026 the whole `daily_bars` archive was packaged into two downloadable files for the owner to keep in storage of their own choosing. They hold the same data; only one needs keeping.
+
+| File | Contents |
+|---|---|
+| `astr_daily_bars_2020_2026.zip` (54,681,148 bytes) | One CSV with a header row (`ticker,bar_date,open,high,low,close,volume`), a README and a manifest with checksums |
+| `astr_daily_bars_2020_2026.parquet` (49,124,738 bytes, SHA-256 `274080ba5a546eb51f2f3ac85e9f83218020e9f5c00d8d7138ffeabddff19815`) | The same rows in Parquet |
+
+Both hold 3,330,083 raw unadjusted daily bars for 2,462 tickers on 1,601 stored dates, July 27, 2020–December 8, 2026. The source CSV snapshot's SHA-256 is `b21d744425b28a4dc50722114c5efeed9473b5b5a686df214678a5fcb1bce9c0`, the same fingerprint the researcher runs record. Every Parquet value was compared with that CSV, and the counts and date range match the live table; a fresh row-by-row comparison against the database was not made. No credentials, intraday bars or P&L are inside.
+
+The files are not in this repository and nothing was removed from the database. They are a safety copy, not yet a data source: ASTR still reads prices from its own database. Reading history from external storage on demand (a private file or bucket address held as a secret, the way API keys are) is future work and must be built and verified before any market-history cleanup.
+
 ## Independence checklist in execution order
 
 1. **Verify ownership and destination.** Identify the owner's GitHub repository and Vercel project/domain; identify the owner-controlled Supabase destination and verify its data inventory separately. Existing credentials and historical records must be preserved. Never assume two databases contain the same archive.

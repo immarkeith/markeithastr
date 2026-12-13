@@ -280,6 +280,36 @@
       "archive": "test_sports_candidate_dev_and_vault.py.md",
       "sha256": "9b5c59d756504dd7a01ad5e47fb2765ec8ef4d2d34992118593cf1386181b3f1",
       "bytes": 2936
+    },
+    {
+      "source": "audit_14_concerns.ts",
+      "archive": "audit_14_concerns.ts.md",
+      "sha256": "1b4db558a8439b711fb53015585dd7680fa69c2ec9ca7ec07f35c84294d71cab",
+      "bytes": 5115
+    },
+    {
+      "source": "run_full_investigation.ts",
+      "archive": "run_full_investigation.ts.md",
+      "sha256": "ed22a1d40791856226863e10563c5f99ab70148d0067c6f4a5cedf0e28ad4b51",
+      "bytes": 7061
+    },
+    {
+      "source": "reconcile_all_metrics.ts",
+      "archive": "reconcile_all_metrics.ts.md",
+      "sha256": "6284942433c51b57622b9a5785042fd52c71ffe719dda1a97f17d15426a545a1",
+      "bytes": 2390
+    },
+    {
+      "source": "audit_sports.ts",
+      "archive": "audit_sports.ts.md",
+      "sha256": "5b2f9a3be7bd9e8a935903b1e87afde06bd103ce9365caceb4e6675a5a6729a1",
+      "bytes": 2668
+    },
+    {
+      "source": "audit_sports_fast.ts",
+      "archive": "audit_sports_fast.ts.md",
+      "sha256": "ed8790b753a1e89aefec9d4ad0d8926b7e2f75c8cba56f7e25975bc88dfffd3c",
+      "bytes": 3244
     }
   ]
 }

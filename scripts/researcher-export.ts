@@ -10,6 +10,13 @@ const RESEARCHERS: Record<string, { key: string; name: string; coverage?: string
   "long-term": { key: "long-term:walk-forward:v1", name: "Long-Term Researcher" },
   "popular": { key: "popular:walk-forward:v1", name: "Popular Researcher" },
   "day-2-day": { key: "day-2-day:walk-forward:v1", name: "Day-2-Day Researcher" },
+  // Version 2 candidates are separate saved runs with their own files; the V1 files above are never rewritten by them.
+  "day-2-day-v2": { key: "day-2-day:walk-forward:v2", name: "Day-2-Day Researcher · V2" },
+  "short-term-spike-v2": { key: "short-term-spike:walk-forward:v2", name: "Short-Term Spike Researcher · V2" },
+  "byob-v2": { key: "byob:walk-forward:v2", name: "BYOB Researcher · V2", coverage: "15 stocks you supplied" },
+  "long-term-v2": { key: "long-term:walk-forward:v2", name: "Long-Term Researcher · V2" },
+  "popular-v2": { key: "popular:walk-forward:v2", name: "Popular Researcher · V2" },
+  "consumer-entertainment-v2": { key: "consumer-entertainment:walk-forward:v2", name: "Consumer & Entertainment Researcher · V2", coverage: "57 consumer and entertainment stocks" },
 };
 const id = process.argv[2] ?? "";
 const entry = RESEARCHERS[id];
@@ -37,6 +44,7 @@ if (trades.length !== Number(metrics["trades"]) || resolved.length !== Number(me
 await writeFile(`public/data/${id}-baseline.json`, JSON.stringify({
   key: entry.key, methodology: run["methodology_version"], asOf: run["end_date"],
   coverage: entry.coverage ?? `${Number(run["tickers"]).toLocaleString("en-US")} stocks, whole stored market`, metrics, formula, points,
+  ...(run["comparison"] ? { comparison: run["comparison"], evidenceStatus: run["evidence_status"] } : {}),
 }));
 await writeFile(`public/data/${id}-trades.json`, JSON.stringify({
   key: entry.key, formulaVersion: run["methodology_version"], researcher: entry.name, excluded: trades.length - resolved.length,

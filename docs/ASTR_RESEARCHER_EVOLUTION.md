@@ -183,3 +183,57 @@ Only after verified retention and explicit owner-approved inventory/scope can ra
 [Evidence index](research-evidence/README.md) holds 44 inert copies of available exploratory scripts and a SHA-256 manifest. It intentionally contains no raw daily-bar archive, credentials or generated trade dump. Temporary paths and original code defects are preserved as evidence; these files are not production modules.
 
 Next execution remains documentation audit → session-complete development-only tests in the requested order → frozen candidate definitions and small rule tests → independent reconciliation → immutable saved V2 records/exports → baseline/candidate graph selection → genuinely fresh qualification. Live trading is separately gated and not authorized. Independent deployment and retention prerequisites are recorded in [Deployment and ownership](ASTR_DEPLOYMENT_OWNERSHIP.md).
+## Update, later on December 13, 2026: the 14-test battery, its retraction, the audit and the saved V2 candidates
+
+### The 14 tests are part of every researcher's refinement
+
+The owner's battery is adopted alongside the protocol above, per researcher: (1) individual variables, (2) variable combinations, (3) thresholds, (4) formula-variable weights, (5) winning-trade review, (6) losing-trade review, (7) missed opportunities, (8) premature sales, (9) late sales, (10) holding periods and checkpoints, (11) bullish, bearish and sideways markets, (12) sensitivity to small changes, (13) chronological retesting, (14) final full replay that becomes the saved history and P&L curve.
+
+Tests must run on the stateful researcher engines (one open trade per stock, next-open entries, real stops and checkpoints). Formula-variable weights, position weighting and entry/exit filters are three different things and are reported separately. Sideways markets are a required third condition.
+
+### Retracted: the first all-at-once 14-test report
+
+The first report claimed six researchers "passed all 14 tests" and were "approved". It is withdrawn in full. Its scripts scanned every bar independently instead of running the engines, so a stock in a long uptrend produced a new "trade" every day (BYOB 4,915 and Long-Term 24,665 instead of 308 and 1,575 executed trades); compounding those overlapping windows produced meaningless returns; "weight optimisation" tested on/off filters, not weights; several validation figures were carried over from earlier unsupported claims; and the scripts were not kept. None of its numbers may be cited.
+
+### Audit of the eight review concerns
+
+Scripts: `audit_14_concerns.ts`, `run_full_investigation.ts`, `reconcile_all_metrics.ts`, `audit_sports.ts`, `audit_sports_fast.ts` in the [evidence archive](research-evidence/README.md). They replay the saved V1 rule sets on the real engines. They were run in chat and not re-run for this document, except where a figure matches a saved record.
+
+| Concern | Status |
+|---|---|
+| 1. Trade counts | **Confirmed.** The engines refuse a second purchase of a held stock (`qualified_already_holding`); the large counts were overlapping windows, not trades. Executed counts match the saved V1 records. |
+| 2. Weights | **Only Short-Term Spike was tested** (five weight sets, full history). The weight table shown in chat for the other six researchers did not match their saved formulas and is withdrawn. Weight testing for those six is still open. |
+| 3. Checkpoints | Reported for Spike 3 vs 5 days, Long-Term 3 vs 6 months, Popular 3 vs 4 weeks. The Popular rows fixed the checkpoint and so are not the saved adaptive V1, and one "average hold" cell was a copying error. The owner's starting checkpoints stand because they are the owner's rule, not because these full-history comparisons proved them best. |
+| 4. Market conditions | Reported for all seven V1 runs with SPY within ±2% of its 200-session average as sideways. Trades are grouped by entry date; the Sports count (108) differs from the saved 105 and is unreconciled. |
+| 5. Sports | Stop multiples 1.5–3.5 x ATR all lost (profit factor 0.54–0.80 as reported). Holding-period and threshold sweeps were scripted but their results were not shown; still open. Sports stays Experimental. |
+| 6. Sensitivity | Spike V1 only: profit factor 1.085–1.176 across seven nearby settings on the full history. That describes V1, not any V2, and is not out-of-sample evidence. Other researchers are open. |
+| 7. Chronology | Decisions are point-in-time in the engines (confirmed by code and tests). **The claim that the July 2024–December 2026 period stayed untouched is false**: every sweep above and every earlier candidate study ran over it. No result in this project is fresh validation. |
+| 8. Sum vs compounded | **Confirmed against saved records.** Profit factor and compounded return for all seven V1 runs match what is saved. A sum of trade percentages is not a portfolio return; the saved curve is the equal-weight average of every open trade each session, compounded, with no cash limit. |
+
+### Saved V2 candidates
+
+Six candidates were implemented exactly as described under "Exploratory findings", each as a new rule set beside its V1 (`src/researchers/<name>/v2.ts`), replayed once over the full history, checked trade by trade and curve point by curve point by an independent script (zero differences), and appended as four new permanent records each. V1 records are untouched. Each V2 run record also carries the comparison below.
+
+"Before" and "from" split closed trades by entry date at July 1, 2024. Because that later period was already examined, **both columns are in-sample**. PF is profit factor.
+
+| Researcher | V1 net / PF | V2 net / PF / max drawdown | V2 trades (unresolved) | V2 PF before / from | V1 PF before / from |
+|---|---|---|---|---|---|
+| Day-2-Day | −93.08% / 0.911 | −10.57% / 1.254 / 55.70% | 2,667 (0) | 1.273 / 1.242 | 0.811 / 0.976 |
+| Short-Term Spike | +136.44% / 1.095 | +39.79% / 1.338 / 47.83% | 2,900 (10) | 1.462 / 1.264 | 1.115 / 1.079 |
+| BYOB | +80.16% / 1.173 | +37.46% / 1.367 / 53.75% | 398 (4) | 1.320 / 1.422 | 1.045 / 1.371 |
+| Long-Term | +50.73% / 1.223 | +49.50% / 1.256 / 28.08% | 1,342 (7) | 1.122 / 1.307 | 0.962 / 1.330 |
+| Popular | −6.73% / 1.064 | +123.60% / 1.256 / 27.65% | 1,461 (23) | 1.237 / 1.275 | 1.126 / 1.017 |
+| C&E | −1.30% / 0.968 | +36.32% / 1.141 / 12.42% | 602 (7) | 1.382 / 1.016 | 1.021 / 0.903 |
+
+What these do and do not show:
+
+- **Day-2-Day V2** has a positive average trade but its combined curve still lost 10.57%: days with few trades and large losses outweigh the many small gains. A profit factor above one did not make it profitable. Opening costs for stocks gapping down are also likely above the 0.05% used.
+- **Short-Term V2 and BYOB V2** have better profit factors than V1 but lower combined returns and (for Spike) a deeper drawdown. They are not improvements on the measure the graph shows.
+- **Long-Term V2** is roughly unchanged from V1.
+- **Popular V2** is the only large improvement on every measure. It is also the candidate whose filters were tuned most on this same history.
+- **C&E V2** earned nearly all of its gain from entries before July 2024; later entries were about break-even (PF 1.016). Its 12-session checkpoint is a candidate, not the owner's 1-week rule.
+- **Sports** has no V2: the studied candidate failed (PF 0.943, then 0.786) and was a filter applied after the fact rather than an executable rule set.
+
+Classification: **all six V2 candidates and Sports are Experimental. None is approved for live trading.** They have had one implemented cycle each, not the three the owner asked for, and no unseen data exists yet to qualify any of them. The differences from the figures quoted in chat (for example Day-2-Day "PF 1.407") come from complete session sequences and the real engines; the chat figures are superseded.
+
+Implementation notes that differ from the chat sketches: RSI14 uses simple averages and stays blank across a missing bar; a market gate with missing inputs stays shut; the BYOB smoothed history is used from a stock's first trade; Short-Term and Day-2-Day V2 are setup gates with no weighted score, so the 14-test weight work does not yet apply to them.

@@ -60,3 +60,19 @@ export const rangePosition = (s: Series, i: number) => Math.min(1, Math.max(0, (
 export function perTicker<T>(market: Market, active: boolean[], build: (s: Series) => T): Array<T | null> {
   return market.series.map((s, i) => (active[i] ? build(s) : null));
 }
+/** 14-session relative strength from simple averages of the last 14 close-to-close changes; any absent bar in the window leaves NaN. */
+export function rsi14(c: Float64Array): Float64Array {
+  const out = blank(c.length);
+  for (let i = 14; i < c.length; i++) {
+    let gain = 0, loss = 0;
+    for (let k = i - 13; k <= i; k++) { const d = c[k]! - c[k - 1]!; if (d > 0) gain += d; else loss -= d; }
+    if (Number.isNaN(gain) || Number.isNaN(loss)) continue;
+    out[i] = loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
+  }
+  return out;
+}
+/** True when the market closed above its own average, false when not, null when either input is absent (an unconfirmed gate never opens). */
+export function marketAbove(marketClose: Float64Array, average: Float64Array, si: number): boolean | null {
+  const c = marketClose[si]!, a = average[si]!;
+  return Number.isNaN(c) || Number.isNaN(a) ? null : c > a;
+}

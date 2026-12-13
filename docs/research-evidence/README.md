@@ -50,3 +50,13 @@ Read [the evolution review](../ASTR_RESEARCHER_EVOLUTION.md) before using any re
 - [test_popular_refinement.ts](test_popular_refinement.ts.md)
 - [test_popular_vault_run.ts](test_popular_vault_run.ts.md)
 - [test_sports_candidate_dev_and_vault.py](test_sports_candidate_dev_and_vault.py.md)
+
+## Canonical-engine audit scripts (added later on December 13, 2026)
+
+These answer the eight review concerns by replaying the saved V1 rule sets. See the audit section of the evolution review for which figures were confirmed and which were not. The earlier 14-test sweep scripts were run inline and were not kept; their results are retracted.
+
+- [audit_14_concerns.ts](audit_14_concerns.ts.md)
+- [run_full_investigation.ts](run_full_investigation.ts.md)
+- [reconcile_all_metrics.ts](reconcile_all_metrics.ts.md)
+- [audit_sports.ts](audit_sports.ts.md)
+- [audit_sports_fast.ts](audit_sports_fast.ts.md)

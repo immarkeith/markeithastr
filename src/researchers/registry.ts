@@ -8,15 +8,24 @@ import { BYOB_FORMULA, BYOB_V1 } from "./byob/byob";
 import { LONG_TERM_FORMULA, LONG_TERM_V1 } from "./long-term/long-term";
 import { POPULAR_FORMULA, POPULAR_V1 } from "./popular/popular";
 import { DAY2DAY_FORMULA, DAY2DAY_V1, runDay2DayReplay } from "./day-2-day/day2day";
+import { DAY2DAY_V2, DAY2DAY_V2_FORMULA, runDay2DayReversalReplay } from "./day-2-day/v2";
+import { SPIKE_V2, SPIKE_V2_FORMULA } from "./short-term/v2";
+import { BYOB_V2, BYOB_V2_FORMULA } from "./byob/v2";
+import { LONG_TERM_V2, LONG_TERM_V2_FORMULA } from "./long-term/v2";
+import { POPULAR_V2, POPULAR_V2_FORMULA } from "./popular/v2";
+import { CE_V2, CE_V2_FORMULA } from "./consumer-entertainment/v2";
 
 export interface ReplayResult { trades: ResearchTrade[]; attrition: Record<string, number>; points: CurvePoint[]; metrics: Snapshot; universeMissing?: string[] }
 export interface ResearcherDef {
   name: string; key: string; version: string; marketTicker: string;
   formula: Snapshot; pointInTime: string;
+  /** Set on a later version: the registry id of the saved baseline it is compared with. */
+  candidateOf?: string;
   run(market: Market): ReplayResult;
 }
 
 const cfg = SPIKE_V1;
+const sameSessionPointInTime = "decisions at the open of session t use closes and indicators through t-1 plus the opening prices of t";
 const swingPointInTime = "signals at close t use sessions <= t; entries at open t+1; own-history inputs and learned checkpoints use only this researcher's trades already closed by close t";
 
 /** Every researcher after Sports. Keys are permanent: a changed rule is a new version and a new key. */
@@ -54,4 +63,11 @@ export const RESEARCHERS: Record<string, ResearcherDef> = {
   "popular": { name: "Popular Researcher", key: POPULAR_V1.key, version: POPULAR_V1.version, marketTicker: POPULAR_V1.marketTicker, formula: POPULAR_FORMULA, pointInTime: swingPointInTime, run: (m) => runSwingReplay(m, POPULAR_V1) },
   "day-2-day": { name: "Day-2-Day Researcher", key: DAY2DAY_V1.key, version: DAY2DAY_V1.version, marketTicker: DAY2DAY_V1.marketTicker, formula: DAY2DAY_FORMULA, run: (m) => runDay2DayReplay(m, DAY2DAY_V1),
     pointInTime: "decisions at the open of session t use closes and indicators through t-1 plus the opening prices of t; own-history inputs use only trades finished by close t-1" },
+  // Version 2 candidates: new keys beside the saved baselines, never replacements for them.
+  "day-2-day-v2": { name: "Day-2-Day Researcher", key: DAY2DAY_V2.key, version: DAY2DAY_V2.version, marketTicker: DAY2DAY_V2.marketTicker, formula: DAY2DAY_V2_FORMULA, pointInTime: sameSessionPointInTime, candidateOf: "day-2-day", run: (m) => runDay2DayReversalReplay(m, DAY2DAY_V2) },
+  "short-term-spike-v2": { name: "Short-Term Spike Researcher", key: SPIKE_V2.key, version: SPIKE_V2.version, marketTicker: SPIKE_V2.marketTicker, formula: SPIKE_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "short-term-spike", run: (m) => runSwingReplay(m, SPIKE_V2) },
+  "byob-v2": { name: "BYOB Researcher", key: BYOB_V2.key, version: BYOB_V2.version, marketTicker: BYOB_V2.marketTicker, formula: BYOB_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "byob", run: (m) => runSwingReplay(m, BYOB_V2) },
+  "long-term-v2": { name: "Long-Term Researcher", key: LONG_TERM_V2.key, version: LONG_TERM_V2.version, marketTicker: LONG_TERM_V2.marketTicker, formula: LONG_TERM_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "long-term", run: (m) => runSwingReplay(m, LONG_TERM_V2) },
+  "popular-v2": { name: "Popular Researcher", key: POPULAR_V2.key, version: POPULAR_V2.version, marketTicker: POPULAR_V2.marketTicker, formula: POPULAR_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "popular", run: (m) => runSwingReplay(m, POPULAR_V2) },
+  "consumer-entertainment-v2": { name: "Consumer & Entertainment Researcher", key: CE_V2.key, version: CE_V2.version, marketTicker: CE_V2.marketTicker, formula: CE_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "consumer-entertainment", run: (m) => runSwingReplay(m, CE_V2) },
 };

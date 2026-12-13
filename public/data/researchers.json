@@ -25,6 +25,19 @@
   ]
  },
  {
+  "id": "day-2-day-v2",
+  "name": "Day-2-Day Researcher · V2 candidate",
+  "hold": "Same day",
+  "baseline": "/data/day-2-day-v2-baseline.json",
+  "trades": "/data/day-2-day-v2-trades.json",
+  "notes": [
+   "Version 2 candidate, Experimental and not approved for live trading. Its rules came from studying this same price history, and the period from July 2024 was already looked at during that study, so this run is not a fresh test. The saved V1 baseline is unchanged and still selectable.",
+   "Buys an oversold stock that gaps down at the open and always sells the same trading day; nothing is held overnight.",
+   "Changed from V1: instead of chasing gap-ups, it needs a 3-day fall of at least 4%, RSI of 32 or less, an opening gap down between 1% and 6%, and a stop 1.5 daily ranges below the open. Individual trades averaged a small gain, yet the combined curve still lost money because losing days hit harder. Real costs at the open are likely higher than the 0.05% used.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
   "id": "short-term-spike",
   "name": "Short-Term Spike Researcher",
   "hold": "3 days",
@@ -33,6 +46,19 @@
   "notes": [
    "Suggested hold is 3 calendar days. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
    "Formula V1: S = 0.30 momentum acceleration + 0.25 relative volume + 0.20 own past results + 0.15 breakout + 0.10 strength versus the market. Every stock that qualifies is bought at the next open as its own simulated trade.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
+  "id": "short-term-spike-v2",
+  "name": "Short-Term Spike Researcher · V2 candidate",
+  "hold": "3 days",
+  "baseline": "/data/short-term-spike-v2-baseline.json",
+  "trades": "/data/short-term-spike-v2-trades.json",
+  "notes": [
+   "Version 2 candidate, Experimental and not approved for live trading. Its rules came from studying this same price history, and the period from July 2024 was already looked at during that study, so this run is not a fresh test. The saved V1 baseline is unchanged and still selectable.",
+   "Suggested hold is 3 calendar days. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
+   "Changed from V1: a different setup. It buys oversold recoveries (RSI under 30, down more than 15% in 20 sessions, volume above 1.5 times normal) instead of upward bursts. It took far fewer trades and its combined return was lower than V1's, with a deeper worst drop.",
    "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
   ]
  },
@@ -49,6 +75,19 @@
   ]
  },
  {
+  "id": "consumer-entertainment-v2",
+  "name": "Consumer & Entertainment Researcher · V2 candidate",
+  "hold": "12 trading days",
+  "baseline": "/data/consumer-entertainment-v2-baseline.json",
+  "trades": "/data/consumer-entertainment-v2-trades.json",
+  "notes": [
+   "Version 2 candidate, Experimental and not approved for live trading. Its rules came from studying this same price history, and the period from July 2024 was already looked at during that study, so this run is not a fresh test. The saved V1 baseline is unchanged and still selectable.",
+   "Suggested hold is 12 trading sessions in this candidate (your starting checkpoint of 1 week is kept in V1). It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
+   "Changed from V1: it only buys in May–July and October–November, only while the S&P 500 fund is above its 200-day average, with a wider first stop. The month rule is a calendar pattern only; no spending or release data is behind it. Nearly all of its gain came from trades entered before July 2024; later entries were close to break-even.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
   "id": "popular",
   "name": "Popular Researcher",
   "hold": "3 weeks, then learned",
@@ -57,6 +96,19 @@
   "notes": [
    "Suggested hold starts at 3 calendar weeks. After 20 of its own trades have finished, it becomes the average hold of its own finished winners, using only trades already closed at each date. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
    "Attention is estimated from dollar-volume surges only; no news, search or social history is stored. Entry and exit are scored separately: a trade is also sold when both attention and price have faded.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
+  "id": "popular-v2",
+  "name": "Popular Researcher · V2 candidate",
+  "hold": "3 weeks, then learned",
+  "baseline": "/data/popular-v2-baseline.json",
+  "trades": "/data/popular-v2-trades.json",
+  "notes": [
+   "Version 2 candidate, Experimental and not approved for live trading. Its rules came from studying this same price history, and the period from July 2024 was already looked at during that study, so this run is not a fresh test. The saved V1 baseline is unchanged and still selectable.",
+   "Suggested hold starts at 3 calendar weeks, then follows its own finished winners using only trades already closed at each date. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
+   "Changed from V1: it skips attention surges above 7 times normal and stocks already up more than 8% in 5 sessions, uses a wider first stop, and no longer sells just because attention faded. Attention is still estimated from dollar volume only.",
    "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
   ]
  },
@@ -73,6 +125,19 @@
   ]
  },
  {
+  "id": "long-term-v2",
+  "name": "Long-Term Researcher · V2 candidate",
+  "hold": "3 months",
+  "baseline": "/data/long-term-v2-baseline.json",
+  "trades": "/data/long-term-v2-trades.json",
+  "notes": [
+   "Version 2 candidate, Experimental and not approved for live trading. Its rules came from studying this same price history, and the period from July 2024 was already looked at during that study, so this run is not a fresh test. The saved V1 baseline is unchanged and still selectable.",
+   "Suggested hold is 3 calendar months. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
+   "Changed from V1: the first stop is wider (3.5 daily ranges instead of 2.5) and it buys nothing new while the S&P 500 fund is below its 200-day average. The combined return came out about the same as V1's.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
   "id": "byob",
   "name": "BYOB Researcher",
   "hold": "Learned per stock",
@@ -81,6 +146,19 @@
   "notes": [
    "Suggested hold is learned from its own finished winners: each stock's own once it has 3, otherwise all BYOB winners once there are 5, starting from 14 calendar days. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
    "Reduced-data test over the 15 stocks you supplied: fundamentals, news and specialist input have no stored history, so S = (0.25 own past results + 0.15 trend + 0.10 volume + 0.10 risk) / 0.60. The list was chosen in 2026, so this shows how the formula trades these stocks, not that they could have been picked in advance.",
+   "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
+  ]
+ },
+ {
+  "id": "byob-v2",
+  "name": "BYOB Researcher · V2 candidate",
+  "hold": "Learned per stock",
+  "baseline": "/data/byob-v2-baseline.json",
+  "trades": "/data/byob-v2-trades.json",
+  "notes": [
+   "Version 2 candidate, Experimental and not approved for live trading. Its rules came from studying this same price history, and the period from July 2024 was already looked at during that study, so this run is not a fresh test. The saved V1 baseline is unchanged and still selectable.",
+   "Suggested hold is learned from its own finished winners, as in V1. It is a checkpoint, not a required exit: a trade in healthy profit stays open, and its stop tightens at once and never loosens.",
+   "Changed from V1: a stock's own past results are smoothed by starting every stock at 2 wins in 5, so two early losses can no longer shut a stock out for good. It traded more often and with a better win-to-loss balance, but its combined return was lower than V1's.",
    "Research is paper-only, equally weighting all open simulated trades without cash or slot limits. Trades with a missing bar or a suspected stock split are excluded. Daily data cannot establish intraday execution paths."
   ]
  }

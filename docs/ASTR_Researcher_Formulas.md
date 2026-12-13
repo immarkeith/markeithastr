@@ -8,6 +8,10 @@ Read [Researcher evolution and evidence](ASTR_RESEARCHER_EVOLUTION.md) for all s
 
 Starting formulas are research hypotheses, not validated live strategies. Exact numerical weights for Sports and Long-Term are not available in the confirmed working specification and must be recovered rather than invented.
 
+## Saved V2 candidates (December 13, 2026)
+
+Six V2 candidates are saved beside the V1 baselines under keys ending `:v2` (Day-2-Day oversold gap reversal, Short-Term oversold recovery, BYOB smoothed history, Long-Term wider stop and market gate, Popular emerging attention, C&E seasonal market gate). Their exact rules are in each saved formula record and in `src/researchers/<name>/v2.ts`; results, comparison with V1 and limits are in [the evolution review](ASTR_RESEARCHER_EVOLUTION.md). All are Experimental; the V1 specifications below remain the official starting formulas.
+
 ## 1. Sports Researcher
 **Goal:** Identify profitable opportunities across sports-related companies, both during and outside major sporting events.
 

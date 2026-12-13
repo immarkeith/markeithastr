@@ -29,4 +29,4 @@
 - Holding benchmarks: immutable snapshots with provenance, never success probabilities.
 - Period returns divide by equity of the session before the range; never subtract cumulative returns.
 - Trade exports keep decimal strings and run identity; new rules mean new immutable runs.
-- Later researchers: `src/researchers/` (own AGENTS.md); append-only `researcher_results`; exports only read saved records.
+- Later researchers: `src/researchers/` (own AGENTS.md); append-only `researcher_results`; exports only read saved records. New versions sit beside V1 (`<name>/v2.ts`, `candidateOf`) and save their V1 comparison.
