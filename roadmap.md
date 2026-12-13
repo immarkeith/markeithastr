@@ -1,5 +1,19 @@
 # ASTR rebuild roadmap
 
+## Documentation-first review and independent deployment
+
+- [x] Document all seven exploratory studies in `docs/ASTR_RESEARCHER_EVOLUTION.md`; distinguish saved V1 results from unverified V2 claims and retract Sports approval.
+- [x] Preserve 44 available exploratory source scripts as inert evidence with input/source hashes; no raw archive or credentials committed.
+- [x] Document actual storage inventory and owner-controlled GitHub/Vercel/Supabase deployment prerequisites in `docs/ASTR_DEPLOYMENT_OWNERSHIP.md`.
+- [x] Verify owner's personal site at `https://markeithastr.vercel.app`: HTTP 200, all seven researcher charts and C&E history load with requests only to that host.
+- [ ] Verify deployed GitHub revision and external account ownership (requires repository/deployment account evidence); public-site checks do not establish these.
+- [ ] Verify owner-controlled database destination and GitHub schedules; migrate required data/credentials safely before claiming independence.
+- [ ] In owner order: Day-2-Day, Short-Term, BYOB, Long-Term, Popular, C&E, Sports: audit session-complete indicators, maturity splits and candidate definitions; at least three meaningful development cycles when data supports them, without forced profitability.
+- [ ] Reconcile and append official V2 formulas, summaries, P&L and histories before graph version selection; V1 stays immutable. Previously exposed validation periods are not fresh final evidence.
+- [ ] Use genuinely unobserved data for final qualification; unreliable formulas remain Experimental. No live authorization.
+
+The older Sports phases below include outstanding evidence-gated event work; saved continuous baselines do not complete those separate phases.
+
 ## Completed: shared market-data foundation
 
 - [x] Update the master blueprint with researcher-owned holding periods and confidence/allocation-based live selection.
@@ -76,7 +90,8 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 
 ## Later rebuild stages
 
-- [ ] Other researchers' independent math, scoring, holding horizons, and mathematical result logging.
+- [x] Other researchers' starter math, scoring, holding horizons and saved V1 results (reduced-data experiments; refinement/qualification remains above).
 - [ ] Live trading with confidence eligibility, researcher-owned exits and short/long allocation safeguards.
-- [ ] Dashboard.
-- [ ] Entertainment/Events expansion and BYOB as separately verified modules.
+- [x] Saved-results P&L dashboard and researcher switcher; autonomous operational/live dashboard remains future work.
+- [x] BYOB standalone starter module and immutable baseline; full individualized qualification remains open.
+- [ ] Entertainment/Events evidence expansion.

@@ -2,6 +2,10 @@
 
 December 11, 2026 | Seven official researchers
 
+## December 13 documentation review
+
+Read [Researcher evolution and evidence](ASTR_RESEARCHER_EVOLUTION.md) for all seven exploratory refinement studies, proposed variables/checkpoints, validation exposure and corrected classifications. These studies do not replace the immutable V1 formulas below. Sports failed its candidate validation test and remains Experimental; no researcher has live-trading approval. Read [Deployment, ownership and storage](ASTR_DEPLOYMENT_OWNERSHIP.md) for the owner-controlled GitHub/Vercel/Supabase target and what remains unverified.
+
 Starting formulas are research hypotheses, not validated live strategies. Exact numerical weights for Sports and Long-Term are not available in the confirmed working specification and must be recovered rather than invented.
 
 ## 1. Sports Researcher
