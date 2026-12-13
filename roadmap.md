@@ -9,7 +9,7 @@
 - [x] Add the owner's 14-test battery to every researcher's refinement; retract the first all-at-once report; document the eight-concern audit with what was and was not confirmed.
 - [x] Implement, replay, independently reconcile and save six V2 candidates (new keys, V1 untouched) with V1 comparison; add them to the graph picker. All Experimental; Sports has no V2.
 - [x] Package the full price history as downloadable zip and Parquet files with checksums; database unchanged.
-- [ ] Build on-demand reading of price history from owner-held external storage (address kept as a secret) and verify it before any market-history cleanup.
+- [ ] Follow the priority sequence below: verify researcher access to the owner's public Google Drive archive before any further archived-price deletion or missing-history correction.
 - [ ] Remaining 14-test work on the real engines: weights for the five non-Spike weighted formulas, sensitivity for all but Spike V1, Sports holding/threshold sweeps, trade autopsies (tests 5–9) per researcher, and two more refinement cycles each.
 - [ ] Verify deployed GitHub revision and external account ownership (requires repository/deployment account evidence); public-site checks do not establish these.
 - [ ] Verify owner-controlled database destination and GitHub schedules; migrate required data/credentials safely before claiming independence.
@@ -101,7 +101,33 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 - [x] BYOB standalone starter module and immutable baseline; full individualized qualification remains open.
 - [ ] Entertainment/Events evidence expansion.
 
-## Price history off-database (requested December 13, 2026)
-- [ ] Remove the delivered daily price history from the database after a fresh match check against the files.
-- [ ] Pull the missing back data (earlier years, absent tickers, gaps) and save only the new rows in the database.
-- [ ] Read already-saved history from the owner's Google Drive instead of re-pulling it.
+## Priority: archive-first history, missing-data correction and researcher graphs
+
+Roadmap update only (December 13, 2026). Plan the next step in chat mode before implementation. The first implementation priority is verified archive access, followed by any necessary verified cleanup, then the missing-history backpull. No data pull, deletion, Drive change or graph change is authorized by this roadmap update alone.
+
+### 1. Verify Drive access and researcher continuity first
+- [ ] Plan and implement a shared archive-first price reader for all researchers, using the owner's public archive: https://drive.google.com/file/d/1YBduiHXWBkLeEXNPNC96hvU4GHkJobV_/view?usp=drivesdk.
+- [ ] Verify the actual download, archive integrity, checksums, row counts, ticker/date coverage and readable prices; public sharing alone does not prove reliable automated access.
+- [ ] Read archived prices together with newly stored prices without restoring archived rows to ASTR or re-pulling them from the provider. Keep runtime access under the owner's accounts with no Lovable/AI-bot dependency.
+- [ ] Verify researcher price loading and unchanged saved formulas, trades and P&L. Check daily automation so it cannot refill archived history unnecessarily.
+- [ ] Recheck the database and prior deletion evidence. If delivered archived rows remain, remove only matching, verified archived prices after successful Drive readback; if already deleted, record verification rather than repeat deletion. Preserve all researcher results and unrelated records.
+
+### 2. Audit and correct missing historical back data
+- [ ] Compare archive coverage and newly stored prices against authentic exchange sessions and point-in-time ticker/listing history. Separate true gaps, non-listings, provider-confirmed empty responses and unresolved failures; do not assume previously mentioned tickers or gaps are still missing.
+- [ ] Pull only verified missing history, excluding the most recent month from this historical archive phase. Establish the precise month cutoff and supported historical reach in the next chat-mode plan.
+- [ ] Stage only genuinely new prices within ASTR's free storage budget, then package corrected older history for Drive without duplicating existing archived bars or inventing prices.
+- [ ] Verify the corrected archive by downloading and checking it before removing any staged prices. Retain the original archive until its replacement is verified, with an audit of resolved and unresolved gaps.
+
+### 3. Rolling recent data and a second Drive archive
+- [ ] Plan and pull the last three months of hourly and 5-minute data, alongside daily opening/closing prices, for storage in ASTR. Settle exact rolling windows and ticker scope in chat mode; do not silently apply the older 7-day/30-day retention policy or assume a narrower 5-minute scope.
+- [ ] Replace expired rolling intraday entries only after new data is verified and committed, preserving daily opening/closing values and archiving any data required for permanent retention before pruning.
+- [ ] Measure actual storage use and set a safe free-tier threshold with headroom rather than waiting for writes to fail. Save older accumulated data to a second Drive archive and verify readback before freeing matching local rows; pause safely if archiving fails.
+- [ ] Plan authorized Drive uploads separately from public reads: a public file link does not grant write access. Confirm a $0 owner-controlled upload method and available Drive capacity before automating rollover.
+
+### 4. Universal researcher graph and information-panel redesign
+- [ ] After the data foundation is verified, apply the supplied reference images and specification to every current and future researcher without changing trading formulas or research objectives.
+- [ ] Show only researcher name, information icon, P&L percentage, selected date range, a single performance line, standard timeframes and an expandable Custom section. Hide the holding-period header, impact slider, benchmark line and other unrequested interface content.
+- [ ] Inside the information panel, show the short description followed by exactly six categories: Suggested Hold Time, Average Win, Average Loss, Formula Version, Stocks Monitored and Stocks Monitoring. Derive values from verified saved records; do not invent missing counts.
+- [ ] Support 1D, 1W, 1M, 3M, YTD, 1Y and ALL; Custom presets and calendar dates; newest-first date ranges with Today where appropriate; and returns calculated from starting equity, not cumulative-return subtraction.
+- [ ] Match graph resolution to verified available data and the agreed retention windows. Do not fabricate intraday P&L from daily results or stock-price bars; show the highest authentic available performance resolution.
+- [ ] Verify all researchers, timeframe/custom controls, information-panel calculations and desktop/mobile layout before declaring the redesign complete.
