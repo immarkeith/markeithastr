@@ -56,9 +56,11 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 - [x] Save the historical benchmark list in a private immutable database record, repository reference and accessible Holding benchmarks tab. Counts are archived prior analysis, not freshly verified probability estimates.
 - [x] Export 105 existing canonical Sports investments with exact decimal prices/returns; preserve nine exclusions and original formula/run identity.
 - [x] Redesign Sports view: single net P&L line, period-equity returns, eight ranges, exact dates, details with background SPY, and History tab.
-- [ ] Sequential next-researcher implementation and tests: Short-Term → C&E → Popular → Day-2-Day → BYOB → Long-Term. Each requires normalized feature definitions, independent entry/exit gates, calibrated tighter extension stops and chronological validation before promotion.
+- [x] Short-Term Spike V1: rules, seven tests, full replay, independent reconciliation of all 10,366 resolved trades, four permanent records saved and read back (+136.44% net, profit factor 1.095, 54 unresolved excluded). Researcher switcher added to the graph page.
+- [ ] Sequential next-researcher implementation and tests: C&E → Popular → Day-2-Day → BYOB → Long-Term. Each requires normalized feature definitions, independent entry/exit gates, calibrated tighter extension stops and chronological validation before promotion.
 - [ ] Revalidate archived raw-price benchmarks for corporate actions and authentic session coverage before using them as calibration targets. They are not 50% success estimates.
-- [ ] Popular adaptive checkpoint interpretation awaits user answer; provisional initial checkpoint is 3 calendar weeks.
+- [x] Popular checkpoint settled: 3 calendar weeks initially, then adapting only from outcomes already known at each replay date.
+- [ ] Short-Term Spike follow-ups for a later version: expected-net-per-session ranking, 1/2/3-session horizon comparison, calibrated stop multiples; storage is 495,520,915 of 500,000,000 bytes, about 0.5 MB used per whole-market researcher.
 - [ ] Recover Long-Term numerical formula (missing from supplied specification); obtain point-in-time fundamental/news/attention inputs or explicitly authorize reduced-data variants. Do not fabricate full-formula results from OHLCV alone.
 - [ ] New Sports rule version: adaptive checkpoint from mature prior results and stricter post-checkpoint stops; retain the existing baseline untouched.
 - [ ] Per completed run: save formula/input definitions, summary, daily net P&L, costs/gross context, background SPY, exact compact trade list and exclusions; independently reconcile before next researcher.

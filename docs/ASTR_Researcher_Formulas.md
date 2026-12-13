@@ -219,7 +219,7 @@ The Sports and Long-Term exact numerical equations were not recovered from avail
 | Day-2-Day (All-Market Intraday) | Same trading session; no overnight |
 | Short-Term Spike | 3 calendar days |
 | Consumer & Entertainment | 1 calendar week |
-| Popular | 3 calendar weeks initially; adaptive interpretation awaiting clarification |
+| Popular | 3 calendar weeks initially; afterwards adapts only from its own outcomes already completed and known at each replay date (no lookahead) |
 | Long-Term | 3 calendar months |
 | Sports | Learned from its own mature prior results, per setup/stock |
 | BYOB | Learned from its own mature prior results, per user-supplied stock |
@@ -233,3 +233,26 @@ Permanent retention: every formula version and its input definitions, run method
 Existing Sports baseline remains immutable. Updated rules create a new version and new run, never rewrite its 105 verified trades or nine exclusions. Weight tables are hypotheses, not executable complete formulas. Long-Term weights remain unconfirmed; missing historical news, attention and fundamentals must block relevant factors or produce an explicitly labeled reduced-data experiment, never a pretend full-formula backtest.
 
 All seven researchers must finish saved, independently reconciled tests before market-history deletion. No active-universe retention policy has been approved. Proposed replacement: bounded on-demand historical fetching plus only required rolling lookbacks for continuous monitoring, with provider pagination, split/ticker evidence, free-tier limits and missing-data gates. Inventory, exact cleanup scope and confirmation precede deletion. Daily sync must be redesigned before it can refill a cleared archive.
+
+## Short-Term Spike V1 — saved starter baseline (December 13, 2026)
+
+Version `short-term-spike-v1`, run key `short-term-spike:walk-forward:v1`. Code: `src/researchers/short-term/spike.ts`. Saved permanently in `researcher_results` as four records (`:formula`, `:run`, `:curve`, `:trades`). This is a starter hypothesis that was run once, not tuned.
+
+- **Score:** S = 0.30M + 0.25V + 0.20H + 0.15B + 0.10R, each 0–100.
+  - M = clip(((close/close[-3] − 1) − 0.3 × (close/close[-10] − 1)) / 0.10 × 100)
+  - V = clip((volume / 20-session average volume) / 3 × 100)
+  - H = share of this researcher's own earlier closed trades in the same stock that were net winners, known at the signal close. With fewer than 2 it is omitted and S = (0.30M + 0.25V + 0.15B + 0.10R) / 0.80; missing history is never scored as neutral.
+  - B = 100 × (0.5 × close position in the 20-session range + 0.5 × close position in the day's range)
+  - R = clip(((5-session return − SPY 5-session return) + 0.05) / 0.15 × 100)
+- **Eligibility:** close ≥ $3, volume ≥ 50,000, relative volume ≥ 1.5, ATR14 ≥ 1.5% of price, momentum acceleration > 0.01, close above open, no suspected split in the last 20 sessions, S ≥ 68.
+- **Entry:** next session open. Every qualifier is its own hypothetical trade; no cash or slot limits; one open trade per stock.
+- **Initial stop:** entry − 2 × ATR14 (simple 14-session average true range). A gap below the stop fills at the open.
+- **Checkpoint:** first session on or after entry + 3 calendar days. In profit and at or above its 5-session average close: the trade stays open and the stop is raised at once to max(prior stop, entry × 1.001, highest high − 1.2 × ATR14) and only ever raised afterwards, with no maximum hold. Otherwise it is sold at the next open.
+- **Friction:** 0.05% slippage per side, $0 commissions.
+- **Unresolved:** a missing held-session bar or an overnight move on a common split factor marks the trade unresolved; it stays in the saved list and is excluded from the curve and metrics.
+
+Result over 1,601 sessions and 2,462 tickers (July 27, 2020 – December 8, 2026): 10,420 trades, 10,366 resolved (10,355 closed, 11 open at the end), 54 unresolved; net +136.44% (gross +230.22%); profit factor 1.095; win rate 40.04%; average win +7.63%, average loss −4.65%; maximum drawdown 41.37%; 4,715 trades extended past the checkpoint; average hold 4.98 sessions; peak 250 concurrent trades. Background SPY over the same span: +136.69%, maximum drawdown 24.51%. Independent recomputation from stored bars matched all 10,366 trade returns, session counts and the terminal curve value.
+
+An earlier chat-mode preview (1,555 trades, +590.85%) is not canonical: it capped concurrent positions at five, forced exits at 15 sessions and scored missing history as neutral, all of which conflict with the standing research rules.
+
+Known limits: daily raw bars only, so the intraday order of highs, lows and stops is unknown; no news, float or sector inputs; expected-return-per-session ranking and 1/2/3-session horizon comparison from the detailed specification are not implemented in V1.

@@ -16,7 +16,6 @@ export interface ResearchTrade {
   grossReturn: number;
   netReturn: number;
   score: number;
-  expectedNet: number;
   /** [date, gross value, net value] per held session, per one share. */
   marks: Array<[string, number, number]>;
 }
