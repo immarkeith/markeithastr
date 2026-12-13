@@ -100,3 +100,8 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 - [x] Saved-results P&L dashboard and researcher switcher; autonomous operational/live dashboard remains future work.
 - [x] BYOB standalone starter module and immutable baseline; full individualized qualification remains open.
 - [ ] Entertainment/Events evidence expansion.
+
+## Price history off-database (requested December 13, 2026)
+- [ ] Remove the delivered daily price history from the database after a fresh match check against the files.
+- [ ] Pull the missing back data (earlier years, absent tickers, gaps) and save only the new rows in the database.
+- [ ] Read already-saved history from the owner's Google Drive instead of re-pulling it.
