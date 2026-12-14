@@ -1,5 +1,6 @@
 import { AlpacaMarketDataClient } from "../src/market-data/alpaca";
 import { runCatchUp } from "../src/market-data/catch-up";
+import { openHistory, archiveAwareStore } from "../src/market-data/history";
 import { SupabaseMarketDataStore } from "../src/market-data/supabase-store";
 
 function requiredEnv(name: string): string {
@@ -34,8 +35,9 @@ async function main(): Promise<void> {
   });
   const start = argument("start");
   const end = argument("end");
-  const result = await runCatchUp(client, store, {
-    mode: command,
+  const history = await openHistory({ includeDatabase: false });
+  const result = await runCatchUp(client, archiveAwareStore(store, history), {
+    mode: command, archiveLastDate: history.lastDate,
     ...(start ? { start } : {}),
     ...(end ? { end } : {}),
   });

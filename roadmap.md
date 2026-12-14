@@ -103,12 +103,28 @@ Detailed sequential plan: `docs/SPORTS_RESEARCHER_ROADMAP.md`.
 
 ## Priority: archive-first history, missing-data correction and researcher graphs
 
-Roadmap update only (December 13, 2026). Plan the next step in chat mode before implementation. The first implementation priority is verified archive access, followed by any necessary verified cleanup, then the missing-history backpull. No data pull, deletion, Drive change or graph change is authorized by this roadmap update alone.
+Configuration approved December 14, 2026. Option B selected: use the merged public Drive ZIP and merge the continuation through year end after verification. Backend data configuration only; no interface, trading formula, saved P&L, Drive upload or archived-price deletion changes.
+
+### Current configuration checklist
+- [x] Register and freshly retrieve the uploaded merged archive; verify ZIP/CSV fingerprints and 3,693,619 rows across 2,692 tickers using ASTR's actual retrieval system, without database or Alpaca history fallback.
+- [x] Add self-healing `/tmp/astr/cache/` with `ASTR_CACHE_DIR` override, extensible archive registrations, headered CSV support and strict duplicate/conflict handling.
+- [x] Wire shared archive + stored daily delta access into all researcher CLI paths, including both Sports replay paths; do not restore archived rows.
+- [x] Make daily collection archive-aware on empty storage, reuse archived keys, preserve class-share identities, and pause safely at the byte budget.
+- [x] Configure automatic initial/missed-session catch-up and shared three-calendar-month 5m/1h collection for simulated held stocks plus SPY, QQQ and DIA; verify incoming OHLCV before isolated timestamp pruning, never after empty/failed batches.
+- [x] Prepare after-close fresh paper holding snapshots for every researcher/version and Sports, plus their handoff to ten-minute GitHub collection jobs. Keep saved results immutable and reject stale sources.
+- [x] Exercise all 13 actual researcher/version paths on the Drive-only archive and verify real three-month ETF 5m/1h downloads (14,530/1,335 bars) in dry-run mode. Owner-account automation is not established by these checks.
+- [ ] Verify and activate the owner's GitHub/Vercel revision, trusted account credentials and destination readback (blocked on independent-account deployment access/evidence).
+- [x] Review and test multi-archive-loader compatibility and the selected merged archive: future registrations, overlapping-key conflicts, corrupt-cache repair and failed public access. Limits are documented in the configuration guide.
+- [ ] Review every missing-bar recovery path and data-forced simulated hold, separately from formula decisions; introduce tested new run identities before changing existing replay rules (awaits the requested review/approval).
+- [ ] Register an independently verified compatible $0 alternative price source; the exact-date utility currently checks Alpaca only and has an alternative-adapter interface, not a configured fallback.
+- [ ] Export and merge the continuation through December 31, manually upload and verify Drive readback, then authorize exact-key/price cleanup; waits on future sessions and the owner's upload/approval. No date-only deletion.
+
+Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 
 ### 1. Verify Drive access and researcher continuity first
-- [ ] Plan and implement a shared archive-first price reader for all researchers, using the owner's public archive: https://drive.google.com/file/d/1YBduiHXWBkLeEXNPNC96hvU4GHkJobV_/view?usp=drivesdk.
-- [ ] Verify the actual download, archive integrity, checksums, row counts, ticker/date coverage and readable prices; public sharing alone does not prove reliable automated access.
-- [ ] Read archived prices together with newly stored prices without restoring archived rows to ASTR or re-pulling them from the provider. Keep runtime access under the owner's accounts with no Lovable/AI-bot dependency.
+- [x] Implement the shared archive-first reader using the selected merged public archive: https://drive.google.com/file/d/1gg6egUhZDcJrS9C97reUuDfxcO92O0So/view?usp=drivesdk.
+- [x] Verify the actual download, archive integrity, checksums, row counts, ticker/date coverage and readable prices; public sharing alone does not prove reliable automated access.
+- [x] Read archived prices together with newly stored prices without restoring archived rows to ASTR or re-pulling them from the provider. Keep runtime access under the owner's accounts with no Lovable/AI-bot dependency.
 - [ ] Verify researcher price loading and unchanged saved formulas, trades and P&L. Check daily automation so it cannot refill archived history unnecessarily.
 - [ ] Recheck the database and prior deletion evidence. If delivered archived rows remain, remove only matching, verified archived prices after successful Drive readback; if already deleted, record verification rather than repeat deletion. Preserve all researcher results and unrelated records.
 
@@ -119,8 +135,8 @@ Roadmap update only (December 13, 2026). Plan the next step in chat mode before 
 - [ ] Verify the corrected archive by downloading and checking it before removing any staged prices. Retain the original archive until its replacement is verified, with an audit of resolved and unresolved gaps.
 
 ### 3. Rolling recent data and a second Drive archive
-- [ ] Plan and pull the last three months of hourly and 5-minute data, alongside daily opening/closing prices, for storage in ASTR. Settle exact rolling windows and ticker scope in chat mode; do not silently apply the older 7-day/30-day retention policy or assume a narrower 5-minute scope.
-- [ ] Replace expired rolling intraday entries only after new data is verified and committed, preserving daily opening/closing values and archiving any data required for permanent retention before pruning.
+- [x] Configure three calendar months of hourly and 5-minute data, alongside daily opening/closing prices. Owner confirmed scope: shared simulated held stocks plus SPY, QQQ and DIA. Prepared jobs supersede legacy Sports-only 7/30-day collection; owner deployment verification remains above.
+- [x] Replace expired rolling intraday entries only after new data is verified and committed, preserving daily opening/closing values and archiving any data required for permanent retention before pruning.
 - [ ] Measure actual storage use and set a safe free-tier threshold with headroom rather than waiting for writes to fail. Save older accumulated data to a second Drive archive and verify readback before freeing matching local rows; pause safely if archiving fails.
 - [ ] Plan authorized Drive uploads separately from public reads: a public file link does not grant write access. Confirm a $0 owner-controlled upload method and available Drive capacity before automating rollover.
 

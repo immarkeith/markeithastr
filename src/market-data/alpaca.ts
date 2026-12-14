@@ -1,3 +1,4 @@
+import { providerTicker } from "./bar-csv";
 import { assertDateString } from "./calendar";
 import type { DailyBar, IntradayBar, IntradayTimeframe, MarketSession } from "./types";
 
@@ -115,13 +116,13 @@ export class AlpacaMarketDataClient {
     let pageToken: string | null = null;
     do {
       const params = new URLSearchParams({
-        symbols: tickers.join(","), timeframe, start, end: endExclusive,
+        symbols: tickers.map(providerTicker).join(","), timeframe, start, end: endExclusive,
         limit: "10000", adjustment: "raw", feed: "iex", sort: "asc",
       });
       if (pageToken) params.set("page_token", pageToken);
       const page = await this.request<BarsPage>(this.dataBaseUrl, "/v2/stocks/bars", params);
       for (const [rawTicker, bars] of Object.entries(page.bars ?? {})) {
-        const ticker = rawTicker.toUpperCase();
+        const ticker = tickers.find((t) => providerTicker(t) === rawTicker.toUpperCase()) ?? rawTicker.toUpperCase();
         for (const bar of bars ?? []) {
           if (!bar.t || Number.isNaN(Date.parse(bar.t)) || ![bar.o, bar.h, bar.l, bar.c, bar.v].every(isFiniteNumber) || bar.o <= 0 || bar.h <= 0 || bar.l <= 0 || bar.c <= 0 || bar.v < 0) {
             throw new Error(`Alpaca returned an invalid intraday bar for ${ticker}`);
@@ -149,7 +150,7 @@ export class AlpacaMarketDataClient {
     let pageToken: string | null = null;
     do {
       const params = new URLSearchParams({
-        symbols: tickers.join(","),
+        symbols: tickers.map(providerTicker).join(","),
         timeframe: "1Day",
         start: `${start}T00:00:00Z`,
         end: `${endExclusive}T00:00:00Z`,
@@ -161,7 +162,7 @@ export class AlpacaMarketDataClient {
       if (pageToken) params.set("page_token", pageToken);
       const page = await this.request<BarsPage>(this.dataBaseUrl, "/v2/stocks/bars", params);
       for (const [rawTicker, bars] of Object.entries(page.bars ?? {})) {
-        const ticker = rawTicker.toUpperCase();
+        const ticker = tickers.find((t) => providerTicker(t) === rawTicker.toUpperCase()) ?? rawTicker.toUpperCase();
         for (const bar of bars ?? []) {
           if (
             !bar.t ||

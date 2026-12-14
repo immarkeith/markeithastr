@@ -22,7 +22,7 @@
 - Date-only milestones retain a local calendar date and null occurrence time; source publication metadata is not automatically historical availability, preventing fabricated midnight timestamps or look-ahead leakage.
 - Commercial announcement observations use one-day observation intervals and separate announced season terms; operative rights and parent/ticker resolution require independently cited effective dates and amendment review, preventing announced terms from becoming perpetual exposure.
 - Sports replay is deterministic and paper-only: post-event next-session open entries, matured resolved four-control history, equal available-cash allocation across all qualifiers, realistic ATR gap/touch exits, immutable decimal-string P&L, and explicit evidence/missing-data gates.
-- `src/sports-research/continuous/` is the independent no-cash-limit walk-forward engine; its CLI writes separate research snapshots, while the targeted intraday CLI handles only backtest-selected holdings so broad archives cannot exhaust free storage.
+- `src/sports-research/continuous/` is the independent no-cash-limit walk-forward engine; universal intraday collection uses fresh deduplicated paper holdings from every researcher/version plus configured market ETFs, not whole historical universes, to bound free storage.
 
 - `scripts/sports-graph-export.ts` reads only the canonical saved run, formula and P&L, validates terminal reconciliation, and exports chart-safe fields; it never regenerates results or widens service-only database access.
 
@@ -30,3 +30,9 @@
 - Period returns divide by equity of the session before the range; never subtract cumulative returns.
 - Trade exports keep decimal strings and run identity; new rules mean new immutable runs.
 - Later researchers: `src/researchers/` (own AGENTS.md); append-only `researcher_results`; exports only read saved records. New versions sit beside V1 (`<name>/v2.ts`, `candidateOf`) and save their V1 comparison.
+
+- `src/market-data/` uses immutable archive registrations, fingerprint-verified caches and mandatory Drive cold retrieval, so future files need no engine changes.
+- Daily sync checks archive keys before provider calls, persists only missing deltas and enforces byte headroom, preventing archive refills after cleanup.
+- Intraday uses three-month timestamp cutoffs; verify both resolutions before isolated pruning, never after empty/failed batches, protecting daily data and P&L.
+- After-close holding snapshots cover every researcher/version and Sports with fresh provenance; they never mutate saved results or treat old open trades as current.
+- Recovery checks unified history first and saves new prices/audits; alternatives need validated adapters and replay lifecycle changes need separate reviewed versions.

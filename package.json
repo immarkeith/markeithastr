@@ -18,18 +18,26 @@
     "sports:universe": "tsx scripts/sports-universe.ts",
     "sports:replay": "tsx scripts/sports-replay.ts",
     "sports:continuous": "tsx scripts/sports-continuous.ts",
-    "sports:intraday": "tsx scripts/sports-intraday.ts"
+    "sports:intraday": "tsx scripts/sports-intraday.ts",
+    "data:archives": "tsx scripts/archives.ts",
+    "data:intraday": "tsx scripts/universal-intraday.ts",
+    "data:recover": "tsx scripts/recover-price.ts",
+    "data:holdings": "tsx scripts/intraday-holdings.ts"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0"
+    "@supabase/supabase-js": "^2.120.0",
+    "yauzl": "^3.4.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/yauzl": "^3.4.0",
+    "@types/yazl": "^3.3.1",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
     "postgres": "^4.2.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yazl": "^3.3.1"
   }
 }

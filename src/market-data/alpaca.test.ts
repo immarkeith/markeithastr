@@ -66,3 +66,10 @@ describe("Alpaca market bars", () => {
     expect(String(fetchImpl.mock.calls[1]?.[0])).toContain("page_token=next");
   });
 });
+
+it("maps provider class-share punctuation back to the archive's stable ticker", async () => {
+  const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ bars: { "BRK.B": [{ t:"2026-11-30T05:00:00Z",o:10,h:11,l:9,c:10,v:100 }] }, next_page_token:null }));
+  const client = new AlpacaMarketDataClient({keyId:"id",secretKey:"secret",fetchImpl});
+  expect((await client.getDailyBars(["BRK-B"],"2026-11-30","2026-12-01"))[0]?.ticker).toBe("BRK-B");
+  expect(String(fetchImpl.mock.calls[0]?.[0])).toContain("symbols=BRK.B");
+});

@@ -22,8 +22,20 @@ jobs:
           ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
           ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
           ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+          START_DATE: ${{ inputs.start }}
+          END_DATE: ${{ inputs.end }}
         run: |
-          ARGS=""
-          if [ -n "${{ inputs.start }}" ]; then ARGS="$ARGS --start ${{ inputs.start }}"; fi
-          if [ -n "${{ inputs.end }}" ]; then ARGS="$ARGS --end ${{ inputs.end }}"; fi
-          bun run data:daily -- $ARGS
+          ARGS=()
+          if [ -n "$START_DATE" ]; then [[ "$START_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || exit 1; ARGS+=(--start "$START_DATE"); fi
+          if [ -n "$END_DATE" ]; then [[ "$END_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || exit 1; ARGS+=(--end "$END_DATE"); fi
+          bun run data:daily -- "${ARGS[@]}"
+      - name: Refresh all paper holding snapshots (saved results unchanged)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: bun run data:holdings -- --out /tmp/astr/holdings.json
+      - name: Share fresh holdings with intraday jobs
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/astr/holdings.json
+          key: astr-paper-holdings-${{ github.ref_name }}-${{ github.run_id }}

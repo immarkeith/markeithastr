@@ -1,0 +1,13 @@
+[
+  {
+    "id": "daily-2020-2026-complete-v1",
+    "driveFileId": "1gg6egUhZDcJrS9C97reUuDfxcO92O0So",
+    "zipSha256": "a57dd002d04890dab8acae8a16fea5aa18b20b6793f8a24891f800b300ea14de",
+    "csvName": "astr_daily_bars_2020_2026_complete.csv",
+    "csvSha256": "2a2ee150cde505837e18fdc4adc86a231091e14022abcec4a7f8256668c37014",
+    "rowCount": 3693619,
+    "tickerCount": 2692,
+    "firstDate": "2020-07-27",
+    "lastDate": "2026-12-08"
+  }
+]

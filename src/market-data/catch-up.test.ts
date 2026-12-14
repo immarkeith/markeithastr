@@ -115,3 +115,21 @@ describe("catch-up integration", () => {
     expect(store.finishStatus).toBe("completed_with_gaps");
   });
 });
+
+describe("archive-backed startup", () => {
+  it("starts from verified archive history when the price table is empty", async () => {
+    const store = new FakeStore();
+    store.getBaseline = async () => ({ row_count: store.bars.size, ticker_count: 0, first_date: null, last_date: store.bars.size ? "2026-11-27" : null });
+    const result = await runCatchUp(clientWithBars(async () => [{ ticker: "AAPL", bar_date: "2026-11-27", open: 100, high: 104, low: 99, close: 103, volume: 500000 }]), store, { now, archiveLastDate: "2026-11-25" });
+    expect(result.requestedStart).toBe("2026-11-26");
+    expect(result.newBars).toBe(1);
+  });
+  it("does not count a failed database save as recovered data", async () => {
+    const store = new FakeStore();
+    store.upsertBars = async () => { throw new Error("storage budget reached"); };
+    const result = await runCatchUp(clientWithBars(async () => [{ ticker: "AAPL", bar_date: "2026-11-27", open: 100, high: 104, low: 99, close: 103, volume: 500000 }]), store, { now });
+    expect(result.barsWritten).toBe(0);
+    expect(result.newBars).toBe(0);
+    expect(result.unresolvedGaps).toBe(2);
+  });
+});

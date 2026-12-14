@@ -12,6 +12,8 @@ import {
 
 export interface CatchUpOptions {
   now?: Date;
+  /** Terminal date of the verified shared archive; never a guessed startup date. */
+  archiveLastDate?: string;
   start?: string;
   end?: string;
   mode?: "catch-up" | "daily";
@@ -33,10 +35,11 @@ export async function runCatchUp(
 ): Promise<CatchUpResult> {
   const now = options.now ?? new Date();
   const before = await store.getBaseline();
-  if (!before.last_date) throw new Error("daily_bars is empty; restore the verified backup first");
-
-  const start = options.start ?? addUtcDays(before.last_date, 1);
+  const lastDate = [before.last_date, options.archiveLastDate].filter((d): d is string => Boolean(d)).sort().at(-1);
+  if (!lastDate) throw new Error("daily_bars is empty and no verified archive baseline is available");
   const end = options.end ?? easternDate(now);
+  const next = addUtcDays(lastDate, 1);
+  const start = options.start ?? (next > end ? end : next);
   assertDateString(start, "catch-up start");
   assertDateString(end, "catch-up end");
   if (start > end) throw new Error(`Catch-up start ${start} is after end ${end}`);
@@ -81,7 +84,7 @@ export async function runCatchUp(
       .map((ticker) => ({ ticker, first_date: start, last_date: lastSession }));
     const selectedStored = options.onlyAdditionalTickers ? storedTickers.filter(({ ticker }) => requestedAdditions.includes(ticker)) : storedTickers;
     const tickers = [...selectedStored, ...additions];
-    const expected = expectedCoverage(tickers, sessions, before.last_date);
+    const expected = expectedCoverage(tickers, sessions, lastDate);
     const missingBefore = missingKeys(expected.keys, existingKeys);
     const tickersToFetch = tickers.filter(({ ticker }) =>
       sessions.some((session) => missingBefore.has(barKey(ticker, session.date))),
@@ -101,14 +104,14 @@ export async function runCatchUp(
           start,
           addUtcDays(sessions[sessions.length - 1]?.date ?? end, 1),
         );
-        for (const bar of bars) {
+        const newBars = bars.filter((bar) => {
           const key = barKey(bar.ticker, bar.bar_date);
-          if (expected.keys.has(key)) fetched.set(key, bar);
-        }
+          return expected.keys.has(key) && !existingKeys.has(key);
+        });
+        await store.upsertBars(newBars);
+        // Only committed data counts as recovered. A failed save must not report phantom coverage.
+        for (const bar of newBars) fetched.set(barKey(bar.ticker, bar.bar_date), bar);
         for (const { ticker } of batch) successfulTickers.add(ticker);
-        await store.upsertBars([...fetched.values()].filter((bar) =>
-          batch.some(({ ticker }) => ticker === bar.ticker),
-        ));
       } catch (error) {
         const message = errorMessage(error).slice(0, 1000);
         failures.push({ batch: batchNumber, tickers: batch.length, error: message });

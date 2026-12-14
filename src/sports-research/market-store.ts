@@ -6,6 +6,12 @@ export class SportsMarketDataReader {
   constructor(private readonly db: typeof supabaseAdmin = supabaseAdmin) {}
 
   async getBars(tickers: string[], endDate: string): Promise<DailyBar[]> {
+    const { openHistory } = await import("../market-data/history");
+    return (await openHistory()).getBars(tickers, endDate);
+  }
+
+  /** Explicit delta-only access; not a fallback for failed Drive history. */
+  async getDatabaseBars(tickers: string[], endDate: string): Promise<DailyBar[]> {
     const output: DailyBar[] = [];
     for (const ticker of [...new Set(tickers)].sort()) {
       const pageSize = 1000;

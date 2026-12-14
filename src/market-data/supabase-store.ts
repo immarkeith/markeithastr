@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "../integrations/supabase/client.server";
 import type { Json } from "../integrations/supabase/types";
 import { chunks } from "./gaps";
+import { sameBar } from "./bar-csv";
 import type { MarketDataStore, RunStatus } from "./store";
 import {
   barKey,
@@ -70,11 +71,33 @@ export class SupabaseMarketDataStore implements MarketDataStore {
   }
 
   async upsertBars(bars: DailyBar[]): Promise<void> {
+    if (!bars.length) return;
+    const budget = Number(process.env["ASTR_STORAGE_BUDGET_BYTES"] ?? 350000000);
+    if (!Number.isSafeInteger(budget) || budget <= 0 || budget > 450000000) throw new Error("Daily storage budget must leave free-tier headroom");
+    const report = await this.db.rpc("sports_storage_report");
+    if (report.error) throw new Error(`Cannot verify daily storage budget: ${report.error.message}`);
+    const bytes = Number((report.data as { database_bytes?: number } | null)?.database_bytes);
+    if (!Number.isFinite(bytes) || bytes + bars.length * 512 >= budget) throw new Error("Daily storage budget reached; no prices were deleted");
     for (const batch of chunks(bars, 1000)) {
       const { error } = await this.db
         .from("daily_bars")
         .upsert(batch, { onConflict: "ticker,bar_date" });
       if (error) throw new Error(`Could not store daily bars: ${error.message}`);
+      const dates = batch.map((bar) => bar.bar_date).sort();
+      const tickers = [...new Set(batch.map((bar) => bar.ticker))];
+      const found = new Map<string, DailyBar>();
+      for (let from = 0; ; from += 1000) {
+        const result = await this.db.from("daily_bars").select("ticker,bar_date,open,high,low,close,volume")
+          .in("ticker", tickers).gte("bar_date", dates[0]!).lte("bar_date", dates.at(-1)!)
+          .order("ticker").order("bar_date").range(from, from + 999);
+        if (result.error) throw new Error(`Daily commit verification failed: ${result.error.message}`);
+        for (const bar of result.data) found.set(barKey(bar.ticker, bar.bar_date), { ...bar, open: Number(bar.open), high: Number(bar.high), low: Number(bar.low), close: Number(bar.close), volume: Number(bar.volume) });
+        if (result.data.length < 1000) break;
+      }
+      for (const bar of batch) {
+        const saved = found.get(barKey(bar.ticker, bar.bar_date));
+        if (!saved || !sameBar(saved, bar)) throw new Error(`Daily commit verification mismatch for ${bar.ticker} ${bar.bar_date}`);
+      }
     }
   }
 

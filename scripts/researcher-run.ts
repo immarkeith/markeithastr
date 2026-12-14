@@ -1,5 +1,5 @@
 import { writeFile } from "node:fs/promises";
-import { loadMarketCsv } from "../src/researchers/market";
+import { loadHistoryMarket, loadMarketCsv } from "../src/researchers/market";
 import { d6, type ResearchTrade } from "../src/researchers/curve";
 import { RESEARCHERS } from "../src/researchers/registry";
 import { EVIDENCE_STATUS, STUDY_BOUNDARY, segmentStats } from "../src/researchers/segments";
@@ -21,10 +21,12 @@ const tradeRows = (trades: ResearchTrade[]) => {
 async function main(): Promise<void> {
   const researcher = process.argv[2] ?? "";
   const def = RESEARCHERS[researcher];
-  if (!def) throw new Error(`Usage: researcher-run.ts <${Object.keys(RESEARCHERS).join("|")}> --csv <daily_bars.csv> --end <YYYY-MM-DD> [--out file] [--write --budget-bytes N]`);
+  if (!def) throw new Error(`Usage: researcher-run.ts <${Object.keys(RESEARCHERS).join("|")}> [--csv <daily_bars.csv> | --archive-only] --end <YYYY-MM-DD> [--out file] [--write --budget-bytes N]`);
   const csv = arg("csv"), end = arg("end");
-  if (!csv || !end) throw new Error("--csv and --end are required");
-  const market = await loadMarketCsv(csv, def.marketTicker, end);
+  if (!end) throw new Error("--end is required");
+  const market = csv ? await loadMarketCsv(csv, def.marketTicker, end) : await loadHistoryMarket(
+    await (await import("../src/market-data/history")).openHistory({ includeDatabase: !process.argv.includes("--archive-only") }), def.marketTicker, end);
+
   const result = def.run(market);
   const reasons: Record<string, number> = {};
   for (const t of result.trades) reasons[t.exitReason] = (reasons[t.exitReason] ?? 0) + 1;

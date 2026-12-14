@@ -2,6 +2,7 @@
 // Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.
 import { AlpacaMarketDataClient } from "../../src/market-data/alpaca";
 import { runCatchUp } from "../../src/market-data/catch-up";
+import { openHistory, archiveAwareStore } from "../../src/market-data/history";
 import { isAuthorizedCron } from "../../src/market-data/cron-auth";
 import { SupabaseMarketDataStore } from "../../src/market-data/supabase-store";
 
@@ -20,7 +21,8 @@ export async function GET(request: Request): Promise<Response> {
       secretKey,
       tradingBaseUrl: process.env["ALPACA_LIVE_ENDPOINT"] ?? "https://api.alpaca.markets",
     });
-    const result = await runCatchUp(client, new SupabaseMarketDataStore(), { mode: "daily" });
+    const history = await openHistory({ includeDatabase: false });
+    const result = await runCatchUp(client, archiveAwareStore(new SupabaseMarketDataStore(), history), { mode: "daily", archiveLastDate: history.lastDate });
     const status = result.unresolvedGaps > 0 ? 207 : 200;
     return Response.json({
       runId: result.runId,
