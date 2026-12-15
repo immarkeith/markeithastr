@@ -1,5 +1,6 @@
 import type { AlpacaMarketDataClient } from "./alpaca";
 import { addUtcDays, assertDateString, completedSessions, easternDate } from "./calendar";
+import { isHeld, type CollectionHold } from "./collection-holds";
 import { chunks, expectedCoverage, missingKeys, splitBarKey } from "./gaps";
 import type { MarketDataStore } from "./store";
 import {
@@ -14,6 +15,8 @@ export interface CatchUpOptions {
   now?: Date;
   /** Terminal date of the verified shared archive; never a guessed startup date. */
   archiveLastDate?: string;
+  /** Sessions awaiting owner approval. Skipped by automatic runs; an explicit start is the approved pull. */
+  approvalHolds?: CollectionHold[];
   start?: string;
   end?: string;
   mode?: "catch-up" | "daily";
@@ -50,7 +53,11 @@ export async function runCatchUp(
 
   try {
     const calendar = await client.getCalendar(start, end);
-    const sessions = completedSessions(calendar, now).filter((session) => session.date <= end);
+    const holds = options.start ? [] : options.approvalHolds ?? [];
+    const completed = completedSessions(calendar, now).filter((session) => session.date <= end);
+    const sessions = completed.filter((session) => !isHeld(session.date, holds));
+    const heldSessions = completed.filter((session) => isHeld(session.date, holds)).map((session) => session.date);
+    const fetchStart = sessions[0]?.date ?? start;
     const emptySummary: RunSummary = {
       mode,
       requestedStart: start,
@@ -63,7 +70,7 @@ export async function runCatchUp(
       verifiedNoBar: 0,
       unresolvedGaps: 0,
       errorCount: 0,
-      details: { sessions: sessions.map((session) => session.date) },
+      details: { sessions: sessions.map((session) => session.date), heldSessions },
     };
 
     if (sessions.length === 0) {
@@ -76,7 +83,7 @@ export async function runCatchUp(
       .filter((ticker) => /^[A-Z][A-Z0-9.-]{0,14}$/.test(ticker));
     const [storedTickers, existingKeys] = await Promise.all([
       store.getTickerRanges(),
-      store.getExistingBarKeys(start, sessions[sessions.length - 1]?.date ?? end, options.onlyAdditionalTickers ? requestedAdditions : undefined),
+      store.getExistingBarKeys(fetchStart, sessions[sessions.length - 1]?.date ?? end, options.onlyAdditionalTickers ? requestedAdditions : undefined),
     ]);
     const lastSession = sessions[sessions.length - 1]?.date ?? end;
     const known = new Set(storedTickers.map(({ ticker }) => ticker));
@@ -101,7 +108,7 @@ export async function runCatchUp(
       try {
         const bars = await client.getDailyBars(
           batch.map(({ ticker }) => ticker),
-          start,
+          fetchStart,
           addUtcDays(sessions[sessions.length - 1]?.date ?? end, 1),
         );
         const newBars = bars.filter((bar) => {
@@ -184,6 +191,7 @@ export async function runCatchUp(
       errorCount: failures.length,
       details: {
         sessions: sessions.map((session) => session.date),
+        heldSessions,
         feed: "iex",
         adjustment: "raw",
         newBars,

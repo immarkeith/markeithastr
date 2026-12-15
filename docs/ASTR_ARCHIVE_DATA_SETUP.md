@@ -71,3 +71,11 @@ Daily continuation data accumulates separately from the immutable 2020–2026 ar
 140 tests passed; three live database integration tests were intentionally skipped to avoid fixture writes/global legacy pruning. The latest platform check reported build OK. A fresh Drive-only retrieval verified the registered CSV, and all 13 actual researcher/version paths produced operational snapshots from that archive. Real three-month core-ETF dry runs returned 14,530 five-minute and 1,335 hourly bars. These were not saved.
 
 Final connected Lovable Cloud inventory remained zero daily/hourly/5m rows, 48 researcher records and 96,341,139 database bytes. This is not a measurement of the owner's separate external database. No Drive upload, saved-results mutation or database-price cleanup was performed.
+
+## Approval holds on daily collection
+
+`data/market-data/collection-holds.json` lists session ranges the owner has not approved for collection (override path: `ASTR_COLLECTION_HOLDS_FILE`). Automatic daily and catch-up runs skip those sessions, record them as `heldSessions` in the run audit, write no bars and no gap records for them, and begin with the first completed session after the hold. An unreadable file stops collection.
+
+To pull an approved range, run `bun run data:catch-up -- --start <first> --end <last>` (or the GitHub workflow's start/end inputs), then delete that entry from the file. Intraday collection is not affected by holds.
+
+Verified 2026-12-15 04:46 UTC against the live database: sessions December 9, 10, 11 and 14 held, 0 bars written, `daily_bars` still empty.

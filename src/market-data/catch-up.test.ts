@@ -133,3 +133,43 @@ describe("archive-backed startup", () => {
     expect(result.unresolvedGaps).toBe(2);
   });
 });
+
+describe("owner approval hold", () => {
+  const sessions = ["2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15"].map((date) => ({ date, open: "09:30", close: "16:00" }));
+  const holds = [{ start: "2026-12-09", end: "2026-12-14", reason: "awaiting approval" }];
+  const bar = (bar_date: string): DailyBar => ({ ticker: "AAPL", bar_date, open: 100, high: 104, low: 99, close: 103, volume: 500000 });
+  const client = (upTo: string) => ({
+    getCalendar: async () => sessions.filter((s) => s.date <= upTo),
+    getDailyBars: async () => sessions.filter((s) => s.date <= upTo).map((s) => bar(s.date)),
+  }) as unknown as AlpacaMarketDataClient;
+  const emptyStore = () => {
+    const store = new FakeStore();
+    store.getBaseline = async () => ({ row_count: store.bars.size, ticker_count: 0, first_date: null, last_date: [...store.bars.values()].map((b) => b.bar_date).sort().at(-1) ?? null });
+    store.getTickerRanges = async () => [{ ticker: "AAPL", first_date: "2020-07-27", last_date: "2026-12-08" }];
+    return store;
+  };
+
+  it("pulls nothing while every completed session is still awaiting approval", async () => {
+    const store = emptyStore();
+    const result = await runCatchUp(client("2026-12-14"), store, { now: new Date("2026-12-15T04:00:00Z"), archiveLastDate: "2026-12-08", approvalHolds: holds, mode: "daily" });
+    expect(result.newBars).toBe(0);
+    expect(store.bars.size).toBe(0);
+    expect(store.gaps).toEqual([]);
+    expect(result.details?.["heldSessions"]).toEqual(["2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14"]);
+  });
+
+  it("starts with the first session after the hold and leaves December 9-14 untouched", async () => {
+    const store = emptyStore();
+    const result = await runCatchUp(client("2026-12-15"), store, { now: new Date("2026-12-15T22:00:00Z"), archiveLastDate: "2026-12-08", approvalHolds: holds, mode: "daily" });
+    expect([...store.bars.values()].map((b) => b.bar_date)).toEqual(["2026-12-15"]);
+    expect(result.newBars).toBe(1);
+    expect(store.gaps.some((gap) => gap.bar_date < "2026-12-15")).toBe(false);
+  });
+
+  it("pulls the held sessions only when the owner's approved range is requested explicitly", async () => {
+    const store = emptyStore();
+    const result = await runCatchUp(client("2026-12-15"), store, { now: new Date("2026-12-15T22:00:00Z"), archiveLastDate: "2026-12-08", approvalHolds: holds, start: "2026-12-09", end: "2026-12-14" });
+    expect([...store.bars.values()].map((b) => b.bar_date).sort()).toEqual(["2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14"]);
+    expect(result.newBars).toBe(4);
+  });
+});
