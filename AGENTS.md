@@ -36,4 +36,4 @@
 - Intraday uses three-month timestamp cutoffs; verify both resolutions before isolated pruning, never after empty/failed batches, protecting daily data and P&L.
 - After-close holding snapshots cover every researcher/version and Sports with fresh provenance; they never mutate saved results or treat old open trades as current.
 - Recovery checks unified history first and saves new prices/audits; alternatives need validated adapters and replay lifecycle changes need separate reviewed versions.
-- Automatic daily sync skips date ranges in `data/market-data/collection-holds.json`; only an explicit `--start/--end` run pulls them, so owner approval gates backfills.
+- Daily sync skips ranges in `collection-holds.json`; only explicit `--start/--end` pulls them (owner-approved backfills).
