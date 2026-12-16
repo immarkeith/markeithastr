@@ -38,15 +38,25 @@ The daily store checks a conservative byte estimate before writes. A failed save
 
 ## Intraday collection
 
-The owner selected simulated held stocks across researchers, plus SPY, QQQ and DIA. Both intervals use three calendar months of retention, superseding the legacy Sports-only 7/30-day collector. Streams are unique on ticker/time, not researcher. A scheduled write detects empty interval storage and automatically runs the initial three-month backfill; later jobs catch up two days, automatically returning to full-window backfill if interval storage has missed a completed exchange session. Weekends alone are not gaps. Completed 5-minute and 1-hour bars are collected every ten minutes in the prepared GitHub workflow; interval resolution is independent of job cadence.
+The owner selected simulated held stocks across researchers, plus SPY, QQQ and DIA. Streams are unique on ticker/time, not researcher. Only five-minute bars are requested from the provider (owner decision, December 16, 2026); hourly bars are never pulled separately.
 
-Ten-minute jobs reduce the broad DST-safe schedule to about 54 starts per weekday instead of 108, leaving practical runner headroom. Actual billable runtime and account-wide usage still need verification on the owner's GitHub account; $0 is a constraint, not a guarantee inferred from a schedule.
+Progressive ageing, purely time-based and independent of market hours:
 
-Only bars overlapping an actual exchange session are retained. Native hourly buckets can straddle the opening half-hour and contain extended-hours trading; these are authentic raw provider buckets, not invented regular-hours-only aggregates. No still-forming bucket is saved.
+| Age | Kept | Graphs |
+| --- | --- | --- |
+| Under 90 days | five-minute bars | 1D, 1W, 1M |
+| 90 days to 1 year | hourly bars built from the five-minute bars | 3M |
+| 1 year and older | permanent daily record only | YTD, 1Y, ALL |
 
-After daily sync, the prepared workflow recomputes operational paper holding snapshots from every registered researcher/version plus Sports. It does not append or overwrite saved research results. Snapshots carry exact run identity and completed-session `asOf`. The intraday workflow restores these snapshots from GitHub's cache and refuses stale, incomplete or malformed sources. A previous close's snapshot does not assert that today's opening trades have already been evaluated. Core-ETF-only manual dry runs are explicitly reported with zero holding sources.
+- Complete-hour rule: an hour block (UTC clock hour, so the opening half-hour forms its own block) is consolidated only when its end is 90 days old. Its stored five-minute bars become one hourly bar (first open, highest high, lowest low, last close, summed volume), the hourly bar is written and read back, and only then are the five-minute bars deleted. The deleted count must equal the consolidated count.
+- A trading day's hourly bars are deleted once 4:00 PM Eastern of that day is a year old and its daily record is confirmed in `daily_bars` or the registered Drive archive. Unconfirmed days keep their hourly bars and are reported as `hourlyAwaitingDaily`; no daily price is derived or invented.
+- Ageing runs on every `--write` run, including outside market hours (extra off-hours schedule), and with no new bars. A failed incoming write stops the run before any ageing.
 
-Each incoming interval is committed and its OHLCV read back. Both verifications must succeed before pruning; an interval with no incoming data is never pruned. Deletes target only that interval's expired timestamps. Daily bars and researcher results are isolated. The legacy `sports:intraday` command now delegates to the universal collector; the old private retention RPC is not used by the production collector.
+Scheduled runs pass `--forward-only`: they collect the most recent two days of completed five-minute bars every ten minutes and do not backfill. Older missed sessions are pulled only by an owner-approved manual run with `--backfill` (the workflow's backfill box), which fetches the full 90-day window from a whole-hour start. Without `--forward-only`, empty storage or a missed completed session triggers that backfill automatically. Only bars inside an actual exchange session are retained and no still-forming bar is saved.
+
+After daily sync, the workflow recomputes paper holding snapshots from every registered researcher/version plus Sports without touching saved results. The intraday job is self-healing: if that file is missing, incomplete, malformed or dated before the latest completed session, it logs `holdingsWarning` and collects SPY, QQQ and DIA only rather than stopping; stale holdings are never treated as current. Held stocks rejoin once the daily job produces a fresh snapshot.
+
+Daily bars and researcher results are isolated from all intraday deletes. The legacy `sports:intraday` command delegates to the universal collector; the old private retention RPC is not used.
 
 ## Exact-date recovery and remaining review
 

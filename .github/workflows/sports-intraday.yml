@@ -1,11 +1,13 @@
 name: Universal researcher intraday sync
 on:
   schedule:
-    # Ten-minute collection retains every completed 5m/1h bar, with broad DST-safe coverage and free runner headroom.
+    # Ten-minute collection of completed five-minute bars, with broad DST-safe coverage and free runner headroom.
     - cron: "*/10 13-21 * * 1-5"
+    # Off-hours and weekend ageing: five-minute bars become hourly at 90 days, hourly bars retire at one year.
+    - cron: "17 0,6,12 * * *"
   workflow_dispatch:
     inputs:
-      backfill: { description: "Pull both three-month rolling windows", type: boolean, default: false }
+      backfill: { description: "Pull the full 90-day five-minute window", type: boolean, default: false }
 concurrency: { group: universal-researcher-intraday, cancel-in-progress: false }
 jobs:
   sync:
@@ -15,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - name: Restore the latest after-close paper snapshots
+      - name: Restore the latest after-close paper snapshots (optional; collection continues without them)
         uses: actions/cache/restore@v4
         with:
           path: /tmp/astr/holdings.json
@@ -30,5 +32,5 @@ jobs:
           ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
         run: |
           ARGS="--write --budget-bytes 350000000 --holdings /tmp/astr/holdings.json"
-          if [ "${{ inputs.backfill }}" = "true" ]; then ARGS="$ARGS --backfill"; fi
+          if [ "${{ inputs.backfill }}" = "true" ]; then ARGS="$ARGS --backfill"; else ARGS="$ARGS --forward-only"; fi
           bun run data:intraday -- $ARGS

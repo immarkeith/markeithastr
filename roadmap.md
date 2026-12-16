@@ -142,6 +142,14 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [ ] Measure actual storage use and set a safe free-tier threshold with headroom rather than waiting for writes to fail. Save older accumulated data to a second Drive archive and verify readback before freeing matching local rows; pause safely if archiving fails.
 - [ ] Plan authorized Drive uploads separately from public reads: a public file link does not grant write access. Confirm a $0 owner-controlled upload method and available Drive capacity before automating rollover.
 
+### 3b. Progressive intraday ageing (owner decision December 16, 2026)
+- [x] Pull five-minute bars only; build hourly bars from whole 90-day-old hour blocks (verified before the five-minute delete) and retire hourly bars at one year once the daily record is confirmed. Tested, including the owner's 1:05 PM example.
+- [x] Self-healing collection: a missing or out-of-date holdings file falls back to SPY, QQQ and DIA instead of stopping; ageing also runs off-hours and on weekends.
+- [x] Scheduled runs are forward-only; no automatic past-days fill.
+- [ ] Confirm the first automatic run in the owner's GitHub Actions wrote today's five-minute bars (waits on the owner's GitHub run and secrets).
+- [ ] Pull the missed intraday days with a manual backfill run (waits on the owner's approval).
+- [ ] Read five-minute bars for 1D/1W/1M and hourly for 3M in the graph (part of the redesign below).
+
 ### 4. Universal researcher graph and information-panel redesign
 - [ ] After the data foundation is verified, apply the supplied reference images and specification to every current and future researcher without changing trading formulas or research objectives.
 - [ ] Show only researcher name, information icon, P&L percentage, selected date range, a single performance line, standard timeframes and an expandable Custom section. Hide the holding-period header, impact slider, benchmark line and other unrequested interface content.
