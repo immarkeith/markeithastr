@@ -111,7 +111,7 @@ Configuration approved December 14, 2026. Option B selected: use the merged publ
 - [x] Wire shared archive + stored daily delta access into all researcher CLI paths, including both Sports replay paths; do not restore archived rows.
 - [x] Make daily collection archive-aware on empty storage, reuse archived keys, preserve class-share identities, and pause safely at the byte budget.
 - [x] Configure automatic initial/missed-session catch-up and shared three-calendar-month 5m/1h collection for simulated held stocks plus SPY, QQQ and DIA; verify incoming OHLCV before isolated timestamp pruning, never after empty/failed batches.
-- [x] Prepare after-close fresh paper holding snapshots for every researcher/version and Sports, plus their handoff to ten-minute GitHub collection jobs. Keep saved results immutable and reject stale sources.
+- [x] Prepare after-close fresh paper holding snapshots for every researcher/version and Sports, plus their handoff to fifteen-minute GitHub collection jobs. Keep saved results immutable and reject stale sources.
 - [x] Exercise all 13 actual researcher/version paths on the Drive-only archive and verify real three-month ETF 5m/1h downloads (14,530/1,335 bars) in dry-run mode. Owner-account automation is not established by these checks.
 - [x] Start forward daily collection at the first session after the owner's approval hold (`data/market-data/collection-holds.json`); real run confirmed December 9–14 held, zero rows written.
 - [ ] Pull the held December 9–14 daily sessions with an explicit `data:catch-up -- --start 2026-12-09 --end 2026-12-14`, then remove the hold entry (waits on the owner's approval).
@@ -146,7 +146,8 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [x] Pull five-minute bars only; build hourly bars from whole 90-day-old hour blocks (verified before the five-minute delete) and retire hourly bars at one year once the daily record is confirmed. Tested, including the owner's 1:05 PM example.
 - [x] Self-healing collection: a missing or out-of-date holdings file falls back to SPY, QQQ and DIA instead of stopping; ageing also runs off-hours and on weekends.
 - [x] Scheduled runs are forward-only; no automatic past-days fill.
-- [ ] Confirm the first automatic run in the owner's GitHub Actions wrote today's five-minute bars (waits on the owner's GitHub run and secrets).
+- [x] Confirm the owner's manual GitHub Actions run and an independent market-hours write saved today's five-minute bars.
+- [ ] Confirm the deployed fifteen-minute schedule and deployment-triggered run in the owner's GitHub Actions; the workflow is configured, but external scheduled-run evidence is still required.
 - [ ] Pull the missed intraday days with a manual backfill run (waits on the owner's approval).
 - [ ] Read five-minute bars for 1D/1W/1M and hourly for 3M in the graph (part of the redesign below).
 

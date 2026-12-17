@@ -1,14 +1,22 @@
 name: Universal researcher intraday sync
 on:
   schedule:
-    # Ten-minute collection of completed five-minute bars, with broad DST-safe coverage and free runner headroom.
-    - cron: "*/10 13-21 * * 1-5"
+    # Fifteen-minute collection of completed five-minute bars, with broad DST-safe coverage and free runner headroom.
+    - cron: "*/15 13-21 * * 1-5"
     # Off-hours and weekend ageing: five-minute bars become hourly at 90 days, hourly bars retire at one year.
     - cron: "17 0,6,12 * * *"
+  # Start collection as soon as the collector reaches the owner's default branch; do not wait for the next cron tick.
+  push:
+    branches: [main, master]
+    paths:
+      - .github/workflows/sports-intraday.yml
+      - scripts/universal-intraday.ts
+      - src/market-data/intraday.ts
+      - src/market-data/intraday-store.ts
   workflow_dispatch:
     inputs:
       backfill: { description: "Pull the full 90-day five-minute window", type: boolean, default: false }
-concurrency: { group: universal-researcher-intraday, cancel-in-progress: false }
+concurrency: { group: universal-researcher-intraday, cancel-in-progress: true }
 jobs:
   sync:
     runs-on: ubuntu-latest
