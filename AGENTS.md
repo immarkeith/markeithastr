@@ -33,7 +33,7 @@
 
 - `src/market-data/` uses immutable archive registrations, fingerprint-verified caches and mandatory Drive cold retrieval, so future files need no engine changes.
 - Daily sync checks archive keys before provider calls, persists only missing deltas and enforces byte headroom, preventing archive refills after cleanup.
-- Intraday pulls 15m (5m legacy) for the screened `intraday_universe` list; `ageIntraday` builds hourly from whole 90-day-old hours, drops it at 1y once daily exists.
+- Intraday pulls 15m (5m legacy) for the screened `intraday_universe` list; `ageIntraday` makes hourly from whole 90-day-old hours, drops it at 1y.
 - After-close holding snapshots cover every researcher/version and Sports with fresh provenance; they never mutate saved results or treat old open trades as current.
 - Recovery checks unified history first and saves new prices/audits; alternatives need validated adapters and replay lifecycle changes need separate reviewed versions.
 - Daily sync skips ranges in `collection-holds.json`; only explicit `--start/--end` pulls them (owner-approved backfills).
