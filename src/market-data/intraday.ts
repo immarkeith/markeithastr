@@ -2,15 +2,20 @@ import { easternDate, easternDateTimeToUtc, completedSessions, addUtcDays } from
 import type { AlpacaMarketDataClient } from "./alpaca";
 import { chunks } from "./gaps";
 import { barKey, type IntradayBar, type IntradayTimeframe } from "./types";
+import { dayStates, screenReasons, RETENTION_RULES, type RetentionRules, type ScreenGroup, type UniverseRow } from "./retention-screen";
 
 export interface HoldingSnapshot { researcher: string; runKey: string; asOf: string; holdings: Array<{ ticker: string; entryDate: string; exitDate: string | null; status: "open" | "closed" | "unresolved" }> }
 export const CORE_MARKET_TICKERS = ["SPY", "QQQ", "DIA"];
-export const FIVE_MINUTE_RETENTION_DAYS = 90, HOURLY_RETENTION_DAYS = 365;
+export const DETAIL_RETENTION_DAYS = 90, HOURLY_RETENTION_DAYS = 365;
+/** Fifteen-minute bars are what ASTR pulls; five-minute bars are legacy rows from before the owner's schedule change and only age out. */
+export const DETAIL_TIMEFRAME: IntradayTimeframe = "15Min", DETAIL_TIMEFRAMES: IntradayTimeframe[] = ["5Min", "15Min"], DETAIL_MS = 900_000;
+/** Runs up to this long after the close still collect, so the final bar of the day and a full-day check are never skipped. */
+export const POST_CLOSE_MS = 45 * 60_000;
 const HOUR_MS = 3_600_000, DAY_MS = 86_400_000;
-/** Five-minute bars live for 90 days; ageing is time-based, independent of market hours. */
+/** Detailed bars live for 90 days; ageing is time-based, independent of market hours. */
 export function intradayCutoff(now: Date): Date {
   if (!Number.isFinite(now.getTime())) throw new Error("Invalid intraday clock");
-  return new Date(now.getTime() - FIVE_MINUTE_RETENTION_DAYS * DAY_MS);
+  return new Date(now.getTime() - DETAIL_RETENTION_DAYS * DAY_MS);
 }
 /** Only whole hour blocks age out: every block ending at or before this instant is fully 90 days old. */
 export function consolidationBoundary(now: Date): Date { return new Date(Math.floor(intradayCutoff(now).getTime() / HOUR_MS) * HOUR_MS); }
@@ -38,48 +43,74 @@ export function requiresIntradayBackfill(latest5m: string | null, completedDate:
   return easternDate(new Date(latest5m)) < completedDate;
 }
 
-export interface IntradayPlan { now: Date; snapshots?: HoldingSnapshot[]; monitoredTickers?: string[]; backfill?: boolean; fallbackToCore?: boolean }
-/** Only five-minute bars are pulled; hourly bars are built later from stored five-minute bars as they age. */
+export interface IntradayPlan { now: Date; snapshots?: HoldingSnapshot[]; monitoredTickers?: string[]; backfill?: boolean; fallbackToCore?: boolean;
+  /** Whole-market screening rows. Every listed stock is scanned at every run, whatever it scored earlier. */
+  universe?: UniverseRow[];
+  /** Owner-guaranteed names (BYOB, Sports, tracked brands): kept without any score. */
+  automatic?: Partial<Record<ScreenGroup, string[]>>; rules?: RetentionRules }
+/**
+ * Only fifteen-minute bars are pulled; hourly bars are built later from stored bars as they age.
+ * Returns the whole scanned market for today plus who qualified; the caller stores only the retained list.
+ */
 export async function collectIntraday(client: AlpacaMarketDataClient, plan: IntradayPlan) {
   const now = plan.now, today = easternDate(now);
   const sessions = await client.getCalendar(addUtcDays(today, -14), today);
   const session = sessions.find((s) => s.date === today);
-  const inSession = Boolean(session && now >= easternDateTimeToUtc(session.date, session.open) && now <= easternDateTimeToUtc(session.date, session.close));
-  if (!plan.backfill && !inSession) return { mode: "outside_regular_session", bars5m: [] as IntradayBar[], tickers: [] as string[], asOf: null, holdingsWarning: null as string | null };
+  const open = session ? easternDateTimeToUtc(session.date, session.open) : null, close = session ? easternDateTimeToUtc(session.date, session.close) : null;
+  const inWindow = Boolean(open && close && now >= open && now.getTime() <= close.getTime() + POST_CLOSE_MS);
+  const empty = { bars: [] as IntradayBar[], tickers: [] as string[], asOf: null as string | null, holdingsWarning: null as string | null, qualified: new Map<string, ScreenGroup[]>(), sessionClosed: false, sessionDate: null as string | null };
+  if (!plan.backfill && !inWindow) return { mode: "outside_regular_session", ...empty };
   const asOf = completedSessions(sessions, now).at(-1)?.date;
   if (!asOf) throw new Error("No completed session available to validate holding snapshots");
-  let tickers: string[], holdingsWarning: string | null = null;
-  try { tickers = selectIntradayTickers(plan.snapshots ?? [], asOf, plan.monitoredTickers); }
+  let held: string[], holdingsWarning: string | null = null;
+  try { held = selectIntradayTickers(plan.snapshots ?? [], asOf, plan.monitoredTickers); }
   catch (error) {
     // Self-healing: an unusable holdings list must not stop market collection, and stale holdings are never treated as current.
     if (!plan.fallbackToCore) throw error;
     holdingsWarning = error instanceof Error ? error.message : "Unusable holding snapshots";
-    tickers = selectIntradayTickers([], asOf, plan.monitoredTickers);
+    held = selectIntradayTickers([], asOf, plan.monitoredTickers);
   }
+  const core = new Set(plan.monitoredTickers ?? CORE_MARKET_TICKERS);
+  const qualified = new Map<string, ScreenGroup[]>();
+  const mark = (ticker: string, group: ScreenGroup) => { if (/^[A-Z][A-Z0-9.-]{0,14}$/.test(ticker)) qualified.set(ticker, [...new Set([...(qualified.get(ticker) ?? []), group])]); };
+  for (const [group, list] of Object.entries(plan.automatic ?? {})) for (const ticker of list ?? []) mark(ticker, group as ScreenGroup);
+  for (const ticker of held) mark(ticker, core.has(ticker) ? "market" : "holdings");
+  const universe = plan.universe ?? [];
+  const retained = universe.filter((r) => r.retained).map((r) => r.ticker);
+  // A backfill never pulls the whole market for past days: only stocks already on the retained list.
+  const tickers = [...new Set([...qualified.keys(), ...retained, ...(plan.backfill ? [] : universe.map((r) => r.ticker))])].sort();
   // Start at a whole hour so the oldest stored block is never a fragment.
   const cutoff = new Date(Math.ceil(intradayCutoff(now).getTime() / HOUR_MS) * HOUR_MS);
   // Delay one full interval: never store a still-forming OHLC bar.
-  const terminal = new Date(Math.floor(now.getTime() / 300_000) * 300_000);
-  const start = plan.backfill ? cutoff : new Date(now.getTime() - 2 * DAY_MS);
+  const terminal = new Date(Math.floor(now.getTime() / DETAIL_MS) * DETAIL_MS);
+  // Forward-only: today's session from its open, which also brings a late qualifier's earlier bars.
+  const start = plan.backfill ? cutoff : open!;
   const output = new Map<string, IntradayBar>();
-  for (const batch of chunks(tickers, 100)) {
-    for (const bar of await client.getIntradayBars(batch, "5Min", start.toISOString(), terminal.toISOString())) {
+  if (terminal > start) for (const batch of chunks(tickers, 100)) {
+    for (const bar of await client.getIntradayBars(batch, DETAIL_TIMEFRAME, start.toISOString(), terminal.toISOString())) {
       const time = Date.parse(bar.bar_time);
-      if (time < cutoff.getTime() || time + 300_000 > terminal.getTime()) continue;
+      if (time < cutoff.getTime() || time + DETAIL_MS > terminal.getTime()) continue;
       output.set(`${bar.ticker}\u0000${bar.bar_time}`, { ...bar, bar_time: new Date(time).toISOString() });
     }
   }
   // Backfill gets the full calendar, so holiday and pre/postmarket bars never slip in.
   const calendar = plan.backfill ? await client.getCalendar(easternDate(cutoff), today) : sessions;
   const valid = new Map(calendar.map((s) => [s.date, { open: easternDateTimeToUtc(s.date, s.open).getTime(), close: easternDateTimeToUtc(s.date, s.close).getTime() }]));
-  const bars5m = [...output.values()].filter((bar) => {
+  const bars = [...output.values()].filter((bar) => {
     const time = Date.parse(bar.bar_time), market = valid.get(easternDate(new Date(time)));
-    return market && time + 300_000 > market.open && time < market.close;
+    return market && time + DETAIL_MS > market.open && time < market.close;
   });
-  return { mode: "completed_interval_collection", bars5m, tickers, asOf, holdingsWarning };
+  if (!plan.backfill && universe.length) {
+    const baselines = new Map(universe.map((r) => [r.ticker, r.baseline]));
+    for (const [ticker, day] of dayStates(bars)) {
+      const baseline = baselines.get(ticker);
+      if (baseline) for (const group of screenReasons(baseline, day, plan.rules ?? RETENTION_RULES)) mark(ticker, group);
+    }
+  }
+  return { mode: "completed_interval_collection", bars, tickers, asOf, holdingsWarning, qualified, sessionClosed: Boolean(close && now >= close), sessionDate: session?.date ?? null };
 }
 
-/** One hourly bar per ticker and UTC clock hour, built only from stored five-minute bars. */
+/** One hourly bar per ticker and UTC clock hour, built only from stored detailed bars. */
 export function toHourlyBars(bars: IntradayBar[]): IntradayBar[] {
   const blocks = new Map<string, IntradayBar[]>();
   for (const bar of bars) {
@@ -105,22 +136,33 @@ export interface IntradayRetentionStore {
   /** Keys (`barKey`) of permanent daily records that exist for these ticker/date pairs. */
   dailyKeys(pairs: Array<{ ticker: string; date: string }>): Promise<Set<string>>;
 }
-export interface RetentionResult { boundary: string; consolidated5m: number; hourlyWritten: number; deleted5m: number; yearCutoff: string; deleted1h: number; hourlyAwaitingDaily: number }
+export interface RetentionResult { boundary: string; consolidated: number; hourlyWritten: number; deletedDetail: number; yearCutoff: string; deleted1h: number; hourlyAwaitingDaily: number }
 /**
- * Progressive ageing. A five-minute bar is removed only after its whole hour block is 90 days old and the hourly bar
+ * Progressive ageing. A detailed (fifteen- or legacy five-minute) bar is removed only after its whole hour block is 90 days old and the hourly bar
  * built from it has been written and read back. An hourly bar is removed only after its whole session is a year old
  * and its permanent daily record is confirmed. Daily bars are never touched and nothing is synthesized.
  */
 export async function ageIntraday(store: IntradayRetentionStore, now: Date): Promise<RetentionResult> {
   const boundary = consolidationBoundary(now).toISOString();
-  const expired = await store.readBefore("5Min", boundary);
-  let hourlyWritten = 0, deleted5m = 0;
-  if (expired.length) {
-    const hourly = toHourlyBars(expired);
+  let consolidated = 0, hourlyWritten = 0, deletedDetail = 0;
+  const expired = new Map<IntradayTimeframe, IntradayBar[]>();
+  for (const timeframe of DETAIL_TIMEFRAMES) expired.set(timeframe, await store.readBefore(timeframe, boundary));
+  const current = expired.get(DETAIL_TIMEFRAME) ?? [];
+  // A quarter-hour that already has a fifteen-minute bar ignores legacy five-minute bars for the same slot, so volume is never counted twice.
+  const slot = (bar: IntradayBar) => `${bar.ticker}\u0000${Math.floor(Date.parse(bar.bar_time) / DETAIL_MS)}`;
+  const covered = new Set(current.map(slot));
+  const sources = [...current, ...DETAIL_TIMEFRAMES.filter((t) => t !== DETAIL_TIMEFRAME).flatMap((t) => (expired.get(t) ?? []).filter((bar) => !covered.has(slot(bar))))];
+  if (sources.length) {
+    const hourly = toHourlyBars(sources);
     hourlyWritten = await store.writeAndVerify(hourly, "1Hour");
-    if (hourlyWritten !== hourly.length) throw new Error("Hourly consolidation was not fully verified; five-minute bars retained");
-    deleted5m = await store.deleteRange("5Min", null, boundary);
-    if (deleted5m !== expired.length) throw new Error("Five-minute deletion count differs from the consolidated count");
+    if (hourlyWritten !== hourly.length) throw new Error("Hourly consolidation was not fully verified; detailed bars retained");
+    for (const timeframe of DETAIL_TIMEFRAMES) {
+      const rows = expired.get(timeframe) ?? [];
+      if (!rows.length) continue;
+      const deleted = await store.deleteRange(timeframe, null, boundary);
+      if (deleted !== rows.length) throw new Error("Detailed-bar deletion count differs from the consolidated count");
+      consolidated += rows.length; deletedDetail += deleted;
+    }
   }
   const yearCutoff = new Date(now.getTime() - HOURLY_RETENTION_DAYS * DAY_MS);
   const old = await store.readBefore("1Hour", yearCutoff.toISOString());
@@ -140,10 +182,10 @@ export async function ageIntraday(store: IntradayRetentionStore, now: Date): Pro
     if (!ready.length) continue;
     deleted1h += await store.deleteRange("1Hour", easternDateTimeToUtc(date, "00:00").toISOString(), easternDateTimeToUtc(addUtcDays(date, 1), "00:00").toISOString(), ready);
   }
-  return { boundary, consolidated5m: expired.length, hourlyWritten, deleted5m, yearCutoff: yearCutoff.toISOString(), deleted1h, hourlyAwaitingDaily };
+  return { boundary, consolidated, hourlyWritten, deletedDetail, yearCutoff: yearCutoff.toISOString(), deleted1h, hourlyAwaitingDaily };
 }
 /** A failed write stops before ageing; ageing itself still runs with no new bars because it verifies its own replacements. */
-export async function commitIntraday(store: IntradayRetentionStore, bars5m: IntradayBar[], now: Date) {
-  const verified5m = await store.writeAndVerify(bars5m, "5Min");
-  return { verified5m, ...await ageIntraday(store, now) };
+export async function commitIntraday(store: IntradayRetentionStore, bars: IntradayBar[], now: Date) {
+  const verified = await store.writeAndVerify(bars, DETAIL_TIMEFRAME);
+  return { verified, ...await ageIntraday(store, now) };
 }

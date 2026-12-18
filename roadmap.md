@@ -149,6 +149,14 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [x] Confirm the owner's manual GitHub Actions run and an independent market-hours write saved today's five-minute bars.
 - [ ] Confirm the deployed fifteen-minute schedule and deployment-triggered run in the owner's GitHub Actions; the workflow is configured, but external scheduled-run evidence is still required.
 - [ ] Pull the missed intraday days with a manual backfill run (waits on the owner's approval).
+
+### 3c. Whole-market fifteen-minute collection (owner decision December 17, 2026)
+- [x] Pull fifteen-minute bars; scan the whole market every run; store one copy per stock for the retained list (BYOB, Sports, tracked brands, ETFs and holdings automatically; Long-Term, Short-Term, Popular and Day-2-Day through permissive thresholds separate from buy rules).
+- [x] Seed the list (1,525 stocks, about 250 MB over three months) and store December 17's fifteen-minute bars as a real end-to-end write; legacy five-minute rows kept.
+- [x] Raise a storage alert at 300 MB of intraday data; pause writes at 430 MB total. Nothing is deleted to make room.
+- [ ] Confirm the first automatic market-open run in the owner's GitHub Actions on December 18 (needs the owner's run log or stored bars).
+- [ ] Decide whether to raise the 1,525-stock cap: on December 17, 176 more stocks qualified than fit (all 1,701 would be about 279 MB).
+- [ ] Automatic Google Drive export when the alert fires (needs the owner's Drive service-account key and folder).
 - [ ] Read five-minute bars for 1D/1W/1M and hourly for 3M in the graph (part of the redesign below).
 
 ### 4. Universal researcher graph and information-panel redesign

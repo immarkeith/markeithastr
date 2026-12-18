@@ -22,7 +22,8 @@
     "data:archives": "tsx scripts/archives.ts",
     "data:intraday": "tsx scripts/universal-intraday.ts",
     "data:recover": "tsx scripts/recover-price.ts",
-    "data:holdings": "tsx scripts/intraday-holdings.ts"
+    "data:holdings": "tsx scripts/intraday-holdings.ts",
+    "data:screen": "tsx scripts/retention-screen.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

@@ -1,9 +1,9 @@
 name: Universal researcher intraday sync
 on:
   schedule:
-    # Fifteen-minute collection of completed five-minute bars, with broad DST-safe coverage and free runner headroom.
+    # Every fifteen minutes: scan the whole market, store completed fifteen-minute bars for the retained list. DST-safe window.
     - cron: "*/15 13-21 * * 1-5"
-    # Off-hours and weekend ageing: five-minute bars become hourly at 90 days, hourly bars retire at one year.
+    # Off-hours and weekend ageing: fifteen-minute bars become hourly at 90 days, hourly bars retire at one year.
     - cron: "17 0,6,12 * * *"
   # Start collection as soon as the collector reaches the owner's default branch; do not wait for the next cron tick.
   push:
@@ -11,11 +11,14 @@ on:
     paths:
       - .github/workflows/sports-intraday.yml
       - scripts/universal-intraday.ts
+      - scripts/retention-screen.ts
+      - src/market-data/retention-screen.ts
+      - src/market-data/intraday-universe-store.ts
       - src/market-data/intraday.ts
       - src/market-data/intraday-store.ts
   workflow_dispatch:
     inputs:
-      backfill: { description: "Pull the full 90-day five-minute window", type: boolean, default: false }
+      backfill: { description: "Pull the full 90-day fifteen-minute window for stocks already on the list", type: boolean, default: false }
 concurrency: { group: universal-researcher-intraday, cancel-in-progress: true }
 jobs:
   sync:
@@ -31,7 +34,7 @@ jobs:
           path: /tmp/astr/holdings.json
           key: astr-paper-holdings-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: astr-paper-holdings-${{ github.ref_name }}-
-      - name: Sync shared market ETFs and fresh researcher holdings
+      - name: Scan the market and store fifteen-minute bars for the retained list
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -39,6 +42,6 @@ jobs:
           ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
           ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
         run: |
-          ARGS="--write --budget-bytes 350000000 --holdings /tmp/astr/holdings.json"
+          ARGS="--write --budget-bytes 430000000 --holdings /tmp/astr/holdings.json"
           if [ "${{ inputs.backfill }}" = "true" ]; then ARGS="$ARGS --backfill"; else ARGS="$ARGS --forward-only"; fi
           bun run data:intraday -- $ARGS

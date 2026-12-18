@@ -10,7 +10,7 @@ export interface DailyBar {
   volume: number;
 }
 
-export type IntradayTimeframe = "5Min" | "1Hour";
+export type IntradayTimeframe = "5Min" | "15Min" | "1Hour";
 
 export interface IntradayBar {
   ticker: string;

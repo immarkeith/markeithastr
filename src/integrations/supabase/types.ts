@@ -964,6 +964,43 @@ export type Database = {
         }
         Relationships: []
       }
+      intraday_bars_15m: {
+        Row: {
+          bar_time: string
+          close: number
+          created_at: string
+          high: number
+          low: number
+          open: number
+          source: string
+          ticker: string
+          volume: number
+        }
+        ComputedFields: never
+        Insert: {
+          bar_time: string
+          close: number
+          created_at?: string
+          high: number
+          low: number
+          open: number
+          source?: string
+          ticker: string
+          volume: number
+        }
+        Update: {
+          bar_time?: string
+          close?: number
+          created_at?: string
+          high?: number
+          low?: number
+          open?: number
+          source?: string
+          ticker?: string
+          volume?: number
+        }
+        Relationships: []
+      }
       intraday_bars_1h: {
         Row: {
           bar_time: string
@@ -1035,6 +1072,43 @@ export type Database = {
           source?: string
           ticker?: string
           volume?: number
+        }
+        Relationships: []
+      }
+      intraday_universe: {
+        Row: {
+          as_of: string
+          automatic: boolean
+          baseline: NonNullable<Json>
+          first_qualified: string | null
+          last_qualified: string | null
+          reasons: string[]
+          retained: boolean
+          ticker: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          as_of: string
+          automatic?: boolean
+          baseline?: NonNullable<Json>
+          first_qualified?: string | null
+          last_qualified?: string | null
+          reasons?: string[]
+          retained?: boolean
+          ticker: string
+          updated_at?: string
+        }
+        Update: {
+          as_of?: string
+          automatic?: boolean
+          baseline?: NonNullable<Json>
+          first_qualified?: string | null
+          last_qualified?: string | null
+          reasons?: string[]
+          retained?: boolean
+          ticker?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -3459,6 +3533,10 @@ export type Database = {
       heartbeat_engineer_task: {
         Args: { p_runner_id: string; p_task_id: string }
         Returns: boolean
+      }
+      intraday_storage_report: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       market_data_baseline: {
         Args: Record<PropertyKey, never>

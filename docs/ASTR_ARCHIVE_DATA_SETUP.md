@@ -54,6 +54,22 @@ Progressive ageing, purely time-based and independent of market hours:
 
 Scheduled runs pass `--forward-only`: they collect the most recent two days of completed five-minute bars every fifteen minutes and do not backfill. A push of the collector or its workflow to the owner's `main` or `master` branch also triggers an immediate forward-only run, so a market-hours deployment does not wait for the next cron tick. Newer runs cancel superseded queued or running jobs; idempotent upserts make a restarted pull safe. Older missed sessions are pulled only by an owner-approved manual run with `--backfill` (the workflow's backfill box), which fetches the full 90-day window from a whole-hour start. Without `--forward-only`, empty storage or a missed completed session triggers that backfill automatically. Only bars inside an actual exchange session are retained and no still-forming bar is saved.
 
+### Whole-market fifteen-minute collection (owner decision, December 17, 2026 — supersedes the five-minute pull and holdings-only scope above)
+
+ASTR now requests **fifteen-minute** bars. Fifteen-minute bars are kept under 90 days, whole 90-day-old hours become hourly bars, and hourly bars retire at one year once the daily record is confirmed. Five-minute rows stored earlier are kept and age the same way; where an hour holds both, the fifteen-minute bars are used so volume is never counted twice.
+
+Every run scans every stock in `intraday_universe` from the session open, whatever it scored earlier, and stores bars only for the deduplicated retained list:
+
+- automatic, no score: BYOB, the eligible Sports universe, tracked Consumer & Entertainment names, SPY/QQQ/DIA and fresh paper holdings;
+- scored: Long-Term, Short-Term, Popular and Day-2-Day through the permissive "worth a second look" thresholds in `src/market-data/retention-screen.ts`. These are separate from buy thresholds and never touch saved results.
+
+A stock that qualifies mid-session is stored from that session's open. A stock stays on the list until 90 days pass without requalifying; leaving the list only stops new collection. The list is capped at 1,525 stocks (about 250 MB over three months); automatic names are never blocked by the cap, and scored stocks that do not fit are reported as waiting.
+
+`bun run data:screen` prints each researcher's count, the new unique names it adds and the storage estimate without saving; `-- --write` refreshes the baselines and the list after the close (run by the daily workflow). Neither command deletes bars.
+
+Scheduled runs write only the last hour for listed stocks, the whole day for a new qualifier, and the whole day once more within 45 minutes after the close. A GitHub warning is raised when intraday tables reach 300 MB; writes pause at 430,000,000 bytes total. Requires migration `0027_full_market_15m_intraday.sql`.
+
+
 After daily sync, the workflow recomputes paper holding snapshots from every registered researcher/version plus Sports without touching saved results. The intraday job is self-healing: if that file is missing, incomplete, malformed or dated before the latest completed session, it logs `holdingsWarning` and collects SPY, QQQ and DIA only rather than stopping; stale holdings are never treated as current. Held stocks rejoin once the daily job produces a fresh snapshot.
 
 Daily bars and researcher results are isolated from all intraday deletes. The legacy `sports:intraday` command delegates to the universal collector; the old private retention RPC is not used.

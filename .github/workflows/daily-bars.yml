@@ -29,6 +29,11 @@ jobs:
           if [ -n "$START_DATE" ]; then [[ "$START_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || exit 1; ARGS+=(--start "$START_DATE"); fi
           if [ -n "$END_DATE" ]; then [[ "$END_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || exit 1; ARGS+=(--end "$END_DATE"); fi
           bun run data:daily -- "${ARGS[@]}"
+      - name: Refresh the whole-market screen and the fifteen-minute retention list (deletes nothing)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: bun run data:screen -- --write
       - name: Refresh all paper holding snapshots (saved results unchanged)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
