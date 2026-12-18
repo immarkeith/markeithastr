@@ -63,7 +63,7 @@ Every run scans every stock in `intraday_universe` from the session open, whatev
 - automatic, no score: BYOB, the eligible Sports universe, tracked Consumer & Entertainment names, SPY/QQQ/DIA and fresh paper holdings;
 - scored: Long-Term, Short-Term, Popular and Day-2-Day through the permissive "worth a second look" thresholds in `src/market-data/retention-screen.ts`. These are separate from buy thresholds and never touch saved results.
 
-A stock that qualifies mid-session is stored from that session's open. A stock stays on the list until 90 days pass without requalifying; leaving the list only stops new collection. The list is capped at 1,525 stocks (about 250 MB over three months); automatic names are never blocked by the cap, and scored stocks that do not fit are reported as waiting.
+A stock that qualifies mid-session is stored from that session's open. A stock stays on the list until 90 days pass without requalifying; leaving the list only stops new collection. There is no stock-count cap or waiting queue: every qualifier joins the deduplicated list. Research evidence determines qualification thresholds, and those thresholds determine the population—not a desired stock count or storage estimate. Current qualification thresholds remain unchanged. The 200–250 MB target is planning guidance only; the 300 MB warning and total-byte write safeguard remain separate from qualification. Removing the cap does not authorize deleting bars.
 
 `bun run data:screen` prints each researcher's count, the new unique names it adds and the storage estimate without saving; `-- --write` refreshes the baselines and the list after the close (run by the daily workflow). Neither command deletes bars.
 

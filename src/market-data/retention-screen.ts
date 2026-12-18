@@ -18,8 +18,6 @@ export const RETENTION_RULES = {
   version: "retention-screen-v1",
   /** A stock leaves the list only after this many days without requalifying; its stored bars are kept and age normally. */
   expireDays: 90,
-  /** About 250 MB of fifteen-minute bars over three months; automatic groups are never blocked by it. */
-  maxRetained: 1525,
   /** Intraday tables at or above this size raise the owner's storage alert. */
   warnBytes: 300_000_000,
   minPrice: 1,
@@ -96,22 +94,21 @@ export function waterfall(groups: Partial<Record<ScreenGroup, Iterable<string>>>
 export interface UniverseRow { ticker: string; as_of: string; baseline: ScreenBaseline; retained: boolean; automatic: boolean; reasons: string[]; first_qualified: string | null; last_qualified: string | null }
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86_400_000);
 /**
- * Applies one screening pass to the saved list. Qualifying keeps or adds a stock; automatic groups skip the score and the cap;
+ * Applies one screening pass to the saved list. Every qualifier joins; automatic groups skip the score.
+ * Research evidence determines thresholds, never a desired population or storage target.
  * a stock is dropped from future collection only after `expireDays` without requalifying. Nothing here deletes stored bars.
  */
 export function updateRetention(existing: UniverseRow[], qualified: Map<string, ScreenGroup[]>, date: string, rules: RetentionRules = RETENTION_RULES) {
   const rows = new Map(existing.map((r) => [r.ticker, { ...r, reasons: [...r.reasons] }]));
-  const changed = new Set<string>(), added: string[] = [], deferred: string[] = [], expired: string[] = [];
+  const changed = new Set<string>(), added: string[] = [], expired: string[] = [];
   const isAuto = (groups: ScreenGroup[]) => groups.some((g) => AUTOMATIC_GROUPS.includes(g));
-  let count = [...rows.values()].filter((r) => r.retained).length;
-  // Automatic groups first, then the stocks picked by the most researchers, so the cap never displaces an owner-guaranteed name.
-  const order = [...qualified.entries()].filter(([, g]) => g.length).sort((a, b) => Number(isAuto(b[1])) - Number(isAuto(a[1])) || b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  // Stable processing order only; every nonempty qualification is admitted.
+  const order = [...qualified.entries()].filter(([, g]) => g.length).sort((a, b) => a[0].localeCompare(b[0]));
   for (const [ticker, groups] of order) {
     const auto = isAuto(groups);
     const row = rows.get(ticker) ?? { ticker, as_of: date, baseline: emptyBaseline(), retained: false, automatic: false, reasons: [], first_qualified: null, last_qualified: null };
     if (!row.retained) {
-      if (!auto && count >= rules.maxRetained) { deferred.push(ticker); continue; }
-      row.retained = true; count++; added.push(ticker);
+      row.retained = true; added.push(ticker);
     }
     const reasons = [...new Set([...row.reasons, ...groups])].sort();
     if (row.last_qualified !== date || reasons.length !== row.reasons.length || row.automatic !== (row.automatic || auto) || added.includes(ticker)) changed.add(ticker);
@@ -123,7 +120,7 @@ export function updateRetention(existing: UniverseRow[], qualified: Map<string, 
     row.retained = false; row.automatic = false; row.reasons = []; expired.push(row.ticker); changed.add(row.ticker);
   }
   const all = [...rows.values()];
-  return { rows: all, changed: all.filter((r) => changed.has(r.ticker)), retained: all.filter((r) => r.retained).map((r) => r.ticker).sort(), added: added.sort(), deferred: deferred.sort(), expired: expired.sort() };
+  return { rows: all, changed: all.filter((r) => changed.has(r.ticker)), retained: all.filter((r) => r.retained).map((r) => r.ticker).sort(), added: added.sort(), expired: expired.sort() };
 }
 export const emptyBaseline = (): ScreenBaseline => ({ prevClose: null, avgVolume20: null, avgDollarVolume20: null, high63: null, close63: null, sma50: null, close5: null, marketRet63: null });
 

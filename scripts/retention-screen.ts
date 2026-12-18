@@ -47,7 +47,7 @@ async function main() {
   });
   const result = updateRetention(merged, qualified, date);
   await store.upsert(result.rows);
-  console.log(JSON.stringify({ ...report, written: true, listSize: result.retained.length, addedToList: result.added.length, waitingForRoom: result.deferred.length,
+  console.log(JSON.stringify({ ...report, written: true, listSize: result.retained.length, addedToList: result.added.length,
     droppedAfterNinetyDays: result.expired.length, estimatedListBytes: estimateDetailBytes(result.retained.length), deletedBars: 0 }, null, 2));
 }
 if (process.argv[1]?.endsWith("retention-screen.ts")) main().catch((error: unknown) => { console.error(error instanceof Error ? error.message : "Retention screen failed"); process.exitCode = 1; });

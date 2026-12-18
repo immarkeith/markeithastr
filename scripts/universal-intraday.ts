@@ -40,7 +40,7 @@ async function main() {
   const retained = new Set(next.retained), fresh = new Set(next.added);
   const kept = result.bars.filter((b) => retained.has(b.ticker));
   const summary = { mode: result.mode, asOf: result.asOf, scannedStocks: result.tickers.length, receivedBars: result.bars.length, listSize: next.retained.length, addedToList: next.added.length,
-    waitingForRoom: next.deferred.length, retainedBars: kept.length, holdingSources: holdingsWarning ? 0 : snapshots.length, holdingsWarning, universeWarning };
+    retainedBars: kept.length, holdingSources: holdingsWarning ? 0 : snapshots.length, holdingsWarning, universeWarning };
   if (!write) { console.log(JSON.stringify({ ...summary, written: false }, null, 2)); return; }
   const { supabaseAdmin } = await import("../src/integrations/supabase/client.server");
   // Scheduled runs write only what is new: the last hour for stocks already on the list, the whole day for a stock that just qualified,

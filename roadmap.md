@@ -155,7 +155,7 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [x] Seed the list (1,525 stocks, about 250 MB over three months) and store December 17's fifteen-minute bars as a real end-to-end write; legacy five-minute rows kept.
 - [x] Raise a storage alert at 300 MB of intraday data; pause writes at 430 MB total. Nothing is deleted to make room.
 - [ ] Confirm the first automatic market-open run in the owner's GitHub Actions on December 18 (needs the owner's run log or stored bars).
-- [ ] Decide whether to raise the 1,525-stock cap: on December 17, 176 more stocks qualified than fit (all 1,701 would be about 279 MB).
+- [x] Remove the stock-count cap and waiting queue; keep current qualification thresholds unchanged. Research evidence determines thresholds, thresholds determine population; storage safeguards remain separate and no deletion is authorized.
 - [ ] Automatic Google Drive export when the alert fires (needs the owner's Drive service-account key and folder).
 - [ ] Read five-minute bars for 1D/1W/1M and hourly for 3M in the graph (part of the redesign below).
 
