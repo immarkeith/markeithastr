@@ -1,0 +1,13 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { supabaseAdmin } from '../src/integrations/supabase/client.server';
+import { AlpacaMarketDataClient } from '../src/market-data/alpaca';
+import { calendarForBanner, readCollectionStatus } from '../src/market-data/collection-status';
+const output = process.argv[process.argv.indexOf('--out') + 1];
+if (!process.argv.includes('--out') || !output) throw new Error('Supply --out for the public aggregate snapshot');
+const snapshot = await readCollectionStatus(supabaseAdmin);
+const keyId = process.env['ALPACA_LIVE_KEY_ID'], secretKey = process.env['ALPACA_LIVE_SECRET_KEY'];
+const sessions = keyId && secretKey ? await calendarForBanner(new AlpacaMarketDataClient({keyId, secretKey})) : snapshot.sessions;
+await mkdir(dirname(output), { recursive: true });
+await writeFile(output, JSON.stringify({ ...snapshot, sessions }, null, 2) + '\n');
+console.log('Exported aggregate collection summary and confirmed calendar.');

@@ -166,3 +166,10 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [ ] Support 1D, 1W, 1M, 3M, YTD, 1Y and ALL; Custom presets and calendar dates; newest-first date ranges with Today where appropriate; and returns calculated from starting equity, not cumulative-return subtraction.
 - [ ] Match graph resolution to verified available data and the agreed retention windows. Do not fabricate intraday P&L from daily results or stock-price bars; show the highest authentic available performance resolution.
 - [ ] Verify all researchers, timeframe/custom controls, information-panel calculations and desktop/mobile layout before declaring the redesign complete.
+
+### Market banner and permanent Research Lab metrics (December 20, 2026)
+- [x] Add one-line pinned scrolling banner above the permanent ASTR header and a four-metric Research Lab summary; no graph or formula changes.
+- [x] Record verified successful collection completions, deduplicated intraday session totals and exchange sessions; never infer pull time from bar timestamps.
+- [x] Provide an owner-hosted read-only status endpoint plus an explicitly dated portable snapshot.
+- [x] Verify mobile/desktop, schedule rules, public-summary endpoint and tests (179 passed).
+- [ ] Owner deployment: apply migration 0028 to the database used by GitHub/Vercel, and configure the Vercel public summary read key; verify the next automatic collector publishes new metrics. This waits on access to the owner's deployment.

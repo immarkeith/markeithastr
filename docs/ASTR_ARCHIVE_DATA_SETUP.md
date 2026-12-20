@@ -105,3 +105,17 @@ Final connected Lovable Cloud inventory remained zero daily/hourly/5m rows, 48 r
 To pull an approved range, run `bun run data:catch-up -- --start <first> --end <last>` (or the GitHub workflow's start/end inputs), then delete that entry from the file. Intraday collection is not affected by holds.
 
 Verified 2026-12-15 04:46 UTC against the live database: sessions December 9, 10, 11 and 14 held, 0 bars written, `daily_bars` still empty.
+
+## Market banner and Research Lab collection summaries
+
+The shared single-line banner and ASTR header stay fixed above every research view. Research Lab repeats only Last Successful Pull, Next Scheduled Pull, Bars Pulled and Bars Qualified. Stock formulas, graph data, prices and retention rules are unchanged.
+
+Apply `drizzle/migrations/0028_collection_status.sql` to the **same owner database** used by GitHub and Vercel before deploying the updated collectors. The connected editor database already has this migration. Only aggregate telemetry is publicly readable; only trusted collection jobs can write. Each successful intraday write/readback replaces its session totals, rather than summing overlapping scans. Bars Pulled is the deduplicated market-wide session response; Bars Qualified is the subset for the retained monitoring list. Historical/backfill and ageing-only jobs do not publish intraday success. Daily verified collection updates its own completion time without replacing intraday counts.
+
+On Vercel, `/api/market-data/status` reads the public summary using `SUPABASE_URL` and `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLISHABLE_KEY`). This is the database's publishable key, **not** its service credential. Existing server-only Alpaca credentials supply the exchange calendar. No credentials are shipped to the browser. The frontend polls the summary every minute; it does not trigger provider collection. Deployment of the changed scripts makes subsequent successful jobs update telemetry automatically. There is no new collection schedule or extra price pull.
+
+For a portable static snapshot, run `bunx tsx scripts/collection-status-export.ts --out public/data/sync-status.json` with the existing trusted environment, then deploy the static files. The page labels this fallback with its export time; it is **not a live feed**. The editor's static preview uses this snapshot because its Python static server does not execute Vercel functions. Missing intraday audit counts display Not recorded; stored price rows alone cannot establish total market-wide bars retrieved or true job completion time.
+
+Next Scheduled Pull uses confirmed Alpaca sessions, including holidays, DST and early closes: the next useful completed fifteen-minute interval (first at 9:45 AM ET), post-close verification ticks for up to 45 minutes intersected with the workflow UTC hours 13–21, then Vercel daily at 21:30 UTC, then GitHub daily backup at 22:30 UTC. Maintenance/ageing-only jobs are not data pulls. GitHub scheduled starts can be delayed. If calendar coverage expires, the page says Calendar unavailable rather than guessing future weekdays.
+
+Degraded guaranteed-name fallback scans still save verified prices but do not replace whole-market telemetry. The previous full-market summary remains dated explicitly.

@@ -1,3 +1,4 @@
+import { canPublishIntradayStatus } from "../src/market-data/collection-status";
 import { readFile } from "node:fs/promises";
 import { AlpacaMarketDataClient } from "../src/market-data/alpaca";
 import { collectIntraday, commitIntraday, type HoldingSnapshot } from "../src/market-data/intraday";
@@ -73,6 +74,14 @@ async function main() {
     return (await openHistory({ includeDatabase: false })).archiveKeys(start, end, tickers);
   });
   const stored = await commitIntraday(store, toWrite, now);
+  if (result.sessionDate && canPublishIntradayStatus({ backfill, mode: result.mode, barCount: result.bars.length, sessionDate: result.sessionDate, universeWarning })) {
+    const { recordCollection } = await import("../src/market-data/collection-status");
+    try { await recordCollection(supabaseAdmin, client, {
+      source: "intraday", completed_at: new Date().toISOString(), session_date: result.sessionDate,
+      bars_pulled: result.bars.length, bars_qualified: kept.length,
+      scanned_stocks: result.tickers.length, qualified_stocks: new Set(kept.map((b) => b.ticker)).size,
+    }); } catch { console.warn("::warning::Data saved, but the banner summary could not be refreshed; previous telemetry remains unchanged"); }
+  }
   console.log(JSON.stringify({ ...summary, written: true, databaseMegabytes: Math.round(bytes / 1e6), intradayMegabytes: Math.round(intradayBytes / 1e6), storageAlert, ...stored }, null, 2));
 }
 main().catch((error: unknown) => { console.error(error instanceof Error ? error.message : "Intraday collection failed"); process.exitCode=1; });

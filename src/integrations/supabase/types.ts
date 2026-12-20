@@ -549,6 +549,40 @@ export type Database = {
         }
         Relationships: []
       }
+      collection_status: {
+        Row: {
+          bars_pulled: number | null
+          bars_qualified: number | null
+          completed_at: string
+          qualified_stocks: number | null
+          scanned_stocks: number | null
+          session_date: string
+          sessions: NonNullable<Json>
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          bars_pulled?: number | null
+          bars_qualified?: number | null
+          completed_at: string
+          qualified_stocks?: number | null
+          scanned_stocks?: number | null
+          session_date: string
+          sessions?: NonNullable<Json>
+          source: string
+        }
+        Update: {
+          bars_pulled?: number | null
+          bars_qualified?: number | null
+          completed_at?: string
+          qualified_stocks?: number | null
+          scanned_stocks?: number | null
+          session_date?: string
+          sessions?: NonNullable<Json>
+          source?: string
+        }
+        Relationships: []
+      }
       daily_bars: {
         Row: {
           bar_date: string

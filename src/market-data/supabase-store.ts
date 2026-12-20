@@ -138,6 +138,18 @@ export class SupabaseMarketDataStore implements MarketDataStore {
       })
       .eq("id", id);
     if (error) throw new Error(`Could not finish market-data audit: ${error.message}`);
+    if (status === "completed" && summary.mode === "daily" && summary.barsReceived > 0) {
+      const { recordCollection } = await import("./collection-status");
+      const { AlpacaMarketDataClient } = await import("./alpaca");
+      const keyId = process.env["ALPACA_LIVE_KEY_ID"], secretKey = process.env["ALPACA_LIVE_SECRET_KEY"];
+      if (!keyId || !secretKey) { console.warn("Data saved; calendar credentials missing for banner telemetry"); return; }
+      try { await recordCollection(this.db, new AlpacaMarketDataClient({ keyId, secretKey,
+        tradingBaseUrl: process.env["ALPACA_LIVE_ENDPOINT"] ?? "https://api.alpaca.markets" }), {
+        source: "daily", completed_at: new Date().toISOString(), session_date: Array.isArray(summary.details?.["sessions"])
+          ? String(summary.details["sessions"].at(-1) ?? summary.requestedEnd) : summary.requestedEnd,
+        bars_pulled: null, bars_qualified: null, scanned_stocks: null, qualified_stocks: null,
+      }); } catch { console.warn("Data saved, but the banner summary could not be refreshed; previous telemetry remains unchanged"); }
+    }
   }
 
   async failRun(id: string, start: string, end: string, message: string): Promise<void> {
