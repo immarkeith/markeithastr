@@ -173,3 +173,8 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [x] Provide an owner-hosted read-only status endpoint plus an explicitly dated portable snapshot.
 - [x] Verify mobile/desktop, schedule rules, public-summary endpoint and tests (179 passed).
 - [ ] Owner deployment: apply migration 0028 to the database used by GitHub/Vercel, and configure the Vercel public summary read key; verify the next automatic collector publishes new metrics. This waits on access to the owner's deployment.
+
+### ASTR reference layout restoration
+- [x] Restore original logo/colors, hamburger navigation and scroll-to-top control.
+- [x] Stack independent researcher graphs, concise details and evidence-backed inline durations; preserve saved history.
+- [x] Check desktop/mobile controls, chart ranges and tests (182 passed).
