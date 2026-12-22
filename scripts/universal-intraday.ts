@@ -45,7 +45,18 @@ async function main() {
   if (!write) { console.log(JSON.stringify({ ...summary, written: false }, null, 2)); return; }
   const { supabaseAdmin } = await import("../src/integrations/supabase/client.server");
   // Reconcile every completed bar returned for the current session on every run.
-  const toWrite = kept;
+  // Only insert missing keys; existing completed bars remain untouched.
+  const existing = new Set<string>();
+  if (kept.length) {
+    const times = kept.map(b => b.bar_time).sort();
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await supabaseAdmin.from("intraday_bars_15m").select("ticker,bar_time").gte("bar_time", times[0]!).lte("bar_time", times.at(-1)!).order("ticker").order("bar_time").range(offset, offset + 999);
+      if (error) throw new Error(`Cannot verify missing bars: ${error.message}`);
+      for (const b of data) existing.add(`${b.ticker}|${new Date(b.bar_time).toISOString()}`);
+      if (data.length < 1000) break;
+    }
+  }
+  const toWrite = kept.filter(b => !existing.has(`${b.ticker}|${new Date(b.bar_time).toISOString()}`));
   const report = await supabaseAdmin.rpc("intraday_storage_report");
   if (report.error) throw new Error(`Cannot verify storage budget: ${report.error.message}`);
   const sizes = report.data as { database_bytes?: number; bars_15m_bytes?: number; bars_5m_bytes?: number; bars_1h_bytes?: number } | null;
