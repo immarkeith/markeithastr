@@ -8,9 +8,9 @@ function ageMinutes(){return feed.generatedAt?Math.max(0,Math.floor((Date.now()-
 function render() {
   const now=new Date(), schedule=marketSchedule(feed.sessions,now), metrics=collectionMetrics(feed.collections), row=metrics.intraday;
   const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',second:'2-digit'}).format(now)+' ET';
-  const last=metrics.last?formatET(metrics.last,true):'Not recorded';
+  const last=metrics.last?formatET(metrics.last,true)+(source==='live'?'':' (stale)'):'Not recorded';
   const next=schedule.next?formatET(schedule.next):'Calendar unavailable';
-  set('collection-last',last);set('collection-next',next);set('collection-pulled',number(row?.bars_pulled));set('collection-qualified',number(row?.bars_qualified));
+  set('collection-last',last);set('collection-next',next);set('collection-pulled',source==='live'?number(row?.bars_pulled):'Live status unavailable');set('collection-qualified',source==='live'?number(row?.bars_qualified):'Live status unavailable');
   set('collection-next-note',schedule.kind?`${schedule.kind} · scheduled, may be delayed`:'Awaiting confirmed exchange calendar');
   set('collection-source',source==='snapshot'?`Saved snapshot · ${formatET(feed.generatedAt)}`:source==='live'?`Checked ${ageMinutes()} min ago`:'Status unavailable');
   set('collection-pulled-note',row?`${row.session_date} · ${number(row.scanned_stocks)} stocks scanned`:'Awaiting a recorded market-wide pull');
@@ -30,7 +30,7 @@ motionControl.addEventListener('change',()=>{paused=!motionControl.checked;motio
 reduced.addEventListener('change',()=>{paused=reduced.matches;motion();});
 async function refresh(){
   try {const r=await fetch('/api/market-data/status',{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.collections)||!Array.isArray(data.sessions))throw Error();feed=data;source='live';}
-  catch {if(source!=='live')try {const r=await fetch('/data/sync-status.json',{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.collections)||!Array.isArray(data.sessions))throw Error();feed=data;source='snapshot';}catch{source='unavailable';}}
+  catch {if(source==='live')source='stale';if(source!=='stale')try {const r=await fetch('/data/sync-status.json',{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.collections)||!Array.isArray(data.sessions))throw Error();feed=data;source='snapshot';}catch{source='unavailable';}}
   render();
 }
 motion();render();refresh();setInterval(render,1000);setInterval(refresh,60000);
