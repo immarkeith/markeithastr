@@ -4,9 +4,7 @@ on:
     # Every fifteen minutes: scan the whole market, store completed fifteen-minute bars for the retained list. DST-safe window.
     - cron: "*/15 13-21 * * 1-5"
     # Hourly recovery checkpoint, offset from the regular quarter-hour schedule.
-    - cron: "7 14-20 * * 1-5"
-    # Final recovery after regular close (both US daylight and standard time).
-    - cron: "7 20,21 * * 1-5"
+    - cron: "7 14-21 * * 1-5"
     # Off-hours and weekend ageing: fifteen-minute bars become hourly at 90 days, hourly bars retire at one year.
     - cron: "17 0,6,12 * * *"
   # Start collection as soon as the collector reaches the owner's default branch; do not wait for the next cron tick.
