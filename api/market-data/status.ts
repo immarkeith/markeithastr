@@ -6,7 +6,7 @@ import type { supabaseAdmin } from '../../src/integrations/supabase/client.serve
 
 export async function GET(): Promise<Response> {
   const url = process.env['SUPABASE_URL'] || process.env['NEXT_PUBLIC_SUPABASE_URL'];
-  const key = process.env['SUPABASE_ANON_KEY'] ?? process.env['SUPABASE_PUBLISHABLE_KEY'] ?? process.env['VITE_SUPABASE_PUBLISHABLE_KEY'] ?? process.env['VITE_SUPABASE_ANON_KEY'];
+  const key = process.env['SUPABASE_PUBLISHABLE_KEY'] || process.env['NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'] || process.env['SUPABASE_ANON_KEY'] || process.env['NEXT_PUBLIC_SUPABASE_ANON_KEY'] || process.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || process.env['VITE_SUPABASE_ANON_KEY'];
   if (!url || !key) return Response.json({ error: 'Collection status is not configured' }, { status: 503 });
   try {
     // Public SELECT policy covers only aggregate telemetry, never the private price tables.
@@ -19,5 +19,5 @@ export async function GET(): Promise<Response> {
       try { sessions = await calendarForBanner(client); } catch { /* Keep verified stored calendar and live collection counts. */ }
     }
     return Response.json({ ...snapshot, sessions }, { headers: { 'Cache-Control': 'no-store' } });
-  } catch { return Response.json({ error: 'Collection status temporarily unavailable' }, { status: 503 }); }
+  } catch (error) { console.error('Collection status read failed', error instanceof Error ? error.message : 'unknown'); return Response.json({ error: 'Collection status temporarily unavailable' }, { status: 503 }); }
 }
