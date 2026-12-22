@@ -2,7 +2,7 @@ name: Universal researcher intraday sync
 on:
   schedule:
     # Every fifteen minutes: scan the whole market, store completed fifteen-minute bars for the retained list. DST-safe window.
-    - cron: "*/15 13-21 * * 1-5"
+    - cron: "2,17,32,47 13-21 * * 1-5"
     # Hourly recovery checkpoint, offset from the regular quarter-hour schedule.
     - cron: "7 14-21 * * 1-5"
     # Off-hours and weekend ageing: fifteen-minute bars become hourly at 90 days, hourly bars retire at one year.
@@ -26,7 +26,7 @@ concurrency: { group: universal-researcher-intraday, cancel-in-progress: false }
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
