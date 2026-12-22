@@ -16,6 +16,7 @@ on:
       - scripts/retention-screen.ts
       - src/market-data/retention-screen.ts
       - src/market-data/intraday-universe-store.ts
+      - src/market-data/alpaca.ts
       - src/market-data/intraday.ts
       - src/market-data/intraday-store.ts
   workflow_dispatch:
