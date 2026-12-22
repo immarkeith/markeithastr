@@ -117,7 +117,7 @@ export class AlpacaMarketDataClient {
     do {
       const params = new URLSearchParams({
         symbols: tickers.map(providerTicker).join(","), timeframe, start, end: endExclusive,
-        limit: "10000", adjustment: "raw", feed: "sip", sort: "asc",
+        limit: "10000", adjustment: "raw", feed: "iex", sort: "asc",
       });
       if (pageToken) params.set("page_token", pageToken);
       const page = await this.request<BarsPage>(this.dataBaseUrl, "/v2/stocks/bars", params);
@@ -156,7 +156,7 @@ export class AlpacaMarketDataClient {
         end: `${endExclusive}T00:00:00Z`,
         limit: "10000",
         adjustment: "raw",
-        feed: "sip",
+        feed: "iex",
         sort: "asc",
       });
       if (pageToken) params.set("page_token", pageToken);
