@@ -38,21 +38,14 @@ async function main() {
   for (const warning of [holdingsWarning, universeWarning]) if (warning) console.warn(`::warning::${warning}`);
   const date = result.sessionDate ?? result.asOf ?? easternDate(now);
   const next = updateRetention(universe, result.qualified, date);
-  const retained = new Set(next.retained), fresh = new Set(next.added);
+  const retained = new Set(next.retained);
   const kept = result.bars.filter((b) => retained.has(b.ticker));
   const summary = { mode: result.mode, asOf: result.asOf, scannedStocks: result.tickers.length, receivedBars: result.bars.length, listSize: next.retained.length, addedToList: next.added.length,
     retainedBars: kept.length, holdingSources: holdingsWarning ? 0 : snapshots.length, holdingsWarning, universeWarning };
   if (!write) { console.log(JSON.stringify({ ...summary, written: false }, null, 2)); return; }
   const { supabaseAdmin } = await import("../src/integrations/supabase/client.server");
-  // Scheduled runs write only what is new: the last hour for stocks already on the list, the whole day for a stock that just qualified,
-  // and the whole day once more after the close as a completeness check.
-  let toWrite = kept;
-  if (!backfill && !result.sessionClosed) {
-    const latest = await supabaseAdmin.from("intraday_bars_15m").select("bar_time").order("bar_time", { ascending: false }).limit(1);
-    if (latest.error) throw new Error("Cannot read stored intraday coverage; collection paused");
-    const since = latest.data[0] ? Date.parse(latest.data[0].bar_time) - 3_600_000 : -Infinity;
-    toWrite = kept.filter((b) => fresh.has(b.ticker) || Date.parse(b.bar_time) > since);
-  }
+  // Reconcile every completed bar returned for the current session on every run.
+  const toWrite = kept;
   const report = await supabaseAdmin.rpc("intraday_storage_report");
   if (report.error) throw new Error(`Cannot verify storage budget: ${report.error.message}`);
   const sizes = report.data as { database_bytes?: number; bars_15m_bytes?: number; bars_5m_bytes?: number; bars_1h_bytes?: number } | null;
