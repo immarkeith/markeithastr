@@ -43,7 +43,9 @@ export function requiresIntradayBackfill(latest5m: string | null, completedDate:
   return easternDate(new Date(latest5m)) < completedDate;
 }
 
-export interface IntradayPlan { now: Date; snapshots?: HoldingSnapshot[]; monitoredTickers?: string[]; backfill?: boolean; fallbackToCore?: boolean;
+export interface IntradayPlan { now: Date;
+  /** After-close check: re-pull the whole latest completed session and fill anything missing. Never re-scores stocks. */
+  audit?: boolean; snapshots?: HoldingSnapshot[]; monitoredTickers?: string[]; backfill?: boolean; fallbackToCore?: boolean;
   /** Whole-market screening rows. Every listed stock is scanned at every run, whatever it scored earlier. */
   universe?: UniverseRow[];
   /** Owner-guaranteed names (BYOB, Sports, tracked brands): kept without any score. */
@@ -55,12 +57,14 @@ export interface IntradayPlan { now: Date; snapshots?: HoldingSnapshot[]; monito
 export async function collectIntraday(client: AlpacaMarketDataClient, plan: IntradayPlan) {
   const now = plan.now, today = easternDate(now);
   const sessions = await client.getCalendar(addUtcDays(today, -14), today);
-  const session = sessions.find((s) => s.date === today);
+  const session = plan.audit ? completedSessions(sessions, now).at(-1) : sessions.find((s) => s.date === today);
   const open = session ? easternDateTimeToUtc(session.date, session.open) : null, close = session ? easternDateTimeToUtc(session.date, session.close) : null;
   const inWindow = Boolean(open && close && now >= open && now.getTime() <= close.getTime() + POST_CLOSE_MS);
-  const empty = { bars: [] as IntradayBar[], tickers: [] as string[], asOf: null as string | null, holdingsWarning: null as string | null, qualified: new Map<string, ScreenGroup[]>(), sessionClosed: false, sessionDate: null as string | null };
-  if (!plan.backfill && !inWindow) return { mode: "outside_regular_session", ...empty };
+  const empty = { sessionOpen: null as string | null, sessionClose: null as string | null, bars: [] as IntradayBar[], tickers: [] as string[], asOf: null as string | null, holdingsWarning: null as string | null, qualified: new Map<string, ScreenGroup[]>(), sessionClosed: false, sessionDate: null as string | null };
+  if (plan.audit && plan.backfill) throw new Error("The after-close check and a historical backfill cannot run together");
+  if (!plan.backfill && !plan.audit && !inWindow) return { mode: "outside_regular_session", ...empty };
   const asOf = completedSessions(sessions, now).at(-1)?.date;
+  if (plan.audit && !session) throw new Error("No completed session available to check");
   if (!asOf) throw new Error("No completed session available to validate holding snapshots");
   let held: string[], holdingsWarning: string | null = null;
   try { held = selectIntradayTickers(plan.snapshots ?? [], asOf, plan.monitoredTickers); }
@@ -82,7 +86,7 @@ export async function collectIntraday(client: AlpacaMarketDataClient, plan: Intr
   // Start at a whole hour so the oldest stored block is never a fragment.
   const cutoff = new Date(Math.ceil(intradayCutoff(now).getTime() / HOUR_MS) * HOUR_MS);
   // Delay one full interval: never store a still-forming OHLC bar.
-  const terminal = new Date(Math.floor(now.getTime() / DETAIL_MS) * DETAIL_MS);
+  const terminal = plan.audit ? close! : new Date(Math.floor(now.getTime() / DETAIL_MS) * DETAIL_MS);
   // Forward-only: today's session from its open, which also brings a late qualifier's earlier bars.
   const start = plan.backfill ? cutoff : open!;
   const output = new Map<string, IntradayBar>();
@@ -100,14 +104,33 @@ export async function collectIntraday(client: AlpacaMarketDataClient, plan: Intr
     const time = Date.parse(bar.bar_time), market = valid.get(easternDate(new Date(time)));
     return market && time + DETAIL_MS > market.open && time < market.close;
   });
-  if (!plan.backfill && universe.length) {
+  // The after-close check only fills bars: stored baselines may already include this session, so scoring here would be invalid.
+  if (!plan.backfill && !plan.audit && universe.length) {
     const baselines = new Map(universe.map((r) => [r.ticker, r.baseline]));
     for (const [ticker, day] of dayStates(bars)) {
       const baseline = baselines.get(ticker);
       if (baseline) for (const group of screenReasons(baseline, day, plan.rules ?? RETENTION_RULES)) mark(ticker, group);
     }
   }
-  return { mode: "completed_interval_collection", bars, tickers, asOf, holdingsWarning, qualified, sessionClosed: Boolean(close && now >= close), sessionDate: session?.date ?? null };
+  return { mode: "completed_interval_collection", bars, tickers, asOf, holdingsWarning, qualified, sessionClosed: Boolean(close && now >= close), sessionDate: session?.date ?? null,
+    sessionOpen: open?.toISOString() ?? null, sessionClose: close?.toISOString() ?? null };
+}
+
+/**
+ * End-of-day completeness: every fifteen-minute interval of the session (26 on a regular day, 14 on an early close) must have
+ * provider bars, and every provider bar for a retained stock must be stored. Absent prices are reported, never synthesized.
+ */
+export function auditCoverage(open: string, close: string, provider: IntradayBar[], retained: IntradayBar[], stored: Set<string>) {
+  const start = Date.parse(open), end = Date.parse(close);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) throw new Error("Invalid session window for the completeness check");
+  const iso = (time: string) => new Date(time).toISOString();
+  const expected: string[] = [];
+  for (let time = start; time < end; time += DETAIL_MS) expected.push(new Date(time).toISOString());
+  const seen = new Set(provider.map((b) => iso(b.bar_time)));
+  const missingIntervals = expected.filter((time) => !seen.has(time));
+  const unsavedBars = retained.filter((b) => !stored.has(`${b.ticker}|${iso(b.bar_time)}`)).length;
+  return { expectedIntervals: expected.length, coveredIntervals: expected.length - missingIntervals.length, missingIntervals, unsavedBars,
+    complete: missingIntervals.length === 0 && unsavedBars === 0 };
 }
 
 /** One hourly bar per ticker and UTC clock hour, built only from stored detailed bars. */

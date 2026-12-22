@@ -46,3 +46,16 @@ export function collectionMetrics(collections) {
 export function formatET(value,seconds=false) {
   return new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',...(seconds?{second:'2-digit'}:{})}).format(new Date(value))+' ET';
 }
+/** Shapes rows read straight from the public collection summary into the banner feed; the newest row carries the confirmed calendar. */
+export function statusFromRows(rows,now=new Date()) {
+  if(!Array.isArray(rows)) throw new Error('Invalid collection summary');
+  const valid=rows.filter(r=>r&&['intraday','daily'].includes(r.source)&&Number.isFinite(Date.parse(r.completed_at)));
+  const newest=[...valid].sort((a,b)=>Date.parse(b.completed_at)-Date.parse(a.completed_at))[0];
+  return {generatedAt:now.toISOString(),collections:valid.map(({sessions,...row})=>row),sessions:Array.isArray(newest?.sessions)?newest.sessions:[]};
+}
+/** Address and public headers for a direct read; null until the owner's public database details are filled in. */
+export function liveRequest(config) {
+  const url=typeof config?.url==='string'?config.url.trim().replace(/\/+$/,''):'', key=typeof config?.publishableKey==='string'?config.publishableKey.trim():'';
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!key||/service_role|^sb_secret_/.test(key)) return null;
+  return {url:`${url}/rest/v1/collection_status?select=source,completed_at,session_date,bars_pulled,bars_qualified,scanned_stocks,qualified_stocks,sessions`,headers:{apikey:key,Authorization:`Bearer ${key}`}};
+}

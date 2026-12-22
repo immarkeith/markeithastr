@@ -1,4 +1,4 @@
-import {marketSchedule,collectionMetrics,formatET} from './market-model.js';
+import {marketSchedule,collectionMetrics,formatET,statusFromRows,liveRequest} from './market-model.js';
 const ticker=document.getElementById('market-track'), motionControl=document.getElementById('banner-motion');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let paused=reduced.matches, feed={collections:[],sessions:[]}, source='unavailable';
@@ -28,9 +28,21 @@ function render() {
 function motion(){ ticker.classList.toggle('is-paused',paused);motionControl.checked=!paused; }
 motionControl.addEventListener('change',()=>{paused=!motionControl.checked;motion();});
 reduced.addEventListener('change',()=>{paused=reduced.matches;motion();});
+const usable=data=>Array.isArray(data?.collections)&&Array.isArray(data?.sessions);
+async function json(url,init={}){const r=await fetch(url,{cache:'no-store',...init});if(!r.ok)throw Error();return r.json();}
+// Live sources in order: the site's own status address, then the database's public summary read directly.
+async function live(){
+  try {const data=await json('/api/market-data/status');if(usable(data))return data;} catch {}
+  const request=liveRequest(await json('/data/live-source.json'));
+  if(!request)throw Error();
+  const direct=statusFromRows(await json(request.url,{headers:request.headers}));
+  // The stored calendar travels with each recorded pull; until one exists, keep the saved confirmed calendar.
+  if(!direct.sessions.length)try {const saved=await json('/data/sync-status.json');if(usable(saved))direct.sessions=saved.sessions;} catch {}
+  return direct;
+}
 async function refresh(){
-  try {const r=await fetch('/api/market-data/status',{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.collections)||!Array.isArray(data.sessions))throw Error();feed=data;source='live';}
-  catch {if(source==='live')source='stale';if(source!=='stale')try {const r=await fetch('/data/sync-status.json',{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.collections)||!Array.isArray(data.sessions))throw Error();feed=data;source='snapshot';}catch{source='unavailable';}}
+  try {feed=await live();source='live';}
+  catch {if(source==='live')source='stale';if(source!=='stale')try {const data=await json('/data/sync-status.json');if(!usable(data))throw Error();feed=data;source='snapshot';}catch{source='unavailable';}}
   render();
 }
 motion();render();refresh();setInterval(render,1000);setInterval(refresh,60000);

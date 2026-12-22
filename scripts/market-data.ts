@@ -46,8 +46,23 @@ async function main(): Promise<void> {
   if (result.unresolvedGaps > 0) process.exitCode = 2;
 }
 
-main().catch((error: unknown) => {
+/** Daily runs also leave one row in the private attempt log, so a run that never started is distinguishable from one that failed. */
+async function logAttempt(started: Date, failure: string | null): Promise<void> {
+  if (process.argv[2] !== "daily" || !process.env["SUPABASE_URL"]) return;
+  try {
+    const { failureReason, recordAttempt, scheduledFor } = await import("../src/market-data/collection-attempts");
+    const { supabaseAdmin } = await import("../src/integrations/supabase/client.server");
+    await recordAttempt(supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient, {
+      source: "daily", trigger: process.env["ASTR_TRIGGER"] || "manual", scheduled_for: scheduledFor(process.env["ASTR_SCHEDULE"], started),
+      started_at: started.toISOString(), finished_at: new Date().toISOString(), status: failure ? "failed" : "success", mode: "daily",
+      session_date: null, bars_received: null, bars_saved: null, failure_reason: failure ? failureReason(failure) : null,
+    });
+  } catch { console.warn("Collection attempt was not logged"); }
+}
+const started = new Date();
+main().then(() => logAttempt(started, process.exitCode === 2 ? "Unresolved gaps remain after the daily sync" : null)).catch(async (error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
   console.error(JSON.stringify({ verified: false, error: message }));
   process.exitCode = 1;
+  await logAttempt(started, message);
 });

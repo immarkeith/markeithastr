@@ -1,5 +1,5 @@
 import { describe,expect,it } from "vitest";
-import { ageIntraday,commitIntraday,consolidationBoundary,intradayCutoff,selectIntradayTickers,collectIntraday,requiresIntradayBackfill,toHourlyBars,type HoldingSnapshot,type IntradayRetentionStore } from "./intraday";
+import { ageIntraday,commitIntraday,consolidationBoundary,intradayCutoff,selectIntradayTickers,collectIntraday,auditCoverage,requiresIntradayBackfill,toHourlyBars,type HoldingSnapshot,type IntradayRetentionStore } from "./intraday";
 import type { AlpacaMarketDataClient } from "./alpaca";
 import { barKey,type IntradayBar,type IntradayTimeframe } from "./types";
 const now = new Date("2026-12-14T15:00:00Z");
@@ -38,6 +38,27 @@ describe("universal intraday",()=>{
   expect((await collectIntraday(client,{now:new Date("2026-12-14T22:00:00Z")})).mode).toBe("outside_regular_session");
   // The final bar of the day is only complete at the close, so runs shortly after it still collect.
   expect((await collectIntraday(client,{now:new Date("2026-12-14T21:15:00Z")})).sessionClosed).toBe(true);
+ });
+ it("re-pulls the whole finished session after the close without re-scoring stocks",async()=>{
+  const windows:string[]=[];
+  const client={getCalendar:async()=>[{date:"2026-12-11",open:"09:30",close:"16:00"},{date:"2026-12-14",open:"09:30",close:"16:00"}],getIntradayBars:async(_t:string[],_f:string,start:string,end:string)=>{windows.push(`${start}|${end}`);return [bar,{...bar,ticker:"ZZZ",volume:9e9},{...bar,bar_time:"2026-12-14T20:45:00Z"},{...bar,bar_time:"2026-12-14T21:00:00Z"}];}} as unknown as AlpacaMarketDataClient;
+  const universe=[{ticker:"ZZZ",as_of:"2026-12-11",baseline:{prevClose:1,avgVolume20:1,avgDollarVolume20:1,high63:1,close63:1,sma50:1,close5:1,marketRet63:0},retained:false,automatic:false,reasons:[],first_qualified:null,last_qualified:null}];
+  const result=await collectIntraday(client,{now:new Date("2026-12-14T22:30:00Z"),audit:true,universe});
+  expect(result.mode).toBe("completed_interval_collection");expect(result.sessionDate).toBe("2026-12-14");
+  expect(windows).toEqual(["2026-12-14T14:30:00.000Z|2026-12-14T21:00:00.000Z"]);
+  expect(result.bars.map((b)=>b.bar_time).sort()).toEqual(["2026-12-14T14:30:00.000Z","2026-12-14T14:30:00.000Z","2026-12-14T20:45:00.000Z"]);
+  expect(result.qualified.has("ZZZ")).toBe(false);
+  await expect(collectIntraday(client,{now:new Date("2026-12-14T22:30:00Z"),audit:true,backfill:true})).rejects.toThrow("cannot run together");
+ });
+ it("requires all 26 intervals and every retained bar stored before a day is complete",()=>{
+  const open="2026-12-14T14:30:00.000Z",close="2026-12-14T21:00:00.000Z";
+  const day=Array.from({length:26},(_,i)=>({...bar,bar_time:new Date(Date.parse(open)+i*900000).toISOString()}));
+  const stored=new Set(day.map((b)=>`SPY|${b.bar_time}`));
+  expect(auditCoverage(open,close,day,day,stored)).toMatchObject({expectedIntervals:26,coveredIntervals:26,unsavedBars:0,complete:true});
+  expect(auditCoverage(open,close,day.slice(1),day.slice(1),stored)).toMatchObject({coveredIntervals:25,missingIntervals:[open],complete:false});
+  stored.delete(`SPY|${day[5]!.bar_time}`);
+  expect(auditCoverage(open,close,day,day,stored)).toMatchObject({coveredIntervals:26,unsavedBars:1,complete:false});
+  expect(auditCoverage("2026-12-24T14:30:00.000Z","2026-12-24T18:00:00.000Z",[],[],new Set()).expectedIntervals).toBe(14);
  });
  it("keeps collecting the market ETFs when the holdings list is out of date",async()=>{
   const client={getCalendar:async()=>[{date:"2026-12-11",open:"09:30",close:"16:00"},{date:"2026-12-14",open:"09:30",close:"16:00"}],getIntradayBars:async()=>[bar]} as unknown as AlpacaMarketDataClient;

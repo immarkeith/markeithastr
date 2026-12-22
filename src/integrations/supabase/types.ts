@@ -549,6 +549,52 @@ export type Database = {
         }
         Relationships: []
       }
+      collection_attempts: {
+        Row: {
+          bars_received: number | null
+          bars_saved: number | null
+          failure_reason: string | null
+          finished_at: string
+          id: number
+          mode: string | null
+          scheduled_for: string | null
+          session_date: string | null
+          source: string
+          started_at: string
+          status: string
+          trigger: string
+        }
+        ComputedFields: never
+        Insert: {
+          bars_received?: number | null
+          bars_saved?: number | null
+          failure_reason?: string | null
+          finished_at?: string
+          id?: never
+          mode?: string | null
+          scheduled_for?: string | null
+          session_date?: string | null
+          source: string
+          started_at: string
+          status: string
+          trigger?: string
+        }
+        Update: {
+          bars_received?: number | null
+          bars_saved?: number | null
+          failure_reason?: string | null
+          finished_at?: string
+          id?: never
+          mode?: string | null
+          scheduled_for?: string | null
+          session_date?: string | null
+          source?: string
+          started_at?: string
+          status?: string
+          trigger?: string
+        }
+        Relationships: []
+      }
       collection_status: {
         Row: {
           bars_pulled: number | null
