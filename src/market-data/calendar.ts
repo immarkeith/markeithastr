@@ -1,4 +1,4 @@
-import { MARKET_TIME_ZONE, type MarketSession } from "./types";
+import { MARKET_TIME_ZONE, type MarketSession } from "./types.js";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^(\d{2}):(\d{2})$/;

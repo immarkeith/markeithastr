@@ -1,7 +1,7 @@
 import { describe,expect,it } from "vitest";
-import { recoverDailyBar } from "./recovery";
-import type { AlpacaMarketDataClient } from "./alpaca";
-import type { DailyBar,GapRecord } from "./types";
+import { recoverDailyBar } from "./recovery.js";
+import type { AlpacaMarketDataClient } from "./alpaca.js";
+import type { DailyBar,GapRecord } from "./types.js";
 const bar:DailyBar={ticker:"SPY",bar_date:"2026-12-11",open:10,high:12,low:9,close:11,volume:100};
 const now=new Date("2026-12-14T15:00:00Z");
 function setup(existing:DailyBar[]=[],bars:DailyBar[]=[]){let requests=0;const saved:DailyBar[]=[];const gaps:GapRecord[]=[];return {history:{getBars:async()=>existing},store:{upsertBars:async(b:DailyBar[])=>{saved.push(...b);},upsertGaps:async(g:GapRecord[])=>{gaps.push(...g);}},client:{getCalendar:async()=>[{date:bar.bar_date,open:"09:30",close:"16:00"}],getDailyBars:async()=>{requests++;return bars;}} as unknown as AlpacaMarketDataClient,saved,gaps,requests:()=>requests};}

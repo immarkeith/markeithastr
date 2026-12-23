@@ -1,9 +1,9 @@
-import type { DailyBar, GapRecord } from "./types";
-import type { MarketDataStore } from "./store";
-import type { UnifiedHistory } from "./history";
-import { addUtcDays, completedSessions } from "./calendar";
-import type { AlpacaMarketDataClient } from "./alpaca";
-import { validateBar } from "./bar-csv";
+import type { DailyBar, GapRecord } from "./types.js";
+import type { MarketDataStore } from "./store.js";
+import type { UnifiedHistory } from "./history.js";
+import { addUtcDays, completedSessions } from "./calendar.js";
+import type { AlpacaMarketDataClient } from "./alpaca.js";
+import { validateBar } from "./bar-csv.js";
 export interface AlternativeDailySource { name: string; getBar(ticker: string, date: string): Promise<DailyBar | null> }
 /** Exact-date recovery: consult the unified view first; never equate no IEX trade with no exchange trading. */
 export async function recoverDailyBar(history: Pick<UnifiedHistory,"getBars">, store: Pick<MarketDataStore,"upsertBars"|"upsertGaps">,

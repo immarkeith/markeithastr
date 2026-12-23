@@ -1,7 +1,7 @@
-import { supabaseAdmin } from "../integrations/supabase/client.server";
-import { chunks } from "./gaps";
-import type { IntradayRetentionStore } from "./intraday";
-import { barKey, type IntradayBar, type IntradayTimeframe } from "./types";
+import { supabaseAdmin } from "../integrations/supabase/client.server.js";
+import { chunks } from "./gaps.js";
+import type { IntradayRetentionStore } from "./intraday.js";
+import { barKey, type IntradayBar, type IntradayTimeframe } from "./types.js";
 const tableFor = (timeframe: IntradayTimeframe) => timeframe === "15Min" ? "intraday_bars_15m" as const : timeframe === "5Min" ? "intraday_bars_5m" as const : "intraday_bars_1h" as const;
 const key = (b: IntradayBar) => `${b.ticker}\u0000${new Date(b.bar_time).toISOString()}`;
 const same = (a: IntradayBar, b: IntradayBar) => a.open === b.open && a.high === b.high && a.low === b.low && a.close === b.close && a.volume === b.volume;

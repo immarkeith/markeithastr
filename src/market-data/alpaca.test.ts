@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AlpacaMarketDataClient } from "./alpaca";
+import { AlpacaMarketDataClient } from "./alpaca.js";
 
 describe("Alpaca market bars", () => {
   it("pulls raw IEX five-minute bars with exact UTC timestamps", async () => {

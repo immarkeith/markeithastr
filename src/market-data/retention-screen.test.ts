@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RETENTION_RULES, baselineAt, dayStates, emptyBaseline, estimateDetailBytes, screenReasons, updateRetention, waterfall, type ScreenBaseline, type ScreenGroup, type UniverseRow } from "./retention-screen";
+import { RETENTION_RULES, baselineAt, dayStates, emptyBaseline, estimateDetailBytes, screenReasons, updateRetention, waterfall, type ScreenBaseline, type ScreenGroup, type UniverseRow } from "./retention-screen.js";
 
 const base: ScreenBaseline = { prevClose: 50, avgVolume20: 100_000, avgDollarVolume20: 5_000_000, high63: 52, close63: 45, sma50: 48, close5: 49, marketRet63: 5 };
 const flat = { open: 50, high: 50.2, low: 49.8, price: 50, volume: 20_000 };

@@ -4,7 +4,7 @@ import type {
   GapRecord,
   RunSummary,
   TickerRange,
-} from "./types";
+} from "./types.js";
 
 export type RunStatus = "running" | "completed" | "completed_with_gaps" | "failed";
 

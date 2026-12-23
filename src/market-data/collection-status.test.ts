@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { recordCollection, canPublishIntradayStatus } from './collection-status';
-import type { supabaseAdmin } from '../integrations/supabase/client.server';
-import type { AlpacaMarketDataClient } from './alpaca';
+import { recordCollection, canPublishIntradayStatus } from './collection-status.js';
+import type { supabaseAdmin } from '../integrations/supabase/client.server.js';
+import type { AlpacaMarketDataClient } from './alpaca.js';
 describe('successful collection summaries',()=>{
  it('records actual completion and deduplicated session counts without summing overlapping runs',async()=>{
   const upsert=vi.fn().mockResolvedValue({error:null});

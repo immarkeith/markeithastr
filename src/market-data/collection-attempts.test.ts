@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { failureReason, missedPulls, recordAttempt, scheduledFor, type CollectionAttempt } from "./collection-attempts";
+import { failureReason, missedPulls, recordAttempt, scheduledFor, type CollectionAttempt } from "./collection-attempts.js";
 
 const session = { date: "2026-12-22", open: "09:30", close: "16:00" };
 const attempt: CollectionAttempt = { source: "intraday", trigger: "schedule", scheduled_for: "2026-12-22T14:47:00.000Z", started_at: "2026-12-22T14:52:10.000Z", finished_at: "2026-12-22T14:53:00.000Z",

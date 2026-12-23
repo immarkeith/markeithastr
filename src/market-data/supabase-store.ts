@@ -1,8 +1,8 @@
-import { supabaseAdmin } from "../integrations/supabase/client.server";
-import type { Json } from "../integrations/supabase/types";
-import { chunks } from "./gaps";
-import { sameBar } from "./bar-csv";
-import type { MarketDataStore, RunStatus } from "./store";
+import { supabaseAdmin } from "../integrations/supabase/client.server.js";
+import type { Json } from "../integrations/supabase/types.js";
+import { chunks } from "./gaps.js";
+import { sameBar } from "./bar-csv.js";
+import type { MarketDataStore, RunStatus } from "./store.js";
 import {
   barKey,
   type Baseline,
@@ -10,7 +10,7 @@ import {
   type GapRecord,
   type RunSummary,
   type TickerRange,
-} from "./types";
+} from "./types.js";
 
 type AdminClient = typeof supabaseAdmin;
 
@@ -139,8 +139,8 @@ export class SupabaseMarketDataStore implements MarketDataStore {
       .eq("id", id);
     if (error) throw new Error(`Could not finish market-data audit: ${error.message}`);
     if (status === "completed" && summary.mode === "daily" && summary.barsReceived > 0) {
-      const { recordCollection } = await import("./collection-status");
-      const { AlpacaMarketDataClient } = await import("./alpaca");
+      const { recordCollection } = await import("./collection-status.js");
+      const { AlpacaMarketDataClient } = await import("./alpaca.js");
       const keyId = process.env["ALPACA_LIVE_KEY_ID"], secretKey = process.env["ALPACA_LIVE_SECRET_KEY"];
       if (!keyId || !secretKey) { console.warn("Data saved; calendar credentials missing for banner telemetry"); return; }
       try { await recordCollection(this.db, new AlpacaMarketDataClient({ keyId, secretKey,

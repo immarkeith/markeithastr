@@ -1,7 +1,7 @@
 import { describe,expect,it } from "vitest";
-import { SupabaseMarketDataStore } from "./supabase-store";
-import type { supabaseAdmin } from "../integrations/supabase/client.server";
-import type { DailyBar } from "./types";
+import { SupabaseMarketDataStore } from "./supabase-store.js";
+import type { supabaseAdmin } from "../integrations/supabase/client.server.js";
+import type { DailyBar } from "./types.js";
 const bar:DailyBar={ticker:"SPY",bar_date:"2026-12-11",open:10,high:12,low:9,close:11,volume:100};
 function fixture(rows:DailyBar[],databaseBytes=100){
  let writes=0;

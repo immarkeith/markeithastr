@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { assertDateString } from "./calendar";
+import { assertDateString } from "./calendar.js";
 
 /** Sessions the owner has not yet approved for collection. Automatic runs skip them; an explicit --start/--end run is the approval. */
 export interface CollectionHold { start: string; end: string; reason: string }

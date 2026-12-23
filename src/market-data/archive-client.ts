@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { open as openZip } from "yauzl";
-import { eachBarCsv } from "./bar-csv";
-import type { ArchiveSpec } from "./archive-registry";
-import type { TickerRange } from "./types";
+import { eachBarCsv } from "./bar-csv.js";
+import type { ArchiveSpec } from "./archive-registry.js";
+import type { TickerRange } from "./types.js";
 
 export interface VerifiedArchive { spec: ArchiveSpec; csvPath: string; ranges: TickerRange[]; source: "verified_cache" | "google_drive" }
 export async function sha256File(path: string): Promise<string> {

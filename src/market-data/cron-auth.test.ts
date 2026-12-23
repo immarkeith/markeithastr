@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAuthorizedCron } from "./cron-auth";
+import { isAuthorizedCron } from "./cron-auth.js";
 
 describe("isAuthorizedCron", () => {
   it("accepts the exact bearer secret", () => expect(isAuthorizedCron("Bearer s3cret", "s3cret")).toBe(true));

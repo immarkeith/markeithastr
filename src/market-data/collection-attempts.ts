@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { easternDateTimeToUtc } from "./calendar";
-import type { MarketSession } from "./types";
+import { easternDateTimeToUtc } from "./calendar.js";
+import type { MarketSession } from "./types.js";
 
 export type AttemptSource = "intraday" | "audit" | "daily";
 export type AttemptStatus = "success" | "failed" | "skipped";

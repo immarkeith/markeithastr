@@ -4,7 +4,7 @@ import {
   completedSessions,
   easternDate,
   easternDateTimeToUtc,
-} from "./calendar";
+} from "./calendar.js";
 
 describe("exchange session timing", () => {
   it("handles Eastern daylight-saving and standard-time closes correctly", () => {

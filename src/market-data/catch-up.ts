@@ -1,15 +1,15 @@
-import type { AlpacaMarketDataClient } from "./alpaca";
-import { addUtcDays, assertDateString, completedSessions, easternDate } from "./calendar";
-import { isHeld, type CollectionHold } from "./collection-holds";
-import { chunks, expectedCoverage, missingKeys, splitBarKey } from "./gaps";
-import type { MarketDataStore } from "./store";
+import type { AlpacaMarketDataClient } from "./alpaca.js";
+import { addUtcDays, assertDateString, completedSessions, easternDate } from "./calendar.js";
+import { isHeld, type CollectionHold } from "./collection-holds.js";
+import { chunks, expectedCoverage, missingKeys, splitBarKey } from "./gaps.js";
+import type { MarketDataStore } from "./store.js";
 import {
   barKey,
   type CatchUpResult,
   type DailyBar,
   type GapRecord,
   type RunSummary,
-} from "./types";
+} from "./types.js";
 
 export interface CatchUpOptions {
   now?: Date;

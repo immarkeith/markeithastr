@@ -1,7 +1,7 @@
-import { supabaseAdmin } from "../integrations/supabase/client.server";
-import type { DeltaReader } from "./history";
-import type { DailyBar } from "./types";
-import { chunks } from "./gaps";
+import { supabaseAdmin } from "../integrations/supabase/client.server.js";
+import type { DeltaReader } from "./history.js";
+import type { DailyBar } from "./types.js";
+import { chunks } from "./gaps.js";
 export class SupabaseDailyDeltaReader implements DeltaReader {
   constructor(private readonly db: typeof supabaseAdmin = supabaseAdmin) {}
   async eachBar(endDate: string, visit: (bar: DailyBar) => void, tickers?: string[]): Promise<void> {

@@ -1,11 +1,10 @@
-// Vercel serverless function: secured post-close daily-bar sync.
+// Vercel serverless function: the independent after-close backup trigger. GitHub Actions stays the primary collector.
 // Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.
-import { AlpacaMarketDataClient } from "../../src/market-data/alpaca";
-import { runCatchUp } from "../../src/market-data/catch-up";
-import { loadCollectionHolds } from "../../src/market-data/collection-holds";
-import { openHistory, archiveAwareStore } from "../../src/market-data/history";
-import { isAuthorizedCron } from "../../src/market-data/cron-auth";
-import { SupabaseMarketDataStore } from "../../src/market-data/supabase-store";
+// Every step only adds what is missing (bars are keyed by stock and time), so running after or alongside GitHub creates no duplicates.
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { AlpacaMarketDataClient } from "../../src/market-data/alpaca.js";
+import { runBackup } from "../../src/market-data/backup-run.js";
+import { isAuthorizedCron } from "../../src/market-data/cron-auth.js";
 
 export const config = { maxDuration: 300 };
 
@@ -17,25 +16,12 @@ export async function GET(request: Request): Promise<Response> {
   const secretKey = process.env["ALPACA_LIVE_SECRET_KEY"];
   if (!keyId || !secretKey) return Response.json({ error: "Alpaca credentials missing" }, { status: 500 });
   try {
-    const client = new AlpacaMarketDataClient({
-      keyId,
-      secretKey,
-      tradingBaseUrl: process.env["ALPACA_LIVE_ENDPOINT"] ?? "https://api.alpaca.markets",
-    });
-    const history = await openHistory({ includeDatabase: false });
-    const result = await runCatchUp(client, archiveAwareStore(new SupabaseMarketDataStore(), history), { mode: "daily", archiveLastDate: history.lastDate, approvalHolds: await loadCollectionHolds() });
-    const status = result.unresolvedGaps > 0 ? 207 : 200;
-    return Response.json({
-      runId: result.runId,
-      sessions: result.expectedSessions,
-      newBars: result.newBars,
-      verifiedNoBar: result.verifiedNoBar,
-      unresolvedGaps: result.unresolvedGaps,
-      totalRows: result.after.row_count,
-      lastDate: result.after.last_date,
-    }, { status });
+    const client = new AlpacaMarketDataClient({ keyId, secretKey, tradingBaseUrl: process.env["ALPACA_LIVE_ENDPOINT"] ?? "https://api.alpaca.markets" });
+    const { supabaseAdmin } = await import("../../src/integrations/supabase/client.server.js");
+    const result = await runBackup(client, supabaseAdmin as unknown as SupabaseClient, { now: new Date(), trigger: "vercel-cron", deadlineMs: 240_000 });
+    return Response.json(result, { status: result.ok ? 200 : 207, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("daily sync failed", error);
-    return Response.json({ error: "Daily sync failed" }, { status: 500 });
+    console.error("backup run failed", error instanceof Error ? error.message : "unknown");
+    return Response.json({ error: "Backup run failed" }, { status: 500 });
   }
 }

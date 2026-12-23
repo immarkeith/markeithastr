@@ -1,8 +1,8 @@
-import { easternDate, easternDateTimeToUtc, completedSessions, addUtcDays } from "./calendar";
-import type { AlpacaMarketDataClient } from "./alpaca";
-import { chunks } from "./gaps";
-import { barKey, type IntradayBar, type IntradayTimeframe } from "./types";
-import { dayStates, screenReasons, RETENTION_RULES, type RetentionRules, type ScreenGroup, type UniverseRow } from "./retention-screen";
+import { easternDate, easternDateTimeToUtc, completedSessions, addUtcDays } from "./calendar.js";
+import type { AlpacaMarketDataClient } from "./alpaca.js";
+import { chunks } from "./gaps.js";
+import { barKey, type IntradayBar, type IntradayTimeframe } from "./types.js";
+import { dayStates, screenReasons, RETENTION_RULES, type RetentionRules, type ScreenGroup, type UniverseRow } from "./retention-screen.js";
 
 export interface HoldingSnapshot { researcher: string; runKey: string; asOf: string; holdings: Array<{ ticker: string; entryDate: string; exitDate: string | null; status: "open" | "closed" | "unresolved" }> }
 export const CORE_MARKET_TICKERS = ["SPY", "QQQ", "DIA"];
@@ -45,7 +45,9 @@ export function requiresIntradayBackfill(latest5m: string | null, completedDate:
 
 export interface IntradayPlan { now: Date;
   /** After-close check: re-pull the whole latest completed session and fill anything missing. Never re-scores stocks. */
-  audit?: boolean; snapshots?: HoldingSnapshot[]; monitoredTickers?: string[]; backfill?: boolean; fallbackToCore?: boolean;
+  audit?: boolean;
+  /** With the after-close check only: a specific completed session (YYYY-MM-DD) instead of the latest one. */
+  session?: string; snapshots?: HoldingSnapshot[]; monitoredTickers?: string[]; backfill?: boolean; fallbackToCore?: boolean;
   /** Whole-market screening rows. Every listed stock is scanned at every run, whatever it scored earlier. */
   universe?: UniverseRow[];
   /** Owner-guaranteed names (BYOB, Sports, tracked brands): kept without any score. */
@@ -57,7 +59,9 @@ export interface IntradayPlan { now: Date;
 export async function collectIntraday(client: AlpacaMarketDataClient, plan: IntradayPlan) {
   const now = plan.now, today = easternDate(now);
   const sessions = await client.getCalendar(addUtcDays(today, -14), today);
-  const session = plan.audit ? completedSessions(sessions, now).at(-1) : sessions.find((s) => s.date === today);
+  if (plan.session && !plan.audit) throw new Error("A specific session can only be requested with the after-close check");
+  const done = completedSessions(sessions, now);
+  const session = plan.audit ? (plan.session ? done.find((s) => s.date === plan.session) : done.at(-1)) : sessions.find((s) => s.date === today);
   const open = session ? easternDateTimeToUtc(session.date, session.open) : null, close = session ? easternDateTimeToUtc(session.date, session.close) : null;
   const inWindow = Boolean(open && close && now >= open && now.getTime() <= close.getTime() + POST_CLOSE_MS);
   const empty = { sessionOpen: null as string | null, sessionClose: null as string | null, bars: [] as IntradayBar[], tickers: [] as string[], asOf: null as string | null, holdingsWarning: null as string | null, qualified: new Map<string, ScreenGroup[]>(), sessionClosed: false, sessionDate: null as string | null };

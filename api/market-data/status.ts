@@ -1,8 +1,8 @@
 // Owner-controlled Vercel read-only endpoint. No credentials or private rows leave this handler.
 import { createClient } from '@supabase/supabase-js';
-import { AlpacaMarketDataClient } from '../../src/market-data/alpaca';
-import { calendarForBanner, readCollectionStatus } from '../../src/market-data/collection-status';
-import type { supabaseAdmin } from '../../src/integrations/supabase/client.server';
+import { AlpacaMarketDataClient } from '../../src/market-data/alpaca.js';
+import { calendarForBanner, readCollectionStatus } from '../../src/market-data/collection-status.js';
+import type { supabaseAdmin } from '../../src/integrations/supabase/client.server.js';
 
 export async function GET(): Promise<Response> {
   const url = process.env['SUPABASE_URL'] || process.env['NEXT_PUBLIC_SUPABASE_URL'];

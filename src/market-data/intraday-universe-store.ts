@@ -1,6 +1,6 @@
-import { supabaseAdmin } from "../integrations/supabase/client.server";
-import { chunks } from "./gaps";
-import { emptyBaseline, type ScreenBaseline, type UniverseRow } from "./retention-screen";
+import { supabaseAdmin } from "../integrations/supabase/client.server.js";
+import { chunks } from "./gaps.js";
+import { emptyBaseline, type ScreenBaseline, type UniverseRow } from "./retention-screen.js";
 
 /** Service-only access to the whole-market screening baselines and the fifteen-minute retention list. */
 export class IntradayUniverseStore {

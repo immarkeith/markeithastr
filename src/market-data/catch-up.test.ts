@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { AlpacaMarketDataClient } from "./alpaca";
-import { runCatchUp } from "./catch-up";
-import type { MarketDataStore, RunStatus } from "./store";
+import type { AlpacaMarketDataClient } from "./alpaca.js";
+import { runCatchUp } from "./catch-up.js";
+import type { MarketDataStore, RunStatus } from "./store.js";
 import {
   barKey,
   type Baseline,
   type DailyBar,
   type GapRecord,
   type RunSummary,
-} from "./types";
+} from "./types.js";
 
 class FakeStore implements MarketDataStore {
   readonly bars = new Map<string, DailyBar>();

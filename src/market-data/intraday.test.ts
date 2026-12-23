@@ -1,7 +1,7 @@
 import { describe,expect,it } from "vitest";
-import { ageIntraday,commitIntraday,consolidationBoundary,intradayCutoff,selectIntradayTickers,collectIntraday,auditCoverage,requiresIntradayBackfill,toHourlyBars,type HoldingSnapshot,type IntradayRetentionStore } from "./intraday";
-import type { AlpacaMarketDataClient } from "./alpaca";
-import { barKey,type IntradayBar,type IntradayTimeframe } from "./types";
+import { ageIntraday,commitIntraday,consolidationBoundary,intradayCutoff,selectIntradayTickers,collectIntraday,auditCoverage,requiresIntradayBackfill,toHourlyBars,type HoldingSnapshot,type IntradayRetentionStore } from "./intraday.js";
+import type { AlpacaMarketDataClient } from "./alpaca.js";
+import { barKey,type IntradayBar,type IntradayTimeframe } from "./types.js";
 const now = new Date("2026-12-14T15:00:00Z");
 const bar:IntradayBar={ticker:"SPY",bar_time:"2026-12-14T14:30:00Z",open:10,high:11,low:9,close:10,volume:5};
 const source=(researcher:string,ticker:string):HoldingSnapshot=>({researcher,runKey:`${researcher}:run-1`,asOf:"2026-12-11",holdings:[{ticker,entryDate:"2026-12-10",exitDate:null,status:"open"}]});
@@ -38,6 +38,14 @@ describe("universal intraday",()=>{
   expect((await collectIntraday(client,{now:new Date("2026-12-14T22:00:00Z")})).mode).toBe("outside_regular_session");
   // The final bar of the day is only complete at the close, so runs shortly after it still collect.
   expect((await collectIntraday(client,{now:new Date("2026-12-14T21:15:00Z")})).sessionClosed).toBe(true);
+ });
+ it("checks a named earlier session instead of the latest, and only with the after-close check",async()=>{
+  const windows:string[]=[];
+  const client={getCalendar:async()=>[{date:"2026-12-11",open:"09:30",close:"16:00"},{date:"2026-12-14",open:"09:30",close:"16:00"}],getIntradayBars:async(_t:string[],_f:string,start:string,end:string)=>{windows.push(`${start}|${end}`);return [];}} as unknown as AlpacaMarketDataClient;
+  const result=await collectIntraday(client,{now:new Date("2026-12-14T22:30:00Z"),audit:true,session:"2026-12-11"});
+  expect(result.sessionDate).toBe("2026-12-11");expect(windows[0]).toBe("2026-12-11T14:30:00.000Z|2026-12-11T21:00:00.000Z");
+  await expect(collectIntraday(client,{now:new Date("2026-12-14T22:30:00Z"),audit:true,session:"2026-12-12"})).rejects.toThrow("No completed session");
+  await expect(collectIntraday(client,{now:new Date("2026-12-14T22:30:00Z"),session:"2026-12-11"})).rejects.toThrow("only be requested");
  });
  it("re-pulls the whole finished session after the close without re-scoring stocks",async()=>{
   const windows:string[]=[];

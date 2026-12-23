@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { assertDateString } from "./calendar";
+import { assertDateString } from "./calendar.js";
 export interface ArchiveSpec {
   id: string; driveFileId: string; zipSha256: string; csvName: string; csvSha256: string;
   rowCount: number; tickerCount: number; firstDate: string; lastDate: string;

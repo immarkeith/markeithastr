@@ -1,8 +1,8 @@
-import { eachBarCsv, sameBar, validateBar } from "./bar-csv";
-import { retrieveArchives, type VerifiedArchive } from "./archive-client";
-import { loadArchiveRegistry } from "./archive-registry";
-import { barKey, type DailyBar, type TickerRange } from "./types";
-import type { MarketDataStore } from "./store";
+import { eachBarCsv, sameBar, validateBar } from "./bar-csv.js";
+import { retrieveArchives, type VerifiedArchive } from "./archive-client.js";
+import { loadArchiveRegistry } from "./archive-registry.js";
+import { barKey, type DailyBar, type TickerRange } from "./types.js";
+import type { MarketDataStore } from "./store.js";
 
 export interface DeltaReader { eachBar(endDate: string, visit: (bar: DailyBar) => void, tickers?: string[]): Promise<void> }
 /** Archives are mandatory; delta rows supplement them but never replace failed archive retrieval. */
@@ -50,7 +50,7 @@ export async function openHistory(options: { includeDatabase?: boolean; refresh?
     ...(options.refresh ? { refresh: true } : {}), ...(options.cacheDir ? { cacheDir: options.cacheDir } : {}),
   });
   if (options.includeDatabase === false) return new UnifiedHistory(archives);
-  const { SupabaseDailyDeltaReader } = await import("./history-store");
+  const { SupabaseDailyDeltaReader } = await import("./history-store.js");
   return new UnifiedHistory(archives, new SupabaseDailyDeltaReader());
 }
 export function archiveAwareStore(store: MarketDataStore, history: UnifiedHistory): MarketDataStore {

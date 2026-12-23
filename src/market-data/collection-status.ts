@@ -1,7 +1,7 @@
-import type { AlpacaMarketDataClient } from './alpaca';
-import { addUtcDays, easternDate } from './calendar';
-import type { supabaseAdmin } from '../integrations/supabase/client.server';
-import type { MarketSession } from './types';
+import type { AlpacaMarketDataClient } from './alpaca.js';
+import { addUtcDays, easternDate } from './calendar.js';
+import type { supabaseAdmin } from '../integrations/supabase/client.server.js';
+import type { MarketSession } from './types.js';
 
 export interface CollectionSummary {
   source: 'intraday' | 'daily'; completed_at: string; session_date: string;

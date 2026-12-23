@@ -4,8 +4,8 @@ import { mkdtemp,writeFile,rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { ZipFile } from "yazl";
-import { retrieveArchive } from "./archive-client";
-import type { ArchiveSpec } from "./archive-registry";
+import { retrieveArchive } from "./archive-client.js";
+import type { ArchiveSpec } from "./archive-registry.js";
 async function zipFixture() {
   const csv=Buffer.from("ticker,bar_date,open,high,low,close,volume\nSPY,2026-12-08,10,12,9,11,100\n");
   const z=new ZipFile();z.addBuffer(csv,"bars.csv");z.end();const parts:Buffer[]=[];for await(const part of z.outputStream)parts.push(part as Buffer);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chunks, expectedCoverage, missingKeys } from "./gaps";
-import { barKey } from "./types";
+import { chunks, expectedCoverage, missingKeys } from "./gaps.js";
+import { barKey } from "./types.js";
 
 describe("historical gap coverage", () => {
   const sessions = [

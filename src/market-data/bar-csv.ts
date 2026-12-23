@@ -1,7 +1,7 @@
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
-import { assertDateString } from "./calendar";
-import type { DailyBar } from "./types";
+import { assertDateString } from "./calendar.js";
+import type { DailyBar } from "./types.js";
 
 export const BAR_HEADER = "ticker,bar_date,open,high,low,close,volume";
 export function validateBar(row: DailyBar): DailyBar {

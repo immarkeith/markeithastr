@@ -2,10 +2,10 @@ import { describe,expect,it } from "vitest";
 import { mkdtemp,writeFile,rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { UnifiedHistory } from "./history";
-import { loadHistoryMarket,loadMarketCsv } from "../researchers/market";
-import type { VerifiedArchive } from "./archive-client";
-import { validateRegistry } from "./archive-registry";
+import { UnifiedHistory } from "./history.js";
+import { loadHistoryMarket,loadMarketCsv } from "../researchers/market.js";
+import type { VerifiedArchive } from "./archive-client.js";
+import { validateRegistry } from "./archive-registry.js";
 const header = "ticker,bar_date,open,high,low,close,volume\n";
 const row = { ticker:"SPY",bar_date:"2026-12-08",open:10,high:12,low:9,close:11,volume:100 };
 async function fixture(run:(path:string)=>Promise<void>) { const dir=await mkdtemp(join(tmpdir(),"astr-history-test-")); try { const path=join(dir,"bars.csv");await writeFile(path,header+"SPY,2026-12-08,10,12,9,11,100\n");await run(path); } finally { await rm(dir,{recursive:true,force:true}); } }

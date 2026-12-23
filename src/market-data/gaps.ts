@@ -1,4 +1,4 @@
-import { barKey, type MarketSession, type TickerRange } from "./types";
+import { barKey, type MarketSession, type TickerRange } from "./types.js";
 
 export interface ExpectedCoverage {
   keys: Set<string>;

@@ -1,4 +1,4 @@
-import type { IntradayBar } from "./types";
+import type { IntradayBar } from "./types.js";
 
 /**
  * Permissive "worth a second look" retention screen. It only decides which stocks keep fifteen-minute bars;
