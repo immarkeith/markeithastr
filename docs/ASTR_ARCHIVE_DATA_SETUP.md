@@ -128,3 +128,27 @@ Apply `drizzle/migrations/0029_collection_attempts.sql` to the **owner database*
 - **After-close completeness check.** The 5:30 PM ET daily workflow ends with `data:intraday -- --write --audit`, which runs even if an earlier step failed. It re-pulls the whole finished session, stores any missing bars for the retained list (existing bars untouched, nothing deleted, list and scores unchanged), reads the stored bars back and requires every fifteen-minute interval (26 on a regular day, 14 on an early close) to have provider bars and every retained provider bar to be stored. Otherwise the step fails and the attempt is logged as `failed`; absent prices are never synthesized. `bun run data:intraday -- --audit` without `--write` is a read-only preview.
 - **Direct live status.** If `/api/market-data/status` is unreachable, the page reads the public `collection_status` summary straight from the database named in `public/data/live-source.json` (`url` and `publishableKey` — the public key only; secret and service keys are refused). If those are left empty, the page falls back to the dated snapshot. The owner confirmed this is the same database connected to the editor, so it is filled in.
 - No extra GitHub schedules were added: more triggers on the same scheduler do not remove the dependency on it. The after-close check shares the daily workflow's existing trigger.
+
+## Fifteen-minute archive and 30-day working window (owner decision, December 24, 2026)
+
+This supersedes the 90-day database retention and the stored hourly copies described above.
+
+- **Database:** one rolling month (30 calendar days) of original fifteen-minute bars. Collection never deletes or consolidates anything.
+- **Saturday archive** (`.github/workflows/weekly-archive.yml`, `bun run data:archive-intraday -- --write`): every finished session not yet covered is written to an immutable ZIP per month part (`bars.csv` plus `qualifications.csv`), uploaded to the owner's Google Drive, downloaded again and verified (ZIP and CSV fingerprints, row count, stock count, first and last bar, bars per trading date), then recorded in `intraday_archives`.
+- **Cleanup:** only for a verified archive whose last trading date is entirely older than 30 days, whose Drive copy re-verifies, and whose database rows still match it date by date. The deleted count must equal the archived count. Anything else is reported as blocked and nothing is deleted.
+- **Late bars:** a session that gains bars after it was archived is archived again as a new file; the old file is marked superseded, never edited. A database holding fewer bars than a verified archive blocks both replacement and cleanup.
+- **Qualification times:** `intraday_qualifications` keeps the first time each stock qualified per session; recovered earlier bars never move it back.
+- **Storage warning:** one level, 350 MB of total database size. The after-close job then runs the same archive and cleanup early; the 30-day window is never shortened. Writes still stop at 430,000,000 bytes.
+- **Reading history:** `loadIntradayHistory` (`intraday-history.ts`) returns one deduplicated set for any range, downloading only the cleaned-up month parts the range overlaps (verified, cached). `graphBars` builds the view: fifteen-minute for the latest 90 days, hourly to one year, daily beyond. Neither is stored.
+- **Without Drive credentials** every run is a check only: packages are built and verified locally; nothing is uploaded, recorded or deleted.
+
+### One-time Google Drive setup (free)
+
+A service-account key does not work on a free personal Drive (service accounts have no storage of their own), so ASTR signs in as the owner:
+
+1. In Google Cloud Console create a project, enable the **Google Drive API**, and on the OAuth consent screen choose **External** and publish it (**In production**), so the sign-in does not expire weekly.
+2. Create an **OAuth client ID** of type *Web application* with the redirect address `https://developers.google.com/oauthplayground`.
+3. Open the OAuth Playground, tick **Use your own OAuth credentials** in its settings, enter the client ID and secret, authorise the scope `https://www.googleapis.com/auth/drive.file`, and exchange the code for a **refresh token**.
+4. Save three GitHub repository secrets: `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN`.
+
+ASTR then creates and uses its own Drive folder, "ASTR 15-minute archive". (`GDRIVE_SERVICE_ACCOUNT_KEY` with `GDRIVE_FOLDER_ID` is accepted only for a shared drive.)

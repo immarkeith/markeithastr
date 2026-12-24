@@ -1,24 +1,23 @@
 import { easternDate, easternDateTimeToUtc, completedSessions, addUtcDays } from "./calendar.js";
 import type { AlpacaMarketDataClient } from "./alpaca.js";
 import { chunks } from "./gaps.js";
-import { barKey, type IntradayBar, type IntradayTimeframe } from "./types.js";
+import type { IntradayBar, IntradayTimeframe } from "./types.js";
 import { dayStates, screenReasons, RETENTION_RULES, type RetentionRules, type ScreenGroup, type UniverseRow } from "./retention-screen.js";
 
 export interface HoldingSnapshot { researcher: string; runKey: string; asOf: string; holdings: Array<{ ticker: string; entryDate: string; exitDate: string | null; status: "open" | "closed" | "unresolved" }> }
 export const CORE_MARKET_TICKERS = ["SPY", "QQQ", "DIA"];
-export const DETAIL_RETENTION_DAYS = 90, HOURLY_RETENTION_DAYS = 365;
+/** The database keeps one rolling month of original fifteen-minute bars; older sessions live in verified Drive archives. */
+export const WORKING_WINDOW_DAYS = 30;
 /** Fifteen-minute bars are what ASTR pulls; five-minute bars are legacy rows from before the owner's schedule change and only age out. */
 export const DETAIL_TIMEFRAME: IntradayTimeframe = "15Min", DETAIL_TIMEFRAMES: IntradayTimeframe[] = ["5Min", "15Min"], DETAIL_MS = 900_000;
 /** Runs up to this long after the close still collect, so the final bar of the day and a full-day check are never skipped. */
 export const POST_CLOSE_MS = 45 * 60_000;
 const HOUR_MS = 3_600_000, DAY_MS = 86_400_000;
-/** Detailed bars live for 90 days; ageing is time-based, independent of market hours. */
+/** Start of the database working window; a backfill never reaches further back than this. */
 export function intradayCutoff(now: Date): Date {
   if (!Number.isFinite(now.getTime())) throw new Error("Invalid intraday clock");
-  return new Date(now.getTime() - DETAIL_RETENTION_DAYS * DAY_MS);
+  return new Date(now.getTime() - WORKING_WINDOW_DAYS * DAY_MS);
 }
-/** Only whole hour blocks age out: every block ending at or before this instant is fully 90 days old. */
-export function consolidationBoundary(now: Date): Date { return new Date(Math.floor(intradayCutoff(now).getTime() / HOUR_MS) * HOUR_MS); }
 /** Historical open trades are NOT current holdings; stale selected snapshots must fail rather than masquerade as live. */
 export function selectIntradayTickers(snapshots: HoldingSnapshot[], expectedAsOf: string, monitored?: string[]): string[] {
   const selected = new Set(monitored ?? CORE_MARKET_TICKERS), identities = new Set<string>();
@@ -53,7 +52,7 @@ export interface IntradayPlan { now: Date;
   /** Owner-guaranteed names (BYOB, Sports, tracked brands): kept without any score. */
   automatic?: Partial<Record<ScreenGroup, string[]>>; rules?: RetentionRules }
 /**
- * Only fifteen-minute bars are pulled; hourly bars are built later from stored bars as they age.
+ * Only fifteen-minute bars are pulled; hourly and daily views are built on demand and never stored.
  * Returns the whole scanned market for today plus who qualified; the caller stores only the retained list.
  */
 export async function collectIntraday(client: AlpacaMarketDataClient, plan: IntradayPlan) {
@@ -154,65 +153,25 @@ export function toHourlyBars(bars: IntradayBar[]): IntradayBar[] {
   }).sort((a, b) => a.bar_time.localeCompare(b.bar_time) || a.ticker.localeCompare(b.ticker));
 }
 
-export interface IntradayRetentionStore {
-  writeAndVerify(bars: IntradayBar[], timeframe: IntradayTimeframe): Promise<number>;
-  /** Every stored bar strictly before the instant. */
-  readBefore(timeframe: IntradayTimeframe, before: string): Promise<IntradayBar[]>;
-  /** Deletes [start, end) for the given tickers (all tickers when omitted); returns the deleted count. */
-  deleteRange(timeframe: IntradayTimeframe, start: string | null, end: string, tickers?: string[]): Promise<number>;
-  /** Keys (`barKey`) of permanent daily records that exist for these ticker/date pairs. */
-  dailyKeys(pairs: Array<{ ticker: string; date: string }>): Promise<Set<string>>;
+/** One bar per ticker and Eastern trading date, built only from stored detailed bars; bar_time is that date at 00:00 UTC. */
+export function toDailyBars(bars: IntradayBar[]): IntradayBar[] {
+  const days = new Map<string, IntradayBar[]>();
+  for (const bar of bars) {
+    const time = Date.parse(bar.bar_time);
+    if (!Number.isFinite(time)) throw new Error("Invalid stored intraday timestamp");
+    const key = `${bar.ticker}\u0000${easternDate(new Date(time))}`;
+    days.set(key, [...(days.get(key) ?? []), bar]);
+  }
+  return [...days.entries()].map(([key, day]) => {
+    const sorted = day.sort((a, b) => Date.parse(a.bar_time) - Date.parse(b.bar_time));
+    return { ticker: sorted[0]!.ticker, bar_time: `${key.split("\u0000")[1]}T00:00:00.000Z`, open: sorted[0]!.open,
+      high: Math.max(...sorted.map((b) => b.high)), low: Math.min(...sorted.map((b) => b.low)), close: sorted.at(-1)!.close,
+      volume: sorted.reduce((sum, b) => sum + b.volume, 0) };
+  }).sort((a, b) => a.bar_time.localeCompare(b.bar_time) || a.ticker.localeCompare(b.ticker));
 }
-export interface RetentionResult { boundary: string; consolidated: number; hourlyWritten: number; deletedDetail: number; yearCutoff: string; deleted1h: number; hourlyAwaitingDaily: number }
-/**
- * Progressive ageing. A detailed (fifteen- or legacy five-minute) bar is removed only after its whole hour block is 90 days old and the hourly bar
- * built from it has been written and read back. An hourly bar is removed only after its whole session is a year old
- * and its permanent daily record is confirmed. Daily bars are never touched and nothing is synthesized.
- */
-export async function ageIntraday(store: IntradayRetentionStore, now: Date): Promise<RetentionResult> {
-  const boundary = consolidationBoundary(now).toISOString();
-  let consolidated = 0, hourlyWritten = 0, deletedDetail = 0;
-  const expired = new Map<IntradayTimeframe, IntradayBar[]>();
-  for (const timeframe of DETAIL_TIMEFRAMES) expired.set(timeframe, await store.readBefore(timeframe, boundary));
-  const current = expired.get(DETAIL_TIMEFRAME) ?? [];
-  // A quarter-hour that already has a fifteen-minute bar ignores legacy five-minute bars for the same slot, so volume is never counted twice.
-  const slot = (bar: IntradayBar) => `${bar.ticker}\u0000${Math.floor(Date.parse(bar.bar_time) / DETAIL_MS)}`;
-  const covered = new Set(current.map(slot));
-  const sources = [...current, ...DETAIL_TIMEFRAMES.filter((t) => t !== DETAIL_TIMEFRAME).flatMap((t) => (expired.get(t) ?? []).filter((bar) => !covered.has(slot(bar))))];
-  if (sources.length) {
-    const hourly = toHourlyBars(sources);
-    hourlyWritten = await store.writeAndVerify(hourly, "1Hour");
-    if (hourlyWritten !== hourly.length) throw new Error("Hourly consolidation was not fully verified; detailed bars retained");
-    for (const timeframe of DETAIL_TIMEFRAMES) {
-      const rows = expired.get(timeframe) ?? [];
-      if (!rows.length) continue;
-      const deleted = await store.deleteRange(timeframe, null, boundary);
-      if (deleted !== rows.length) throw new Error("Detailed-bar deletion count differs from the consolidated count");
-      consolidated += rows.length; deletedDetail += deleted;
-    }
-  }
-  const yearCutoff = new Date(now.getTime() - HOURLY_RETENTION_DAYS * DAY_MS);
-  const old = await store.readBefore("1Hour", yearCutoff.toISOString());
-  const sessions = new Map<string, Set<string>>();
-  for (const bar of old) {
-    const date = easternDate(new Date(bar.bar_time));
-    // 16:00 Eastern is the latest possible regular close, so the whole trading day is a year old.
-    if (easternDateTimeToUtc(date, "16:00").getTime() > yearCutoff.getTime()) continue;
-    sessions.set(date, (sessions.get(date) ?? new Set()).add(bar.ticker));
-  }
-  const pairs = [...sessions].flatMap(([date, tickers]) => [...tickers].map((ticker) => ({ ticker, date })));
-  const confirmed = pairs.length ? await store.dailyKeys(pairs) : new Set<string>();
-  let deleted1h = 0, hourlyAwaitingDaily = 0;
-  for (const [date, tickers] of sessions) {
-    const ready = [...tickers].filter((ticker) => confirmed.has(barKey(ticker, date)));
-    hourlyAwaitingDaily += tickers.size - ready.length;
-    if (!ready.length) continue;
-    deleted1h += await store.deleteRange("1Hour", easternDateTimeToUtc(date, "00:00").toISOString(), easternDateTimeToUtc(addUtcDays(date, 1), "00:00").toISOString(), ready);
-  }
-  return { boundary, consolidated, hourlyWritten, deletedDetail, yearCutoff: yearCutoff.toISOString(), deleted1h, hourlyAwaitingDaily };
-}
-/** A failed write stops before ageing; ageing itself still runs with no new bars because it verifies its own replacements. */
-export async function commitIntraday(store: IntradayRetentionStore, bars: IntradayBar[], now: Date) {
-  const verified = await store.writeAndVerify(bars, DETAIL_TIMEFRAME);
-  return { verified, ...await ageIntraday(store, now) };
+
+export interface IntradayRetentionStore { writeAndVerify(bars: IntradayBar[], timeframe: IntradayTimeframe): Promise<number> }
+/** Collection only writes and reads back. Nothing is deleted here: removal belongs to the verified Drive archive (intraday-archive.ts). */
+export async function commitIntraday(store: IntradayRetentionStore, bars: IntradayBar[]) {
+  return { verified: await store.writeAndVerify(bars, DETAIL_TIMEFRAME) };
 }

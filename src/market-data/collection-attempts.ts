@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { easternDateTimeToUtc } from "./calendar.js";
 import type { MarketSession } from "./types.js";
 
-export type AttemptSource = "intraday" | "audit" | "daily";
+export type AttemptSource = "intraday" | "audit" | "daily" | "archive";
 export type AttemptStatus = "success" | "failed" | "skipped";
 export interface CollectionAttempt {
   source: AttemptSource; trigger: string; scheduled_for: string | null; started_at: string; finished_at: string;

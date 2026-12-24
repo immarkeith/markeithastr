@@ -1,20 +1,15 @@
 import { describe,expect,it } from "vitest";
-import { ageIntraday,commitIntraday,consolidationBoundary,intradayCutoff,selectIntradayTickers,collectIntraday,auditCoverage,requiresIntradayBackfill,toHourlyBars,type HoldingSnapshot,type IntradayRetentionStore } from "./intraday.js";
+import { commitIntraday,intradayCutoff,selectIntradayTickers,collectIntraday,auditCoverage,requiresIntradayBackfill,toHourlyBars,toDailyBars,type HoldingSnapshot,type IntradayRetentionStore } from "./intraday.js";
 import type { AlpacaMarketDataClient } from "./alpaca.js";
-import { barKey,type IntradayBar,type IntradayTimeframe } from "./types.js";
+import type { IntradayBar,IntradayTimeframe } from "./types.js";
 const now = new Date("2026-12-14T15:00:00Z");
 const bar:IntradayBar={ticker:"SPY",bar_time:"2026-12-14T14:30:00Z",open:10,high:11,low:9,close:10,volume:5};
 const source=(researcher:string,ticker:string):HoldingSnapshot=>({researcher,runKey:`${researcher}:run-1`,asOf:"2026-12-11",holdings:[{ticker,entryDate:"2026-12-10",exitDate:null,status:"open"}]});
 /** In-memory store with the same contract as the database store. */
-function memory(five:IntradayBar[]=[],hour:IntradayBar[]=[],daily:string[]=[]){
- const rows:Record<IntradayTimeframe,IntradayBar[]>={"5Min":[...five],"15Min":[],"1Hour":[...hour]};const log:string[]=[];
- const store:IntradayRetentionStore={
-  writeAndVerify:async(bars,t)=>{log.push(`write:${t}:${bars.length}`);for(const b of bars){rows[t]=rows[t].filter((r)=>!(r.ticker===b.ticker&&r.bar_time===b.bar_time));rows[t].push(b);}return bars.length;},
-  readBefore:async(t,before)=>rows[t].filter((r)=>r.bar_time<before),
-  deleteRange:async(t,start,end,tickers)=>{const keep=rows[t].filter((r)=>!(r.bar_time<end&&(!start||r.bar_time>=start)&&(!tickers||tickers.includes(r.ticker))));const n=rows[t].length-keep.length;rows[t]=keep;log.push(`delete:${t}:${n}`);return n;},
-  dailyKeys:async()=>new Set(daily),
- };
- return {store,rows,log};
+function memory(five:IntradayBar[]=[]){
+ const rows:Record<IntradayTimeframe,IntradayBar[]>={"5Min":[...five],"15Min":[],"1Hour":[]};
+ const store:IntradayRetentionStore={writeAndVerify:async(bars,t)=>{for(const b of bars){rows[t]=rows[t].filter((r)=>!(r.ticker===b.ticker&&r.bar_time===b.bar_time));rows[t].push(b);}return bars.length;}};
+ return {store,rows};
 }
 /** Twelve five-minute bars 13:00–13:55 on the given UTC day. */
 const hourOf=(day:string,ticker="SPY"):IntradayBar[]=>Array.from({length:12},(_,i)=>({ticker,bar_time:`${day}T13:${String(i*5).padStart(2,"0")}:00.000Z`,open:100+i,high:101+i,low:99+i,close:100.5+i,volume:10}));
@@ -24,11 +19,8 @@ describe("universal intraday",()=>{
   expect(selectIntradayTickers([s,source("byob","NKE")],"2026-12-11")).toEqual(["DIA","NKE","QQQ","SPY"]);
  });
  it("rejects stale historical open positions",()=>{expect(()=>selectIntradayTickers([source("sports","NKE")],"2026-12-14")).toThrow("Stale");});
- it("keeps five-minute bars for 90 days and ages only whole hours",()=>{
-  expect(intradayCutoff(now).toISOString()).toBe("2026-09-15T15:00:00.000Z");
-  expect(consolidationBoundary(new Date("2026-12-14T15:05:00Z")).toISOString()).toBe("2026-09-15T15:00:00.000Z");
-  expect(consolidationBoundary(new Date("2026-12-14T15:59:59Z")).toISOString()).toBe("2026-09-15T15:00:00.000Z");
-  expect(consolidationBoundary(new Date("2026-12-14T16:00:00Z")).toISOString()).toBe("2026-09-15T16:00:00.000Z");
+ it("keeps a 30-day working window in the database",()=>{
+  expect(intradayCutoff(now).toISOString()).toBe("2026-11-14T15:00:00.000Z");
  });
  it("pulls fifteen-minute bars only, within the actual exchange session",async()=>{
   const frames:string[]=[];
@@ -77,39 +69,21 @@ describe("universal intraday",()=>{
  });
 });
 
-describe("progressive ageing",()=>{
+describe("on-demand views and storage",()=>{
  it("builds one hourly bar from the twelve five-minute bars of an hour",()=>{
   expect(toHourlyBars(hourOf("2026-09-01"))).toEqual([{ticker:"SPY",bar_time:"2026-09-01T13:00:00.000Z",open:100,high:112,low:99,close:111.5,volume:120}]);
  });
- it("owner example: at 1:05, 90 days later, the 1:00 hour is not yet touched",async()=>{
+ it("builds one daily bar per Eastern trading date",()=>{
+  expect(toDailyBars([...hourOf("2026-09-01"),...hourOf("2026-09-02")])).toEqual([
+   {ticker:"SPY",bar_time:"2026-09-01T00:00:00.000Z",open:100,high:112,low:99,close:111.5,volume:120},
+   {ticker:"SPY",bar_time:"2026-09-02T00:00:00.000Z",open:100,high:112,low:99,close:111.5,volume:120}]);
+ });
+ it("collection never deletes or consolidates stored bars, however old they are",async()=>{
   const m=memory(hourOf("2026-09-01"));
-  const early=await ageIntraday(m.store,new Date("2026-11-30T13:05:00Z"));
-  expect(early.consolidated).toBe(0);expect(m.rows["5Min"]).toHaveLength(12);expect(m.rows["1Hour"]).toHaveLength(0);
-  await ageIntraday(m.store,new Date("2026-11-30T13:59:59Z"));expect(m.rows["5Min"]).toHaveLength(12);
-  const done=await ageIntraday(m.store,new Date("2026-11-30T14:00:00Z"));
-  expect(done).toMatchObject({consolidated:12,hourlyWritten:1,deletedDetail:12});
-  expect(m.rows["5Min"]).toHaveLength(0);expect(m.rows["1Hour"]).toEqual(toHourlyBars(hourOf("2026-09-01")));
-  expect(m.log).toEqual(["write:1Hour:1","delete:5Min:12"]);
- });
- it("keeps the five-minute bars when the hourly bar cannot be verified",async()=>{
-  const m=memory(hourOf("2026-09-01"));m.store.writeAndVerify=async()=>{throw new Error("readback mismatch");};
-  await expect(ageIntraday(m.store,new Date("2026-12-10T00:00:00Z"))).rejects.toThrow("readback mismatch");
-  expect(m.rows["5Min"]).toHaveLength(12);
- });
- it("ages with no new bars, and never ages after a failed write",async()=>{
-  const m=memory(hourOf("2026-09-01"));
-  expect(await commitIntraday(m.store,[],new Date("2026-12-10T00:00:00Z"))).toMatchObject({verified:0,deletedDetail:12});
-  const f=memory(hourOf("2026-09-01"));f.store.writeAndVerify=async()=>{throw new Error("failed");};
-  await expect(commitIntraday(f.store,[bar],new Date("2026-12-10T00:00:00Z"))).rejects.toThrow("failed");expect(f.rows["5Min"]).toHaveLength(12);
- });
- it("retires hourly bars at one year only for whole days with a confirmed daily record",async()=>{
-  const hours=(ticker:string):IntradayBar[]=>["14","15","20"].map((h)=>({ticker,bar_time:`2025-12-10T${h}:00:00.000Z`,open:1,high:2,low:1,close:2,volume:3}));
-  const m=memory([],[...hours("SPY"),...hours("QQQ")],[barKey("SPY","2025-12-10")]);
-  // 20:59 UTC on Dec 10, 2026: the 14:00 and 15:00 bars are a year old, the 4 PM Eastern close (21:00 UTC) is not.
-  expect((await ageIntraday(m.store,new Date("2026-12-10T20:59:00Z"))).deleted1h).toBe(0);
-  const result=await ageIntraday(m.store,new Date("2026-12-10T21:00:00Z"));
-  expect(result).toMatchObject({deleted1h:3,hourlyAwaitingDaily:1});
-  expect(m.rows["1Hour"].map((r)=>r.ticker)).toEqual(["QQQ","QQQ","QQQ"]);
+  expect(await commitIntraday(m.store,[bar])).toEqual({verified:1});
+  expect(m.rows["5Min"]).toHaveLength(12);expect(m.rows["1Hour"]).toHaveLength(0);expect(m.rows["15Min"]).toEqual([bar]);
+  const f=memory();f.store.writeAndVerify=async()=>{throw new Error("failed");};
+  await expect(commitIntraday(f.store,[bar])).rejects.toThrow("failed");
  });
 });
 
@@ -140,15 +114,5 @@ describe("whole-market fifteen-minute retention",()=>{
   const client={getCalendar:async()=>calendar,getIntradayBars:async(t:string[])=>{asked.push(...t);return [];}} as unknown as AlpacaMarketDataClient;
   await collectIntraday(client,{now,backfill:true,universe:[row("AAA",true),row("BBB")]});
   expect(asked).toEqual(["AAA","DIA","QQQ","SPY"]);
- });
- it("ages fifteen-minute and legacy five-minute bars without double-counting an hour that holds both",async()=>{
-  const quarter:IntradayBar[]=[0,15,30,45].map((m,i)=>({ticker:"NKE",bar_time:`2026-09-01T13:${String(m).padStart(2,"0")}:00.000Z`,open:50+i,high:51+i,low:49+i,close:50.5+i,volume:100}));
-  const m=memory(hourOf("2026-09-01"));m.rows["15Min"]=[...quarter];
-  expect(await ageIntraday(m.store,new Date("2026-12-10T00:00:00Z"))).toMatchObject({consolidated:16,hourlyWritten:2,deletedDetail:16});
-  expect(m.rows["1Hour"].find((r)=>r.ticker==="NKE")).toEqual({ticker:"NKE",bar_time:"2026-09-01T13:00:00.000Z",open:50,high:54,low:49,close:53.5,volume:400});
-  const clash=memory(hourOf("2026-09-01"));clash.rows["15Min"]=quarter.map((b)=>({...b,ticker:"SPY"}));
-  // Both resolutions in one hour: the fifteen-minute bars win, so volume is 400 and not 400 + 120.
-  expect(await ageIntraday(clash.store,new Date("2026-12-10T00:00:00Z"))).toMatchObject({consolidated:16,hourlyWritten:1,deletedDetail:16});
-  expect(clash.rows["1Hour"]).toEqual([{ticker:"SPY",bar_time:"2026-09-01T13:00:00.000Z",open:50,high:54,low:49,close:53.5,volume:400}]);
  });
 });

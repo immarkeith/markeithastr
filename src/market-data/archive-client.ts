@@ -37,7 +37,7 @@ async function verifyCsv(path: string, spec: ArchiveSpec): Promise<TickerRange[]
   if (count !== spec.rowCount || ranges.size !== spec.tickerCount || first !== spec.firstDate || last !== spec.lastDate) throw new Error("Archive coverage does not match registration");
   return [...ranges.values()];
 }
-async function extractCsv(zipPath: string, output: string, name: string): Promise<void> {
+export async function extractCsv(zipPath: string, output: string, name: string): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     openZip(zipPath, { lazyEntries: true }, (error, zip) => {
       if (error || !zip) { reject(error ?? new Error("Unreadable ZIP")); return; }

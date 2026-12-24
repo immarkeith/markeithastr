@@ -18,8 +18,8 @@ export const RETENTION_RULES = {
   version: "retention-screen-v1",
   /** A stock leaves the list only after this many days without requalifying; its stored bars are kept and age normally. */
   expireDays: 90,
-  /** Intraday tables at or above this size raise the owner's storage alert. */
-  warnBytes: 300_000_000,
+  /** A database at or above this size raises the owner's single storage alert and an early safe archive cleanup. */
+  warnBytes: 350_000_000,
   minPrice: 1,
   longTerm: { minScore: 28, minPrice: 3, minAvgVolume: 30_000, minHighProximity: 0.8, maxMarketLagPts: 15 },
   shortTerm: { minScore: 50, minRelVolume: 0.9 },

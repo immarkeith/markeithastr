@@ -58,3 +58,18 @@ jobs:
           ASTR_TRIGGER: ${{ github.event_name }}
           ASTR_SCHEDULE: ${{ github.event.schedule }}
         run: bun run data:intraday -- --write --audit --budget-bytes 430000000 --holdings /tmp/astr/holdings.json
+
+      # The single 350 MB warning: does nothing below it; above it, runs the same verified archive and 30-day cleanup as Saturday.
+      - name: Storage warning check (archives early only at 350 MB; never shortens the 30-day window)
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_SERVICE_ACCOUNT_KEY: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_KEY }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          ASTR_TRIGGER: ${{ github.event_name }}
+          ASTR_SCHEDULE: ${{ github.event.schedule }}
+        run: bun run data:archive-intraday -- --write --if-above 350000000

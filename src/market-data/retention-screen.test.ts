@@ -52,19 +52,19 @@ describe("worth-a-second-look retention screen", () => {
   });
   it("lets unchanged thresholds determine the count even when estimated storage exceeds the warning", () => {
     const qualified = new Map<string, ScreenGroup[]>();
-    for (let i = 0; i < 2000; i++) qualified.set(`Q${i}`, screenReasons(base, flat));
+    for (let i = 0; i < 2200; i++) qualified.set(`Q${i}`, screenReasons(base, flat));
     qualified.set("FAIL", screenReasons(emptyBaseline(), flat));
     const result = updateRetention([], qualified, "2026-12-18");
-    expect(result.retained).toHaveLength(2000);
+    expect(result.retained).toHaveLength(2200);
     expect(result.retained).not.toContain("FAIL");
     expect(estimateDetailBytes(result.retained.length)).toBeGreaterThan(RETENTION_RULES.warnBytes);
-    expect(result.added).toHaveLength(2000);
+    expect(result.added).toHaveLength(2200);
   });
   it("builds the day so far from completed bars and estimates three months of storage", () => {
     const bars = [{ ticker: "A", bar_time: "2026-12-18T14:45:00.000Z", open: 11, high: 13, low: 10.5, close: 12, volume: 20 }, { ticker: "A", bar_time: "2026-12-18T14:30:00.000Z", open: 10, high: 11, low: 9, close: 11, volume: 10 }];
     expect(dayStates(bars).get("A")).toEqual({ open: 10, high: 13, low: 9, price: 12, volume: 30 });
     expect(estimateDetailBytes(1414)).toBe(231_613_200);
-    expect(RETENTION_RULES.warnBytes).toBe(300_000_000);
+    expect(RETENTION_RULES.warnBytes).toBe(350_000_000);
   });
   it("needs real history for a baseline and never fills absent sessions", () => {
     const n = 70, c = Float64Array.from({ length: n }, (_, i) => 10 + i * 0.1), v = new Float64Array(n).fill(1000);

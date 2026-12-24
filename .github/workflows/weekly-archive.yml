@@ -1,0 +1,30 @@
+name: Weekly fifteen-minute archive
+on:
+  schedule:
+    # Saturday morning Eastern in both winter and summer time; the market is closed, so no session is in progress.
+    - cron: "0 14 * * 6"
+  workflow_dispatch:
+    inputs:
+      check_only: { description: "Build and check the archive without uploading or deleting anything", type: boolean, default: true }
+concurrency: { group: weekly-intraday-archive, cancel-in-progress: false }
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Archive completed sessions to Google Drive, verify, then clean up verified rows older than 30 days
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_SERVICE_ACCOUNT_KEY: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_KEY }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          ASTR_TRIGGER: ${{ github.event_name }}
+          ASTR_SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ "${{ inputs.check_only }}" = "true" ]; then bun run data:archive-intraday; else bun run data:archive-intraday -- --write; fi

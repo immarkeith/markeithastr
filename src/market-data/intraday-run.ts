@@ -69,22 +69,23 @@ export async function runIntraday(options: IntradayRunOptions): Promise<Intraday
   const sizes = report.data as { database_bytes?: number; bars_15m_bytes?: number; bars_5m_bytes?: number; bars_1h_bytes?: number } | null;
   const bytes = Number(sizes?.database_bytes), intradayBytes = Number(sizes?.bars_15m_bytes) + Number(sizes?.bars_5m_bytes) + Number(sizes?.bars_1h_bytes);
   if (!Number.isFinite(bytes) || !Number.isFinite(intradayBytes)) throw new Error("Cannot verify storage budget: unreadable size report");
-  // Owner alert: time to move older bars to Google Drive. Collection continues until the hard budget below.
-  const storageAlert = intradayBytes >= RETENTION_RULES.warnBytes;
-  if (storageAlert) console.warn(`::warning::STORAGE ALERT: intraday data is ${(intradayBytes / 1e6).toFixed(0)} MB (warning level ${RETENTION_RULES.warnBytes / 1e6} MB). Export older bars to Google Drive.`);
+  // The owner's single storage alert. The after-close job then attempts the normal safe archive cleanup; the working window is never cut short.
+  const storageAlert = bytes >= RETENTION_RULES.warnBytes;
+  if (storageAlert) console.warn(`::warning::STORAGE ALERT: the database is ${(bytes / 1e6).toFixed(0)} MB (warning level ${RETENTION_RULES.warnBytes / 1e6} MB). Verified archive cleanup will be attempted after the close.`);
   if (toWrite.length) {
     const budget = options.budgetBytes ?? 430000000;
     if (!Number.isSafeInteger(budget) || budget <= 0 || budget > 450000000) throw new Error("Storage budget must leave free-tier headroom (at most 450000000 bytes)");
     if (bytes + toWrite.length * 150 >= budget) throw new Error("Storage budget reached; no writes or pruning performed");
   }
   if (universeStore && !audit && next.changed.length && !idle) await universeStore.upsert(next.changed);
+  // When each stock qualified today. Best effort: a logging problem must not stop bars being saved.
+  if (universeStore && !audit && !backfill && !idle && result.sessionDate) {
+    try { await universeStore.recordQualifications(result.sessionDate, now.toISOString(), result.qualified); }
+    catch (error) { console.warn(`::warning::${error instanceof Error ? error.message : "Qualification times were not recorded"}`); }
+  }
   const { UniversalIntradayStore } = await import("./intraday-store.js");
-  // Ageing runs on every write run, in or out of market hours; the Drive archive is opened only if a year-old day is not in the database.
-  const store = new UniversalIntradayStore(supabaseAdmin, async (start, end, tickers) => {
-    const { openHistory } = await import("./history.js");
-    return (await openHistory({ includeDatabase: false })).archiveKeys(start, end, tickers);
-  });
-  const stored = await commitIntraday(store, toWrite, now);
+  // Collection only adds bars. Removal happens solely in the verified Drive archive cleanup.
+  const stored = await commitIntraday(new UniversalIntradayStore(supabaseAdmin), toWrite);
   // After-close completeness: read back what is stored and compare it with everything the provider returned for the session.
   let coverage: ReturnType<typeof auditCoverage> | null = null;
   if (audit && result.sessionOpen && result.sessionClose) {

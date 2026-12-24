@@ -211,6 +211,13 @@
       "when": 1797975901427,
       "tag": "0029_collection_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798123201960,
+      "tag": "0030_intraday_archive_and_qualification_times",
+      "breakpoints": true
     }
   ]
 }

@@ -23,4 +23,12 @@ export class IntradayUniverseStore {
     }
     return rows.length;
   }
+  /** The first time a stock qualifies on a session is kept; later passes and recovered earlier bars never move it. */
+  async recordQualifications(session: string, at: string, qualified: Map<string, string[]>): Promise<void> {
+    const rows = [...qualified].filter(([, groups]) => groups.length).map(([ticker, groups]) => ({ session_date: session, ticker, qualified_at: at, reasons: [...groups].sort() }));
+    for (const batch of chunks(rows, 500)) {
+      const { error } = await this.db.from("intraday_qualifications").upsert(batch, { onConflict: "session_date,ticker", ignoreDuplicates: true });
+      if (error) throw new Error(`Qualification times were not recorded: ${error.message}`);
+    }
+  }
 }

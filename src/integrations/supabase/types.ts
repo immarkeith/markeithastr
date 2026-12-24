@@ -1044,6 +1044,70 @@ export type Database = {
         }
         Relationships: []
       }
+      intraday_archives: {
+        Row: {
+          created_at: string
+          csv_sha256: string
+          drive_file_id: string
+          file_name: string
+          first_bar_time: string
+          first_session: string
+          id: string
+          last_bar_time: string
+          last_session: string
+          month: string
+          pruned_at: string | null
+          qualification_count: number
+          row_count: number
+          sessions: NonNullable<Json>
+          status: string
+          ticker_count: number
+          verified_at: string
+          zip_sha256: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          csv_sha256: string
+          drive_file_id: string
+          file_name: string
+          first_bar_time: string
+          first_session: string
+          id: string
+          last_bar_time: string
+          last_session: string
+          month: string
+          pruned_at?: string | null
+          qualification_count?: number
+          row_count: number
+          sessions: NonNullable<Json>
+          status?: string
+          ticker_count: number
+          verified_at: string
+          zip_sha256: string
+        }
+        Update: {
+          created_at?: string
+          csv_sha256?: string
+          drive_file_id?: string
+          file_name?: string
+          first_bar_time?: string
+          first_session?: string
+          id?: string
+          last_bar_time?: string
+          last_session?: string
+          month?: string
+          pruned_at?: string | null
+          qualification_count?: number
+          row_count?: number
+          sessions?: NonNullable<Json>
+          status?: string
+          ticker_count?: number
+          verified_at?: string
+          zip_sha256?: string
+        }
+        Relationships: []
+      }
       intraday_bars_15m: {
         Row: {
           bar_time: string
@@ -1152,6 +1216,28 @@ export type Database = {
           source?: string
           ticker?: string
           volume?: number
+        }
+        Relationships: []
+      }
+      intraday_qualifications: {
+        Row: {
+          qualified_at: string
+          reasons: string[]
+          session_date: string
+          ticker: string
+        }
+        ComputedFields: never
+        Insert: {
+          qualified_at: string
+          reasons?: string[]
+          session_date: string
+          ticker: string
+        }
+        Update: {
+          qualified_at?: string
+          reasons?: string[]
+          session_date?: string
+          ticker?: string
         }
         Relationships: []
       }
@@ -3613,6 +3699,13 @@ export type Database = {
       heartbeat_engineer_task: {
         Args: { p_runner_id: string; p_task_id: string }
         Returns: boolean
+      }
+      intraday_session_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          bar_count: number
+          session_date: string
+        }[]
       }
       intraday_storage_report: {
         Args: Record<PropertyKey, never>
