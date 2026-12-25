@@ -191,3 +191,21 @@ Started by hand; it uses the same GitHub secrets as the weekly backup. It delete
 Interrupted runs: finished files are recorded and skipped, so the next run continues with the first unfinished one. Only one recovery runs at a time. With "continue automatically" ticked the next run starts by itself only after a clean run that made progress and left work, and never beyond `max_runs` (default 3 runs of at most 240 minutes each); after that it must be started by hand again. Requests to the price provider are spaced so the regular collectors keep their share, and working-database prices are not written during the after-close collection (weekdays 4–7 PM ET) or the Saturday backup (9 AM–noon ET).
 
 **Second source.** Alpaca's consolidated feed (`sip`) is the validated free second source: Yahoo's split-adjusted closes matched it on the sampled dates. Yahoo itself has no delisted stocks and no old fifteen-minute bars, and Stooq could not be reached, so neither is used. Neither Alpaca feed has OTC prices.
+
+### Completed storage rehearsal — December 25, 2026
+
+Local dry run only: no Google Drive upload and no database read or write. The provider returned 33,586 asset records and 32,894 requestable symbols. These are current provider inventory counts, not proof of complete historical security coverage.
+
+| Sample | Valid bars | Stocks with bars | Compressed size |
+| --- | ---: | ---: | ---: |
+| 2021 raw daily, IEX | 1,448,033 | 8,584 | 19.6 MB |
+| 2021 raw daily, SIP | 1,985,528 | 8,831 | 28.4 MB |
+| March 2021 fifteen-minute, IEX | 2,003,659 | 7,325 | 24 MB |
+
+Both daily samples contain all 252 trading sessions. One unusable IEX daily bar was excluded; 64 symbols were refused by the provider. A successful empty response does not establish a delisting, non-listing, or absence of trading. The monthly sample has 23 sessions and no rejected bars. Total elapsed time for this combined rehearsal was 20 minutes 25 seconds, including installation/startup; it is not a full-recovery runtime prediction.
+
+At these sample sizes, seven daily years on both feeds plus approximately 78 intraday months project about 2.2 GB compressed, excluding reference files and growth. This is an estimate, not a storage guarantee. The runner instead budgets 40 MB per IEX year, 80 MB per SIP year and 60 MB per intraday month, checking the remaining phase against current Drive space plus a 1 GB reserve. For a fresh complete run, that is approximately 6.5 GB including reserve. Historical intraday files go directly to Drive, not into the working database.
+
+Recommended first execution: **Historical data recovery**, `phase=daily`, `mode=write`, `feeds=iex,sip`, `intraday_start=2020-07-27`, `max_minutes=120`, `max_runs=1`, `continue_automatically=false`, `run_number=1`. Confirm sufficient free GitHub Actions minutes and that paid overages are disabled before starting; the workflow's run cap is not an account billing limit. Re-run with the same settings to resume finished-file checkpoints. Review the actual saved-bar counts, Drive verification, reference-file completion and unresolved symbols before proceeding to `phase=intraday`.
+
+Outstanding limits: the local rehearsal cannot confirm current Drive capacity, production-database missing-bar counts or uploaded-file verification. SIP is another feed from Alpaca, not an independent secondary provider. No independent free secondary provider is configured. Existing researchers remain on their immutable legacy inputs; these new raw archives do not silently replace their saved runs.
