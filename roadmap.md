@@ -5,7 +5,10 @@
 - [x] Universal rules engine (`src/researchers/universal/`): holding-period profit check, peer rank as second check, validated per-stock reliability, coverage preservation, earlier-exit study, missed-move census, two qualification audits, department and lead reports. Saved versions graded; all remain Experimental (no unseen trades yet).
 - [x] Menu: Home (empty), Research Lab with Top Performers and seven departments, Analyze and Settings placeholders.
 - [x] Verified free price access: all-exchange history works, all-exchange live is refused rather than billed, single-exchange live works.
-- [ ] Record decisions in the two Day-2-Day engines and Sports so their audits have input; feed forward paper trades into the unseen tier; schedule the after-close daily review.
+- [x] Rules corrected (universal-v2): win rate, profitability and predictive accuracy kept separate; likely ranges; 5 = preliminary, 30 = stronger evidence; audits at one month and three separate occasions; archiving requires added coverage.
+- [x] Decisions recorded in all seven departments; forward paper trades feed the unseen results; daily review workflow added (starts after the later GitHub price sync).
+- [ ] Confirm the first automatic "Daily researcher review" run in the owner's GitHub Actions (needs the owner's run log) and that it may save files to the repository.
+- [ ] Give each formula explicit forecast targets so predictive accuracy can be measured (part of individual intelligence; shows "not measured" until then).
 - [ ] Individual intelligence per department, then five-year chronological training on the standardized raw history (waits on the fifteen-minute recovery only for intraday inputs).
 
 ## Documentation-first review and independent deployment

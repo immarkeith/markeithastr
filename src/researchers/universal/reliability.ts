@@ -7,12 +7,14 @@ export interface CellRecord {
   ticker: string; regime: Regime | null;
   /** Results on history the formula was built on or that was already examined. */
   history: Tally;
-  /** Results from trades entered after the formula was frozen: the only validated evidence. */
+  /** Results from trades entered after the formula was frozen: the only evidence it had not seen. */
   unseen: Tally;
 }
 export const cellKey = (ticker: string, regime: Regime | null) => (regime ? `${ticker}|${regime}` : ticker);
 const empty = (): Tally => ({ n: 0, wins: 0, sumNet: 0, averageLoss: 0, worstLoss: 0 });
-export const hitRate = (t: Tally) => (t.n ? t.wins / t.n : null);
+/** Win rate: the share of finished recommendations that made money after costs. It is not predictive accuracy. */
+export const winRate = (t: Tally) => (t.n ? t.wins / t.n : null);
+export const averageNet = (t: Tally) => (t.n ? t.sumNet / t.n : null);
 export function combine(a: Tally, b: Tally): Tally {
   const lossesA = a.n - a.wins, lossesB = b.n - b.wins, losses = lossesA + lossesB;
   return { n: a.n + b.n, wins: a.wins + b.wins, sumNet: a.sumNet + b.sumNet,
@@ -20,7 +22,7 @@ export function combine(a: Tally, b: Tally): Tally {
 }
 
 /**
- * A prediction is a recommendation to buy; it came true when the finished trade made money after costs.
+ * Every finished trade is counted from the first one, per stock and per stock in each market mood.
  * Trades entered after `frozenOn` are unseen evidence; everything earlier is examined history.
  */
 export function reliabilityByStock(outcomes: readonly Outcome[], frozenOn: string, regimeAt?: (entryDate: string) => Regime | undefined): Map<string, CellRecord> {

@@ -1,18 +1,28 @@
 /**
  * Rules every researcher is held to. A changed number is a new rules version, so earlier grades stay explainable.
- * Nothing here approves live trading; that stays a separate, owner-authorised step.
+ * Every number here is a provisional starting benchmark, deliberately low and inclusive: it decides how much weight a result
+ * gets and when an audit is raised, never which stocks may be researched. Nothing here approves live trading.
  */
 export const UNIVERSAL_RULES = {
-  version: "universal-v1",
-  /** A trade must beat what this yearly rate would earn over the time it was actually held. */
+  version: "universal-v2",
+  /** Starting benchmark: a trade should beat what this yearly rate earns over the time it was actually held. A researcher may test its own. */
   annualHurdle: 0.10,
   sessionsPerYear: 252,
-  /** Fewer finished trades than this is not enough to grade a formula. */
+  /** Finished trades for a preliminary formula grade. Every measure is reported from the first trade. */
   minTradesForGrade: 30,
   /** Second check only: share of comparable formulas a formula must be in the top of. */
   peerTopShare: 0.20,
-  /** Finished results a formula needs in one stock, on prices it had never seen, before its percentage there counts as validated. */
-  minForwardOutcomesPerStock: 5,
+  /** Unseen results in one stock before a figure is shown as preliminary (with its likely range). Earlier results are still collected. */
+  preliminaryOutcomesPerStock: 5,
+  /** Unseen results in one stock that count as stronger evidence: the least that can take a stock away from another version. Not a research gate. */
+  strongerEvidenceOutcomes: 30,
+  /** Width of the likely range around a measured share (1.96 = 95%). */
+  uncertaintyZ: 1.96,
+  /** Audit triggers only, never a trade or research exclusion. */
+  delayedPurchaseSessions: 21,
+  repeatedQualificationEvents: 3,
+  /** Qualifying days this close together are one qualification event. */
+  qualificationGapSessions: 5,
   /** Market mood at entry: the benchmark's change over this many sessions, known through the prior close. */
   regimeLookbackSessions: 63,
   regimeBand: 0.05,

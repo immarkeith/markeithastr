@@ -9,6 +9,14 @@ import { regimeByDate } from "./regime";
 import { earlierExitStudy } from "./exits";
 import { delayedPurchases, neverPurchased, type Decision } from "./audits";
 import { missedOpportunities } from "./missed";
+import { evidenceFor, likelyRange } from "./evidence";
+import { forecastAccuracy } from "./forecast";
+import { curveReturn, emptyLedger, forwardOutcomes, mergeForward, type ForwardTrade } from "./forward";
+import { siteStandings } from "./standings";
+import { RESEARCHERS } from "../registry";
+import { BYOB_V1 } from "../byob/byob";
+import { CE_V1 } from "../consumer-entertainment/ce";
+import { sportsDecisions } from "../../sports-research/continuous/decisions";
 import { departmentReport } from "./department";
 import { dailyReview } from "./review";
 import { outcomesFrom } from "../../../scripts/researcher-review";
@@ -34,6 +42,37 @@ describe("universal researcher rules", () => {
     expect(profitCheck(fine, -0.1).failures).toEqual(["pl_curve_not_positive"]);
     expect(profitCheck(summarize(record("AAA", 5, 5))).failures).toEqual(["not_enough_trades"]);
   });
+  it("measures a formula from its first finished trade; thirty trades only makes the grade preliminary", () => {
+    const early = profitCheck(summarize(record("AAA", 1, 5, "2024-01-02", -0.03)));
+    expect(early).toMatchObject({ pass: false, stage: "early", failures: ["not_enough_trades", "net_return_not_positive", "profit_factor_not_above_one"] });
+    expect(early.hurdle).toBeCloseTo(holdingHurdle(1));
+    expect(profitCheck(summarize(record("AAA", 30, 40)))).toMatchObject({ pass: true, stage: "preliminary" });
+    expect(profitCheck(summarize([])).stage).toBe("no_trades");
+  });
+  it("keeps win rate, profitability and predictive accuracy as three separate measures", () => {
+    // Mostly winners, yet it loses money: a high win rate is neither profit nor accuracy.
+    const s = summarize(record("AAA", 36, 40, "2024-01-02", -0.30));
+    expect(s.winRate).toBe(0.9);
+    expect(s.averageNet!).toBeLessThan(0);
+    expect(s.averageWin).toBeCloseTo(0.02);
+    expect(s.winRange!.low).toBeLessThan(0.9);
+    expect(s.winRange!.high).toBeGreaterThan(0.9);
+    const input = { id: "v1", department: "d", frozenOn: "2023-12-31", outcomes: record("AAA", 36, 40, "2023-06-01", -0.30), curveReturn: -0.5 };
+    const site = siteStandings({ versions: [input], reports: { d: departmentReport([input], []) }, savedThrough: "2023-12-31", reviewedThrough: null });
+    const shown = site.departments[0]!.versions[0]!;
+    expect(shown).toMatchObject({ winRatePct: 90, averageWinPct: 2, averageLossPct: -30, predictiveAccuracy: null, verdict: "fails_profit_check", status: "active" });
+    expect(shown.averageTradePct).toBeCloseTo(-1.2);
+    expect(Object.keys(shown).some((k) => /accuracy|reliab/i.test(k) && k !== "predictiveAccuracy")).toBe(false);
+  });
+  it("gives a small sample a wide likely range and a large one a narrow range", () => {
+    const five = likelyRange(5, 5)!, many = likelyRange(98, 100)!;
+    expect(five.low).toBeCloseTo(0.566, 2);
+    expect(five.high).toBe(1);
+    expect(many.low).toBeGreaterThan(0.92);
+    expect(many.high - many.low).toBeLessThan(five.high - five.low);
+    expect(likelyRange(0, 0)).toBeNull();
+    expect([0, 4, 5, 29, 30].map((n) => evidenceFor(n))).toEqual(["collecting", "collecting", "preliminary", "preliminary", "stronger"]);
+  });
   it("never lets a top peer rank stand in for profit, nor examined history stand in for unseen results", () => {
     const losing = Array.from({ length: 40 }, (_, i) => trade("AAA", i % 2 ? 0.01 : -0.02));
     expect(peerCheck(-1, [-5, -6, -7, -8, -9]).pass).toBe(true);
@@ -41,7 +80,7 @@ describe("universal researcher rules", () => {
     const winning = Array.from({ length: 40 }, (_, i) => trade("AAA", i % 2 ? 0.02 : -0.01));
     expect(gradeFormula({ history: winning, unseen: [], peerEdges: [1000, 2000, 3000] }).verdict).toBe("profitable_not_top_of_peers");
     expect(gradeFormula({ history: winning, unseen: [], peerEdges: [1, 2, 3] }).verdict).toBe("passes_history_awaiting_unseen");
-    expect(gradeFormula({ history: winning, unseen: winning, peerEdges: [1, 2, 3] }).verdict).toBe("validated_on_unseen");
+    expect(gradeFormula({ history: winning, unseen: winning, peerEdges: [1, 2, 3] }).verdict).toBe("passes_on_unseen_provisional");
   });
 
   it("measures reliability from finished results, split into examined history and unseen", () => {
@@ -67,7 +106,7 @@ describe("universal researcher rules", () => {
     const nike = result.cells.find((c) => c.cell === "NKE")!;
     expect(nike.kept.map((k) => k.version)).toEqual(["v1"]);
     expect(nike.released.map((k) => k.version)).toEqual(["v2"]);
-    expect(nike.kept[0]).toMatchObject({ rate: 0.98, validated: true });
+    expect(nike.kept[0]).toMatchObject({ winRate: 0.98, evidence: "stronger" });
     expect(result.versions.find((v) => v.id === "v1")).toMatchObject({ status: "active", kept: 1, leads: 1 });
     expect(result.versions.find((v) => v.id === "v2")).toMatchObject({ status: "active", leads: 2000 });
   });
@@ -82,6 +121,23 @@ describe("universal researcher rules", () => {
     expect(examinedOnly.versions.find((v) => v.id === "v1")!.status).toBe("active");
     const tooFew = preserveCoverage([v1, { id: "v3", cells: wide(record("NKE", 4, 4, seen)) }]);
     expect(tooFew.versions.find((v) => v.id === "v1")!.status).toBe("active");
+  });
+  it("never lets five unseen results, however good, take a stock from another version", () => {
+    const five = preserveCoverage([v1, { id: "v3", cells: wide(record("NKE", 5, 5, seen)) }]);
+    const nike = five.cells.find((c) => c.cell === "NKE")!;
+    expect(nike.kept.map((k) => [k.version, k.evidence])).toEqual([["v3", "preliminary"], ["v1", "stronger"]]);
+    expect(nike.kept[0]!.range.low).toBeLessThan(0.6);
+    expect(five.versions.find((v) => v.id === "v1")!.status).toBe("active");
+    // Twenty-nine is still short of the stronger-evidence milestone; thirty reaches it.
+    expect(preserveCoverage([v1, { id: "v3", cells: wide(record("NKE", 29, 29, seen)) }]).versions.find((v) => v.id === "v1")!.status).toBe("active");
+    expect(preserveCoverage([v1, { id: "v3", cells: wide(record("NKE", 30, 30, seen)) }]).versions.find((v) => v.id === "v1")!.status).toBe("can_be_archived");
+  });
+  it("retires nothing unless coverage expands, and nothing merely for losing money", () => {
+    // A twin that matches Nike exactly but reaches no other stock adds no coverage, so neither version may be archived.
+    const twin = preserveCoverage([v1, { id: "v3", cells: reliabilityByStock(record("NKE", 98, 100, seen), frozen) }]);
+    expect(twin.versions.map((v) => [v.id, v.status, v.note])).toEqual([["v1", "active", "keeps_stocks"], ["v3", "active", "matched_without_added_coverage"]]);
+    const losing = preserveCoverage([v1, { id: "bad", cells: reliabilityByStock(record("DKNG", 10, 100, seen, -0.05), frozen) }]);
+    expect(losing.versions.find((v) => v.id === "bad")).toMatchObject({ status: "active", note: "no_profitable_stock_yet", kept: 0 });
   });
   it("gives a department its top performer without removing the other version's stocks", () => {
     const report = departmentReport([
@@ -114,10 +170,15 @@ describe("universal researcher rules", () => {
       q("FAST", 3), q("FAST", 4, true),
       q("GAP", 0), q("GAP", 30, true),
       q("NEVER", 1), q("NEVER", 9), q("NEVER", 30),
+      q("STREAK", 5), q("STREAK", 6), q("STREAK", 7), q("STREAK", 8),
       { ticker: "NOPE", date: sessions[2]!, qualified: false, bought: false, reason: "score_below_threshold" },
     ];
     expect(delayedPurchases(decisions, sessions)).toEqual([{ ticker: "SLOW", firstQualified: sessions[0], bought: sessions[24], waitSessions: 24, qualifications: 7, heldBackBy: { held_back: 6 } }]);
-    expect(neverPurchased(decisions)).toEqual([{ ticker: "NEVER", qualifications: 3, first: sessions[1], last: sessions[30], heldBackBy: { held_back: 3 } }]);
+    // Three separate occasions count; four qualifying days in one streak are a single occasion.
+    expect(neverPurchased(decisions, sessions)).toEqual([{ ticker: "NEVER", events: 3, qualifications: 3, first: sessions[1], last: sessions[30], heldBackBy: { held_back: 3 } }]);
+    // One month (21 sessions) is the starting wait; a 20-session wait is not yet audited.
+    expect(delayedPurchases([q("WAIT", 0), q("WAIT", 5), q("WAIT", 10), q("WAIT", 15), q("WAIT", 20, true)], sessions)).toEqual([]);
+    expect(delayedPurchases([q("WAIT", 0), q("WAIT", 5), q("WAIT", 10), q("WAIT", 15), q("WAIT", 19), q("WAIT", 21, true)], sessions).map((d) => d.waitSessions)).toEqual([21]);
   });
 
   it("counts a missed move once, credits a held one, and sets aside jumps that look like stock splits", () => {
@@ -144,7 +205,7 @@ describe("universal researcher rules", () => {
     const later: ResearchTrade = { ...done, ticker: "MISS", entryDate: days[6]!, exitDate: days[7]!, signalDate: days[5]! };
     const review = dailyReview({ date: days[3]!, trades: [done, later], market, horizonSessions: 3, targetGain: 0.15,
       decisions: [{ ticker: "MISS", date: days[0]!, qualified: false, bought: false, reason: "score_below_threshold" }] });
-    expect(review.recommendations).toMatchObject({ cameTrue: 1, stillOpen: 0 });
+    expect(review.recommendations).toMatchObject({ profitable: 1, stillOpen: 0 });
     expect(review.missed.missed.map((m) => [m.ticker, m.reason])).toEqual([["MISS", "score_below_threshold"]]);
     expect(review.ideas.map((i) => i.kind)).toEqual(["earlier_exit", "filter_cost_opportunities"]);
   });
@@ -153,5 +214,86 @@ describe("universal researcher rules", () => {
     const rows = outcomesFrom({ columns: ["status", "net_return_pct", "ticker", "sessions_held", "exit_date", "buy_date"], rows: [["closed", "1.5", "NKE", 3, "2024-01-05", "2024-01-02"], ["unresolved", null, "X", 1, null, "2024-01-02"]] });
     expect(rows).toEqual([{ ticker: "NKE", entryDate: "2024-01-02", exitDate: "2024-01-05", sessions: 3, netReturn: 0.015, status: "closed" }]);
     expect(() => outcomesFrom({ columns: ["ticker"], rows: [] })).toThrow(/missing its buy_date column/);
+  });
+
+  it("scores predictive accuracy against each forecast's own stated target, apart from any trade result", () => {
+    const days = Array.from({ length: 8 }, (_, i) => `2024-01-${String(i + 2).padStart(2, "0")}`);
+    const flat = (ticker: string, closes: number[]): BarRow[] => closes.map((c, i) => ({ ticker, bar_date: days[i]!, open: c, high: c, low: c, close: c, volume: 1 }));
+    const market = buildMarket([...flat("SPY", Array(8).fill(100) as number[]), ...flat("MISS", [10, 10, 12, 12, 12, 12, 12, 12])], "SPY", days.at(-1)!);
+    const up = (ticker: string, date: string, move: number) => ({ ticker, date, direction: "up" as const, move, sessions: 3 });
+    const accuracy = forecastAccuracy([up("MISS", days[0]!, 0.15), up("MISS", days[0]!, 0.5), up("SPY", days[6]!, 0.01), up("GONE", days[0]!, 0.1)], market);
+    expect(accuracy).toMatchObject({ stated: 4, scored: 2, correct: 1, rate: 0.5, pending: 1, unverifiable: 1, evidence: "collecting" });
+    expect(accuracy.averageRealisedMove).toBeCloseTo(0.2);
+    expect(forecastAccuracy([{ ticker: "MISS", date: days[0]!, direction: "down", move: 0.1, sessions: 3 }], market)).toMatchObject({ scored: 1, correct: 0 });
+  });
+
+  it("adds forward paper results once and never rewrites a saved one", () => {
+    const t = (ticker: string, entryDate: string, exitDate: string | null, netReturn: number): ForwardTrade => ({ ticker, signalDate: entryDate, entryDate, exitDate, sessions: 2, netReturn, exitReason: "r",
+      status: exitDate ? "closed" : "open", marks: [[exitDate ?? entryDate, 100 * (1 + netReturn), 100 * (1 + netReturn)]] });
+    const first = mergeForward(emptyLedger("k", "2024-01-31"), [t("OLD", "2024-01-10", "2024-01-12", 0.5), t("NKE", "2024-02-01", "2024-02-05", 0.01), t("DKNG", "2024-02-05", null, 0.03)], "2024-02-05");
+    expect(first).toMatchObject({ added: 1, disagreements: 0 });
+    expect(first.ledger.rows).toEqual([["NKE", "", "2024-02-01", "2024-02-01", "2024-02-05", 2, "1.000000", "r", "2024-02-05"]]);
+    expect(forwardOutcomes(first.ledger).map((o) => [o.ticker, o.status])).toEqual([["NKE", "closed"], ["DKNG", "open"]]);
+    const again = mergeForward(first.ledger, [t("NKE", "2024-02-01", "2024-02-05", 0.09), t("DKNG", "2024-02-05", "2024-02-06", 0.02)], "2024-02-06");
+    expect(again).toMatchObject({ added: 1, disagreements: 1, notReproduced: 0 });
+    expect(again.ledger.rows[0]![6]).toBe("1.000000");
+    expect(again.ledger.open).toEqual([]);
+    expect(() => mergeForward(again.ledger, [], "2024-02-01")).toThrow(/already saved through/);
+    expect(curveReturn([t("A", "2024-02-01", "2024-02-02", 0.1), t("B", "2024-02-01", "2024-02-02", -0.1)])).toBeCloseTo(0);
+    // Unseen results are counted separately from examined history when a version is graded.
+    const cells = reliabilityByStock(forwardOutcomes(again.ledger), "2024-01-31");
+    expect(cells.get("NKE")!.unseen.n).toBe(1);
+    expect(cells.get("NKE")!.history.n).toBe(0);
+  });
+
+  it("records every decision in all six registry departments without changing a single result", () => {
+    let seed = 7;
+    const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const days: string[] = [];
+    for (const d = new Date("2023-01-02T00:00:00Z"); days.length < 320; d.setUTCDate(d.getUTCDate() + 1)) if (d.getUTCDay() % 6 !== 0) days.push(d.toISOString().slice(0, 10));
+    const names = ["SPY", ...BYOB_V1.universe!.slice(0, 5), ...CE_V1.universe!.slice(0, 5), ...Array.from({ length: 12 }, (_, i) => `T${i}`)];
+    const rows: BarRow[] = [];
+    for (const ticker of new Set(names)) {
+      let price = 20 + rand() * 80, trend = 0.002;
+      for (const [i, bar_date] of days.entries()) {
+        if (i % 40 === 0) trend = (rand() - 0.4) * 0.012;
+        const open = price * (1 + (rand() - 0.5) * 0.05), close = open * (1 + trend + (rand() - 0.5) * 0.05);
+        rows.push({ ticker, bar_date, open, high: Math.max(open, close) * (1 + rand() * 0.01), low: Math.min(open, close) * (1 - rand() * 0.01), close, volume: Math.round(300_000 + rand() * 3_000_000) });
+        price = close;
+      }
+    }
+    const market = buildMarket(rows, "SPY", days.at(-1)!);
+    let trades = 0;
+    const departments = new Set<string>();
+    for (const [id, def] of Object.entries(RESEARCHERS)) {
+      const decisions: Decision[] = [];
+      const plain = def.run(market), observed = def.run(market, (d) => decisions.push(d));
+      expect(observed.trades, id).toEqual(plain.trades);
+      expect(observed.metrics, id).toEqual(plain.metrics);
+      expect(decisions.length, id).toBeGreaterThan(0);
+      const bought = new Set(decisions.filter((d) => d.bought).map((d) => `${d.ticker}|${d.date}`));
+      expect(bought.size, id).toBe(observed.trades.length);
+      expect(observed.trades.every((t) => bought.has(`${t.ticker}|${t.signalDate}`)), id).toBe(true);
+      expect(decisions.every((d) => !d.bought || d.qualified), id).toBe(true);
+      // Both audits accept what was recorded.
+      delayedPurchases(decisions, market.sessions); neverPurchased(decisions, market.sessions);
+      trades += observed.trades.length; departments.add(id.replace(/-v\d+$/, ""));
+    }
+    expect(departments.size).toBe(6);
+    expect(trades).toBeGreaterThan(0);
+  });
+
+  it("reads the Sports department's saved evaluations as decisions, so it gets the same two audits", () => {
+    const evaluation = (ticker: string, signal_date: string, decision: string, setup = "volatility_breakout") => ({ category: "evaluations" as const, key: `${setup}:${ticker}:${signal_date}`, payload: { ticker, signal_date, decision, setup } });
+    const decisions = sportsDecisions([
+      evaluation("NKE", "2024-03-01", "gate2_below_top_quintile"), evaluation("NKE", "2024-03-01", "qualified", "pullback_in_trend"),
+      evaluation("DKNG", "2024-03-01", "qualified_already_holding_same_setup"), evaluation("LULU", "2024-03-01", "observing_insufficient_matured_setup_history"),
+      { category: "scores", key: "x", payload: { ticker: "NKE", signal_date: "2024-03-01", decision: "qualified" } },
+    ]);
+    expect(decisions).toEqual([
+      { ticker: "NKE", date: "2024-03-01", qualified: true, bought: true, reason: "bought" },
+      { ticker: "DKNG", date: "2024-03-01", qualified: true, bought: false, reason: "qualified_already_holding_same_setup" },
+      { ticker: "LULU", date: "2024-03-01", qualified: false, bought: false, reason: "observing_insufficient_matured_setup_history" },
+    ]);
   });
 });

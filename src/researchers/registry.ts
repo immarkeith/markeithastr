@@ -2,6 +2,7 @@ import type { Market } from "./market";
 import type { CurvePoint, ResearchTrade } from "./curve";
 import type { Snapshot } from "../sports-research/storage";
 import { runSwingReplay } from "./engine";
+import type { Observe } from "./universal/audits";
 import { SPIKE_V1, runSpikeReplay } from "./short-term/spike";
 import { CE_FORMULA, CE_V1 } from "./consumer-entertainment/ce";
 import { BYOB_FORMULA, BYOB_V1 } from "./byob/byob";
@@ -21,7 +22,10 @@ export interface ResearcherDef {
   formula: Snapshot; pointInTime: string;
   /** Set on a later version: the registry id of the saved baseline it is compared with. */
   candidateOf?: string;
-  run(market: Market): ReplayResult;
+  /** Stocks this researcher looks at; null = whole stored market. */
+  universe: readonly string[] | null;
+  /** `observe` only listens to each decision (for the daily audits); results are identical with or without it. */
+  run(market: Market, observe?: Observe): ReplayResult;
 }
 
 const cfg = SPIKE_V1;
@@ -33,7 +37,7 @@ export const RESEARCHERS: Record<string, ResearcherDef> = {
   "short-term-spike": {
     name: "Short-Term Spike Researcher", key: cfg.key, version: cfg.version, marketTicker: cfg.marketTicker,
     pointInTime: "signals at close t use sessions <= t; entries at open t+1; H uses only this researcher's trades already closed by close t",
-    run: (market) => runSpikeReplay(market, cfg),
+    universe: null, run: (market, observe) => runSpikeReplay(market, cfg, observe),
     formula: {
       researcher: "Short-Term Spike Researcher", methodology_version: cfg.version, lifecycle: "starter_baseline_hypothesis",
       formula: "S = 0.30M + 0.25V + 0.20H + 0.15B + 0.10R, each factor on 0-100",
@@ -57,17 +61,17 @@ export const RESEARCHERS: Record<string, ResearcherDef> = {
       broker_orders: false,
     },
   },
-  "consumer-entertainment": { name: "Consumer & Entertainment Researcher", key: CE_V1.key, version: CE_V1.version, marketTicker: CE_V1.marketTicker, formula: CE_FORMULA, pointInTime: swingPointInTime, run: (m) => runSwingReplay(m, CE_V1) },
-  "byob": { name: "BYOB Researcher", key: BYOB_V1.key, version: BYOB_V1.version, marketTicker: BYOB_V1.marketTicker, formula: BYOB_FORMULA, pointInTime: swingPointInTime, run: (m) => runSwingReplay(m, BYOB_V1) },
-  "long-term": { name: "Long-Term Researcher", key: LONG_TERM_V1.key, version: LONG_TERM_V1.version, marketTicker: LONG_TERM_V1.marketTicker, formula: LONG_TERM_FORMULA, pointInTime: swingPointInTime, run: (m) => runSwingReplay(m, LONG_TERM_V1) },
-  "popular": { name: "Popular Researcher", key: POPULAR_V1.key, version: POPULAR_V1.version, marketTicker: POPULAR_V1.marketTicker, formula: POPULAR_FORMULA, pointInTime: swingPointInTime, run: (m) => runSwingReplay(m, POPULAR_V1) },
-  "day-2-day": { name: "Day-2-Day Researcher", key: DAY2DAY_V1.key, version: DAY2DAY_V1.version, marketTicker: DAY2DAY_V1.marketTicker, formula: DAY2DAY_FORMULA, run: (m) => runDay2DayReplay(m, DAY2DAY_V1),
+  "consumer-entertainment": { name: "Consumer & Entertainment Researcher", key: CE_V1.key, version: CE_V1.version, marketTicker: CE_V1.marketTicker, formula: CE_FORMULA, pointInTime: swingPointInTime, universe: CE_V1.universe, run: (m, observe) => runSwingReplay(m, CE_V1, observe) },
+  "byob": { name: "BYOB Researcher", key: BYOB_V1.key, version: BYOB_V1.version, marketTicker: BYOB_V1.marketTicker, formula: BYOB_FORMULA, pointInTime: swingPointInTime, universe: BYOB_V1.universe, run: (m, observe) => runSwingReplay(m, BYOB_V1, observe) },
+  "long-term": { name: "Long-Term Researcher", key: LONG_TERM_V1.key, version: LONG_TERM_V1.version, marketTicker: LONG_TERM_V1.marketTicker, formula: LONG_TERM_FORMULA, pointInTime: swingPointInTime, universe: LONG_TERM_V1.universe, run: (m, observe) => runSwingReplay(m, LONG_TERM_V1, observe) },
+  "popular": { name: "Popular Researcher", key: POPULAR_V1.key, version: POPULAR_V1.version, marketTicker: POPULAR_V1.marketTicker, formula: POPULAR_FORMULA, pointInTime: swingPointInTime, universe: POPULAR_V1.universe, run: (m, observe) => runSwingReplay(m, POPULAR_V1, observe) },
+  "day-2-day": { name: "Day-2-Day Researcher", key: DAY2DAY_V1.key, version: DAY2DAY_V1.version, marketTicker: DAY2DAY_V1.marketTicker, formula: DAY2DAY_FORMULA, universe: null, run: (m, observe) => runDay2DayReplay(m, DAY2DAY_V1, observe),
     pointInTime: "decisions at the open of session t use closes and indicators through t-1 plus the opening prices of t; own-history inputs use only trades finished by close t-1" },
   // Version 2 candidates: new keys beside the saved baselines, never replacements for them.
-  "day-2-day-v2": { name: "Day-2-Day Researcher", key: DAY2DAY_V2.key, version: DAY2DAY_V2.version, marketTicker: DAY2DAY_V2.marketTicker, formula: DAY2DAY_V2_FORMULA, pointInTime: sameSessionPointInTime, candidateOf: "day-2-day", run: (m) => runDay2DayReversalReplay(m, DAY2DAY_V2) },
-  "short-term-spike-v2": { name: "Short-Term Spike Researcher", key: SPIKE_V2.key, version: SPIKE_V2.version, marketTicker: SPIKE_V2.marketTicker, formula: SPIKE_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "short-term-spike", run: (m) => runSwingReplay(m, SPIKE_V2) },
-  "byob-v2": { name: "BYOB Researcher", key: BYOB_V2.key, version: BYOB_V2.version, marketTicker: BYOB_V2.marketTicker, formula: BYOB_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "byob", run: (m) => runSwingReplay(m, BYOB_V2) },
-  "long-term-v2": { name: "Long-Term Researcher", key: LONG_TERM_V2.key, version: LONG_TERM_V2.version, marketTicker: LONG_TERM_V2.marketTicker, formula: LONG_TERM_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "long-term", run: (m) => runSwingReplay(m, LONG_TERM_V2) },
-  "popular-v2": { name: "Popular Researcher", key: POPULAR_V2.key, version: POPULAR_V2.version, marketTicker: POPULAR_V2.marketTicker, formula: POPULAR_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "popular", run: (m) => runSwingReplay(m, POPULAR_V2) },
-  "consumer-entertainment-v2": { name: "Consumer & Entertainment Researcher", key: CE_V2.key, version: CE_V2.version, marketTicker: CE_V2.marketTicker, formula: CE_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "consumer-entertainment", run: (m) => runSwingReplay(m, CE_V2) },
+  "day-2-day-v2": { name: "Day-2-Day Researcher", key: DAY2DAY_V2.key, version: DAY2DAY_V2.version, marketTicker: DAY2DAY_V2.marketTicker, formula: DAY2DAY_V2_FORMULA, pointInTime: sameSessionPointInTime, candidateOf: "day-2-day", universe: null, run: (m, observe) => runDay2DayReversalReplay(m, DAY2DAY_V2, observe) },
+  "short-term-spike-v2": { name: "Short-Term Spike Researcher", key: SPIKE_V2.key, version: SPIKE_V2.version, marketTicker: SPIKE_V2.marketTicker, formula: SPIKE_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "short-term-spike", universe: SPIKE_V2.universe, run: (m, observe) => runSwingReplay(m, SPIKE_V2, observe) },
+  "byob-v2": { name: "BYOB Researcher", key: BYOB_V2.key, version: BYOB_V2.version, marketTicker: BYOB_V2.marketTicker, formula: BYOB_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "byob", universe: BYOB_V2.universe, run: (m, observe) => runSwingReplay(m, BYOB_V2, observe) },
+  "long-term-v2": { name: "Long-Term Researcher", key: LONG_TERM_V2.key, version: LONG_TERM_V2.version, marketTicker: LONG_TERM_V2.marketTicker, formula: LONG_TERM_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "long-term", universe: LONG_TERM_V2.universe, run: (m, observe) => runSwingReplay(m, LONG_TERM_V2, observe) },
+  "popular-v2": { name: "Popular Researcher", key: POPULAR_V2.key, version: POPULAR_V2.version, marketTicker: POPULAR_V2.marketTicker, formula: POPULAR_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "popular", universe: POPULAR_V2.universe, run: (m, observe) => runSwingReplay(m, POPULAR_V2, observe) },
+  "consumer-entertainment-v2": { name: "Consumer & Entertainment Researcher", key: CE_V2.key, version: CE_V2.version, marketTicker: CE_V2.marketTicker, formula: CE_V2_FORMULA, pointInTime: swingPointInTime, candidateOf: "consumer-entertainment", universe: CE_V2.universe, run: (m, observe) => runSwingReplay(m, CE_V2, observe) },
 };

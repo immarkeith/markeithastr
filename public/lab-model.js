@@ -24,16 +24,31 @@ export function cardsFor(route,list,standings){
   });
 }
 const signed=n=>`${n>0?'+':''}${Number(n).toFixed(2)}%`;
-/** Plain words for where a version stands on the shared rules; null when no standing was saved for it. */
+const share=n=>`${Number(n).toFixed(1)}%`;
+const count=(n,word)=>`${Number(n).toLocaleString('en-US')} ${word}${n===1?'':'s'}`;
+const winRate=m=>m?.winRatePct==null?null:`${share(m.winRatePct)} of ${count(m.closedTrades,'finished trade')} (likely range ${share(m.winRateLowPct)} to ${share(m.winRateHighPct)})`;
+/**
+ * Plain words for where a version stands on the shared rules; null when no standing was saved for it.
+ * Win rate, profit and predictive accuracy are separate rows: a win rate is never shown as accuracy, and no combined percentage is made.
+ */
 export function standingFor(id,standings){
   const v=standings?.departments?.find(d=>d.id===departmentOf(id))?.versions?.find(x=>x.id===id);
   if(!v)return null;
-  const label={fails_profit_check:'Does not pass the profit check',profitable_not_top_of_peers:'Passes the profit check; not in the top fifth of formulas',passes_history_awaiting_unseen:'Passes both checks on saved history; awaiting unseen results',validated_on_unseen:'Validated on unseen results'}[v.verdict]??'Not graded';
-  const why={not_enough_trades:'too few finished trades to grade',net_return_not_positive:'the average trade lost money',below_holding_period_hurdle:'the average trade did not clear the minimum for its holding time',profit_factor_not_above_one:'losses outweighed gains',pl_curve_not_positive:'the combined P&L lost money'};
+  const early=v.stage==='early'||v.stage==='no_trades';
+  const label=early?'Early results: too few finished trades for a preliminary grade':({fails_profit_check:'Does not pass the profit check',profitable_not_top_of_peers:'Passes the profit check; not in the top fifth of formulas',passes_history_awaiting_unseen:'Passes both checks on saved history; awaiting unseen results',passes_on_unseen_provisional:'Passes on unseen results so far (provisional, not proof)'}[v.verdict]??'Not graded');
+  const why={not_enough_trades:'there are too few finished trades for a preliminary grade',net_return_not_positive:'the average trade lost money',below_holding_period_hurdle:'the average trade did not clear the starting minimum for its holding time',profit_factor_not_above_one:'losses outweighed gains',pl_curve_not_positive:'the combined P&L lost money'};
+  const rows=[['Win rate',winRate(v)??'No finished trades yet']];
+  if(v.averageTradePct!=null&&v.hurdlePct!=null)rows.push(['Average trade',`${signed(v.averageTradePct)} over ${Number(v.averageSessions).toFixed(1)} sessions (starting minimum ${signed(v.hurdlePct)})`]);
+  const a=v.predictiveAccuracy;
+  rows.push(['Predictive accuracy',a?.scored?`${share(a.ratePct)} of ${count(a.scored,'checked forecast')} (likely range ${share(a.lowPct)} to ${share(a.highPct)})`:a?`${count(a.forecasts,'forecast')} stated; none checked yet`:'Not measured: this version states no forecast target yet']);
+  const u=v.unseen,since=v.frozenOn?` since ${v.frozenOn}`:'';
+  rows.push(['Unseen results',u?.closedTrades?`${winRate(u)}; average trade ${signed(u.averageTradePct)}. ${u.stage==='preliminary'?'Preliminary, not proof':'Early: still collecting'}${u.openTrades?`; ${count(u.openTrades,'trade')} still open`:''}`:`None finished yet${since}${u?.openTrades?`; ${count(u.openTrades,'trade')} still open`:''}`]);
   const parts=[];
-  if(v.averageTradePct!=null&&v.hurdlePct!=null)parts.push(`Average trade ${signed(v.averageTradePct)} over ${Number(v.averageSessions).toFixed(1)} sessions; the minimum for that holding time is ${signed(v.hurdlePct)}.`);
   if(v.failed?.length)parts.push(`Not passed because ${v.failed.map(f=>why[f]??f).join(' and ')}.`);
-  parts.push(`Keeps ${v.stocksKept} stock${v.stocksKept===1?'':'s'} where it has made money and nothing else has matched it on unseen results.`);
-  parts.push(v.validatedStocks?`${v.validatedStocks} of those rest on unseen results.`:'These are saved-history results the formula was built on, not validated predictions.');
-  return {label,detail:parts.join(' ')};
+  if(v.stocksKept!=null){
+    parts.push(`Keeps ${count(v.stocksKept,'stock')} where it has made money and no other version has matched it on stronger unseen evidence.`);
+    parts.push(v.strongerStocks||v.preliminaryStocks?`${v.strongerStocks??0} of those rest on 30 or more unseen results and ${v.preliminaryStocks??0} on a preliminary 5 to 29; the rest are saved-history results.`:'These are saved-history results the formula was built on, not unseen evidence.');
+  }
+  parts.push('Every figure is provisional, and nothing here stops a stock being researched.');
+  return {label,rows,detail:parts.join(' ')};
 }

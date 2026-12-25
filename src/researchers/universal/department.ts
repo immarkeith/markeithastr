@@ -17,7 +17,7 @@ const split = (v: VersionInput) => ({ history: v.outcomes.filter((o) => o.entryD
 /** The value every formula is ranked on against its peers, from examined history. */
 export function peerEdge(v: VersionInput, rules: UniversalRules = UNIVERSAL_RULES): number | null { return edgeRatio(summarize(split(v).history), rules); }
 
-const RANK: Record<Verdict, number> = { validated_on_unseen: 3, passes_history_awaiting_unseen: 2, profitable_not_top_of_peers: 1, fails_profit_check: 0 };
+const RANK: Record<Verdict, number> = { passes_on_unseen_provisional: 3, passes_history_awaiting_unseen: 2, profitable_not_top_of_peers: 1, fails_profit_check: 0 };
 
 /**
  * Level 2: a department leader. Every version is graded on the same rules, then compared stock by stock so each keeps the

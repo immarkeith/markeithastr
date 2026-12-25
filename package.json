@@ -28,7 +28,8 @@
     "data:archive-intraday": "tsx scripts/intraday-archive.ts",
     "data:weekly-backup": "tsx scripts/weekly-backup.ts",
     "data:recover-history": "tsx scripts/historical-recovery.ts",
-    "research:review": "tsx scripts/researcher-review.ts"
+    "research:review": "tsx scripts/researcher-review.ts",
+    "research:daily": "tsx scripts/researcher-daily.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

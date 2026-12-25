@@ -2,6 +2,7 @@ import type { Market } from "../market";
 import { buildCurve, type ResearchTrade } from "../curve";
 import { atr14, clip, ret, rollMean, splitNear } from "../indicators";
 import { suspectedSplit } from "../short-term/spike";
+import type { Observe } from "../universal/audits";
 
 export const DAY2DAY_WEIGHTS = { M: 0.25, V: 0.20, H: 0.20, N: 0.15, P: 0.10, O: 0.05, C: 0.05 } as const;
 export interface Day2DayFactors { M: number; V: number; H: number | null; N: number | null; P: number; O: number; C: number }
@@ -24,7 +25,7 @@ export const DAY2DAY_V1 = {
 } as const;
 
 /** Buys at the open and always sells the same session: at the close, or at the stop if the day's low reached it. Nothing is held overnight. */
-export function runDay2DayReplay(market: Market, cfg: typeof DAY2DAY_V1 = DAY2DAY_V1) {
+export function runDay2DayReplay(market: Market, cfg: typeof DAY2DAY_V1 = DAY2DAY_V1, observe?: Observe) {
   const { sessions, tickers, series } = market;
   const mi = tickers.indexOf(cfg.marketTicker);
   if (mi < 0) throw new Error("Market benchmark bars missing");
@@ -32,6 +33,9 @@ export function runDay2DayReplay(market: Market, cfg: typeof DAY2DAY_V1 = DAY2DA
   const ind = series.map((s) => ({ atr: atr14(s), avgVol: rollMean(s.v, 20), ret3: ret(s.c, 3), near: splitNear(s, cfg.splitLookbackSessions) }));
   const attrition: Record<string, number> = {};
   const bump = (reason: string) => { attrition[reason] = (attrition[reason] ?? 0) + 1; };
+  // The optional observer only listens: it records each decision for the daily audits and cannot change one.
+  const note = (ti: number, date: string, qualified: boolean, bought: boolean, reason: string) => observe?.({ ticker: tickers[ti]!, date, qualified, bought, reason });
+  const turnedAway = (ti: number, date: string, reason: string) => { bump(reason); note(ti, date, false, false, reason); };
   const own = tickers.map(() => ({ n: 0, wins: 0 }));
   const trades: ResearchTrade[] = [];
   for (let si = cfg.warmupSessions; si < sessions.length; si++) {
@@ -46,20 +50,21 @@ export function runDay2DayReplay(market: Market, cfg: typeof DAY2DAY_V1 = DAY2DA
       const atr = x.atr[p]!, avgVol = x.avgVol[p]!, r3 = x.ret3[p]!;
       if ([atr, avgVol, r3, marketGap].some(Number.isNaN)) { bump("indicator_history_missing"); continue; }
       const gap = o / pc - 1, rvol = s.v[p]! / avgVol;
-      if (pc < cfg.minPrice || avgVol < cfg.minAverageVolume) { bump("liquidity_filter"); continue; }
-      if (gap < cfg.minGap || gap > cfg.maxGap) { bump("no_opening_gap_in_range"); continue; }
-      if (rvol < cfg.minPriorRelativeVolume || r3 <= 0) { bump("no_prior_momentum_or_volume"); continue; }
-      if (x.near[p] || suspectedSplit(pc, o)) { bump("suspected_split"); continue; }
+      if (pc < cfg.minPrice || avgVol < cfg.minAverageVolume) { turnedAway(ti, date, "liquidity_filter"); continue; }
+      if (gap < cfg.minGap || gap > cfg.maxGap) { turnedAway(ti, date, "no_opening_gap_in_range"); continue; }
+      if (rvol < cfg.minPriorRelativeVolume || r3 <= 0) { turnedAway(ti, date, "no_prior_momentum_or_volume"); continue; }
+      if (x.near[p] || suspectedSplit(pc, o)) { turnedAway(ti, date, "suspected_split"); continue; }
       const prior = own[ti]!;
       const score = day2dayScore({
         M: clip((r3 / 0.10) * 100), V: clip((rvol / 3) * 100),
         H: prior.n >= cfg.minPriorOutcomes ? (prior.wins / prior.n) * 100 : null, N: null,
         P: clip(((atr / pc - gap) / 0.05) * 100), O: clip((gap / 0.04) * 100), C: marketGap >= 0 ? 100 : 0,
       });
-      if (score < cfg.scoreThreshold) { bump("score_below_threshold"); continue; }
+      if (score < cfg.scoreThreshold) { turnedAway(ti, date, "score_below_threshold"); continue; }
       const c = s.c[si]!, l = s.l[si]!;
-      if (Number.isNaN(c) || Number.isNaN(l)) { bump("missing_bar"); continue; }
+      if (Number.isNaN(c) || Number.isNaN(l)) { bump("missing_bar"); note(ti, date, true, false, "missing_bar"); continue; }
       bump(prior.n >= cfg.minPriorOutcomes ? "qualified_with_own_history" : "qualified_without_own_history");
+      note(ti, date, true, true, "bought");
       const stop = o - cfg.stopAtr * atr, stopped = l <= stop, exit = stopped ? stop : c;
       const netReturn = (exit * (1 - slip)) / (o * (1 + slip)) - 1;
       trades.push({

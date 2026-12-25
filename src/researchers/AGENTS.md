@@ -6,3 +6,7 @@
 - Same-session researchers decide only from data through the prior close plus the opening price, so nothing from the traded session leaks into its own signal.
 - A gate whose input is absent stays shut, and refinement tests run on these stateful engines, never as per-bar scans (overlapping windows are not trades).
 - `universal/` holds the rules every department is graded on (holding-period hurdle, peer rank as a second check only, per-stock reliability from finished results, coverage preservation, exit and qualification audits); it reads results and never edits a saved version, so a rule change there is a new rules version, not a regrade in place.
+- Win rate, profitability and predictive accuracy (`universal/forecast.ts`, explicit forecast targets only) are separate measures: never label one as another or merge them into one percentage, because a profitable-trade rate was once mislabelled as predictive reliability.
+- Universal numbers weight evidence and raise audits; none may remove a stock from research. Small samples carry `likelyRange` and an evidence label; only 30 or more unseen results can take a stock from another version, and archiving also requires added coverage.
+- Every replay accepts a listen-only `observe` and must give identical results with or without it; Sports decisions come from its saved evaluation records (`continuous/decisions.ts`).
+- Forward results (`data/research/forward/`) are append-only: `mergeForward` never rewrites a finished trade. `scripts/researcher-daily.ts` writes repository files only, never database rows.

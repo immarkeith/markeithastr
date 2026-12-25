@@ -3,6 +3,7 @@ import { buildCurve, type ResearchTrade } from "../curve";
 import { atr14, ret, rollMean, rsi14, splitNear } from "../indicators";
 import { EVIDENCE_STATUS } from "../segments";
 import { suspectedSplit } from "../short-term/spike";
+import type { Observe } from "../universal/audits";
 
 export const DAY2DAY_V2 = {
   key: "day-2-day:walk-forward:v2", version: "day-2-day-v2-oversold-gap-reversal", marketTicker: "SPY",
@@ -11,7 +12,7 @@ export const DAY2DAY_V2 = {
 } as const;
 
 /** Candidate: buy an oversold stock that gaps down at the open and sell the same session. Everything used is known at that open. */
-export function runDay2DayReversalReplay(market: Market, cfg: typeof DAY2DAY_V2 = DAY2DAY_V2) {
+export function runDay2DayReversalReplay(market: Market, cfg: typeof DAY2DAY_V2 = DAY2DAY_V2, observe?: Observe) {
   const { sessions, tickers, series } = market;
   const mi = tickers.indexOf(cfg.marketTicker);
   if (mi < 0) throw new Error("Market benchmark bars missing");
@@ -19,6 +20,9 @@ export function runDay2DayReversalReplay(market: Market, cfg: typeof DAY2DAY_V2 
   const ind = series.map((s) => ({ atr: atr14(s), avgVol: rollMean(s.v, 20), ret3: ret(s.c, 3), rsi: rsi14(s.c), near: splitNear(s, cfg.splitLookbackSessions) }));
   const attrition: Record<string, number> = {};
   const bump = (reason: string) => { attrition[reason] = (attrition[reason] ?? 0) + 1; };
+  // The optional observer only listens: it records each decision for the daily audits and cannot change one.
+  const note = (ti: number, date: string, qualified: boolean, bought: boolean, reason: string) => observe?.({ ticker: tickers[ti]!, date, qualified, bought, reason });
+  const turnedAway = (ti: number, date: string, reason: string) => { bump(reason); note(ti, date, false, false, reason); };
   const trades: ResearchTrade[] = [];
   for (let si = cfg.warmupSessions; si < sessions.length; si++) {
     const date = sessions[si]!, p = si - 1;
@@ -28,14 +32,14 @@ export function runDay2DayReversalReplay(market: Market, cfg: typeof DAY2DAY_V2 
       if (Number.isNaN(o) || Number.isNaN(pc)) continue;
       const atr = x.atr[p]!, avgVol = x.avgVol[p]!, r3 = x.ret3[p]!, rsi = x.rsi[p]!;
       if ([atr, avgVol, r3, rsi].some(Number.isNaN)) { bump("indicator_history_missing"); continue; }
-      if (pc < cfg.minPrice || avgVol < cfg.minAverageVolume || atr / pc < cfg.minAtrPct) { bump("liquidity_or_range_filter"); continue; }
-      if (r3 > cfg.maxPriorReturn3 || rsi > cfg.maxPriorRsi) { bump("not_oversold"); continue; }
+      if (pc < cfg.minPrice || avgVol < cfg.minAverageVolume || atr / pc < cfg.minAtrPct) { turnedAway(ti, date, "liquidity_or_range_filter"); continue; }
+      if (r3 > cfg.maxPriorReturn3 || rsi > cfg.maxPriorRsi) { turnedAway(ti, date, "not_oversold"); continue; }
       const gap = o / pc - 1;
-      if (gap < cfg.minGap || gap > cfg.maxGap) { bump("no_gap_down_in_range"); continue; }
-      if (x.near[p] || suspectedSplit(pc, o)) { bump("suspected_split"); continue; }
+      if (gap < cfg.minGap || gap > cfg.maxGap) { turnedAway(ti, date, "no_gap_down_in_range"); continue; }
+      if (x.near[p] || suspectedSplit(pc, o)) { turnedAway(ti, date, "suspected_split"); continue; }
       const c = s.c[si]!, l = s.l[si]!;
-      if (Number.isNaN(c) || Number.isNaN(l)) { bump("missing_bar"); continue; }
-      bump("qualified");
+      if (Number.isNaN(c) || Number.isNaN(l)) { bump("missing_bar"); note(ti, date, true, false, "missing_bar"); continue; }
+      bump("qualified"); note(ti, date, true, true, "bought");
       const stop = o - cfg.stopAtr * atr, stopped = l <= stop, exit = stopped ? stop : c;
       trades.push({
         ticker: tickers[ti]!, signalDate: date, entryDate: date, entryPrice: o, initialStop: stop, checkpointDate: date,

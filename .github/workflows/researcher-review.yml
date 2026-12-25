@@ -1,0 +1,37 @@
+name: Daily researcher review
+# Runs once the day's final price sync (the later GitHub one) has finished, whatever its result, and can be started by hand.
+# Paper only: re-runs every frozen formula version, records decisions, adds finished forward trades to the unseen results,
+# runs the audits and re-grades. It writes small files to this repository only: no database rows and no orders.
+on:
+  workflow_run:
+    workflows: ["Daily bars backup sync"]
+    types: [completed]
+  workflow_dispatch:
+concurrency: { group: researcher-review, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Review today's decisions and results for all seven departments
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: bun run research:daily -- --write
+      - name: Save the review, forward results and standings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/research public/data/departments.json
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit -m "Daily researcher review $(date -u +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
