@@ -106,6 +106,8 @@ export class AlpacaMarketDataClient {
     timeframe: IntradayTimeframe,
     start: string,
     endExclusive: string,
+    /** Historical recovery only: an unusable provider bar is skipped and reported instead of failing the whole request. */
+    onInvalid?: (ticker: string) => void,
   ): Promise<IntradayBar[]> {
     if (tickers.length === 0) return [];
     if (tickers.length > 100) throw new Error("Alpaca symbol batches cannot exceed 100");
@@ -125,6 +127,7 @@ export class AlpacaMarketDataClient {
         const ticker = tickers.find((t) => providerTicker(t) === rawTicker.toUpperCase()) ?? rawTicker.toUpperCase();
         for (const bar of bars ?? []) {
           if (!bar.t || Number.isNaN(Date.parse(bar.t)) || ![bar.o, bar.h, bar.l, bar.c, bar.v].every(isFiniteNumber) || bar.o <= 0 || bar.h <= 0 || bar.l <= 0 || bar.c <= 0 || bar.v < 0) {
+            if (onInvalid) { onInvalid(ticker); continue; }
             throw new Error(`Alpaca returned an invalid intraday bar for ${ticker}`);
           }
           const normalized: IntradayBar = { ticker, bar_time: new Date(bar.t).toISOString(), open: bar.o, high: bar.h, low: bar.l, close: bar.c, volume: Math.round(bar.v) };
@@ -140,6 +143,8 @@ export class AlpacaMarketDataClient {
     tickers: string[],
     start: string,
     endExclusive: string,
+    /** Historical recovery only: an unusable provider bar is skipped and reported instead of failing the whole request. */
+    onInvalid?: (ticker: string) => void,
   ): Promise<DailyBar[]> {
     if (tickers.length === 0) return [];
     if (tickers.length > 100) throw new Error("Alpaca symbol batches cannot exceed 100");
@@ -169,6 +174,7 @@ export class AlpacaMarketDataClient {
             ![bar.o, bar.h, bar.l, bar.c, bar.v].every(isFiniteNumber) ||
             bar.o <= 0 || bar.h <= 0 || bar.l <= 0 || bar.c <= 0 || bar.v < 0
           ) {
+            if (onInvalid) { onInvalid(ticker); continue; }
             throw new Error(`Alpaca returned an invalid daily bar for ${ticker}`);
           }
           const daily: DailyBar = {

@@ -173,3 +173,13 @@ Each update merges in sorted order, copies existing records byte for byte, write
 4. Writes a summary to the run page: bars recovered, records added, duplicates prevented, missing data, errors, database size against the 350 MB warning and free Drive space.
 
 Manual runs choose a mode: `access-test` (default; sign-in, permissions and a throwaway file that is uploaded, read back, replaced, read back and deleted), `dry-run` (builds and checks everything; uploads, records and deletes nothing) or `write`. The schedule always uses `write`.
+
+## Historical data recovery (GitHub Actions → "Historical data recovery")
+
+Started by hand; it uses the same GitHub secrets as the weekly backup and deletes nothing.
+
+1. Google Drive sign-in, permissions and free space are checked first (3,000 MB free required for the full run). A real run does not start without them.
+2. Daily bars: every date in `data/market-data/recovery-queue.csv` is re-pulled for ASTR's whole stock list. Only bars ASTR does not hold are saved; a held bar is never replaced and differences are counted in the report. The recovered bars are then merged into `astr_daily_bars_2020_2026_complete_updated.zip`. Dates on hold are skipped unless "include held dates" is ticked.
+3. Fifteen-minute history: the whole stock list from 2020-07-27 up to the day before ASTR's own collection began, one file per month (`astr-15m-history-<month>-…zip`), written straight to Google Drive and never to the database. Each file is uploaded, downloaded again and checked before it is recorded.
+
+Interrupted runs: finished months are recorded and skipped, so the next run continues with the first unfinished month; with "continue automatically" ticked the next run starts by itself. Running the daily part again only saves what is still missing. Requests to the price provider are spaced so the regular collectors keep their share, and daily prices are not written during the after-close collection (weekdays 4–7 PM ET) or the Saturday backup (9 AM–noon ET).

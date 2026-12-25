@@ -1,0 +1,66 @@
+name: Historical data recovery
+# Started by hand only. It writes fifteen-minute history straight to Google Drive, saves only missing daily bars, and deletes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "all: missing daily bars first, then fifteen-minute history. daily or intraday: only that part."
+        type: choice
+        options: [all, daily, intraday]
+        default: all
+      mode:
+        description: "write: the real recovery. dry-run: compare and build one month, save and upload nothing."
+        type: choice
+        options: [write, dry-run]
+        default: write
+      include_held_dates:
+        description: "Also recover the dates on hold (Dec 9-14, 2026). Ticking this is your approval."
+        type: boolean
+        default: false
+      max_minutes:
+        description: "Stop starting new work after this many minutes; finished months are kept."
+        default: "300"
+      continue_automatically:
+        description: "Start the next run by itself while months remain and the last run made progress."
+        type: boolean
+        default: true
+concurrency: { group: historical-recovery, cancel-in-progress: false }
+permissions: { contents: read, actions: write }
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Check Google Drive, recover missing daily bars, then recover fifteen-minute history into verified Drive files
+        id: recover
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_ARCHIVE_FILE_ID: ${{ secrets.GDRIVE_ARCHIVE_FILE_ID }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          ASTR_TRIGGER: ${{ github.event_name }}
+          PHASE: ${{ inputs.phase }}
+          RUN_MODE: ${{ inputs.mode }}
+          INCLUDE_HELD: ${{ inputs.include_held_dates }}
+          MAX_MINUTES: ${{ inputs.max_minutes }}
+        run: |
+          [[ "$MAX_MINUTES" =~ ^[0-9]{1,3}$ ]] || { echo "max_minutes must be a number"; exit 1; }
+          ARGS=(--phase "$PHASE" --mode "$RUN_MODE" --max-minutes "$MAX_MINUTES")
+          if [ "$INCLUDE_HELD" = "true" ]; then ARGS+=(--include-held); fi
+          bun run data:recover-history -- "${ARGS[@]}"
+      # Only the fifteen-minute part continues by itself; the daily part is complete after one run.
+      - name: Continue with the next months
+        if: ${{ !cancelled() && steps.recover.outputs.remaining == 'yes' && inputs.continue_automatically }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX_MINUTES: ${{ inputs.max_minutes }}
+        run: gh workflow run historical-recovery.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f phase=intraday -f mode=write -f max_minutes="$MAX_MINUTES" -f continue_automatically=true

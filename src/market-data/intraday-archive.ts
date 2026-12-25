@@ -42,7 +42,7 @@ export interface IntradayArchiveStore {
 export interface Contents { rows: number; tickers: number; first: string; last: string; sessions: Record<string, number> }
 
 const DAY_MS = 86_400_000;
-const line = (b: IntradayBar) => `${b.ticker},${new Date(b.bar_time).toISOString()},${b.open},${b.high},${b.low},${b.close},${b.volume}\n`;
+export const intradayCsvLine = (b: IntradayBar) => `${b.ticker},${new Date(b.bar_time).toISOString()},${b.open},${b.high},${b.low},${b.close},${b.volume}\n`;
 
 /** Streams a fifteen-minute archive CSV. Any malformed line, invalid price or repeated key fails closed. */
 export async function eachIntradayCsv(path: string, visit: (bar: IntradayBar) => void): Promise<void> {
@@ -101,7 +101,7 @@ export function planArchive(counts: Map<string, number>, archives: ArchiveRecord
 }
 
 interface Package { name: string; id: string; zipPath: string; zipSha: string; csvSha: string; contents: Contents; qualifications: number }
-async function writeLines(path: string, header: string, chunksOf: AsyncIterable<string>): Promise<string> {
+export async function writeLines(path: string, header: string, chunksOf: AsyncIterable<string>): Promise<string> {
   const out = createWriteStream(path, { flags: "wx" }), hash = createHash("sha256");
   const put = async (text: string) => { hash.update(text); if (!out.write(text)) await once(out, "drain"); };
   await put(`${header}\n`);
@@ -113,7 +113,7 @@ async function writeLines(path: string, header: string, chunksOf: AsyncIterable<
 async function buildPackage(store: IntradayArchiveStore, month: string, sessions: string[], dir: string): Promise<Package> {
   await mkdir(dir, { recursive: true });
   const csvPath = join(dir, BARS_ENTRY), qualPath = join(dir, QUALIFICATIONS_ENTRY), zipPath = join(dir, "archive.zip");
-  const csvSha = await writeLines(csvPath, INTRADAY_HEADER, (async function* () { for (const s of sessions) yield (await store.readSession(s)).map(line).join(""); })());
+  const csvSha = await writeLines(csvPath, INTRADAY_HEADER, (async function* () { for (const s of sessions) yield (await store.readSession(s)).map(intradayCsvLine).join(""); })());
   const qualifications = await store.readQualifications(sessions[0]!, sessions.at(-1)!);
   await writeLines(qualPath, QUALIFICATION_HEADER, (async function* () { yield qualifications.map((q) => `${q.session_date},${q.ticker},${new Date(q.qualified_at).toISOString()},${q.reasons.join("|")}\n`).join(""); })());
   const contents = await inspectIntradayCsv(csvPath);
@@ -125,7 +125,7 @@ async function buildPackage(store: IntradayArchiveStore, month: string, sessions
   return { name: `${id}.zip`, id, zipPath, zipSha: await sha256File(zipPath), csvSha, contents, qualifications: qualifications.length };
 }
 /** Fingerprint, row count, stock count, date range and per-day counts of a ZIP must all match; returns the ZIP fingerprint. */
-async function verifyZip(zipPath: string, dir: string, expect: { zipSha?: string; csvSha: string; contents: Contents }): Promise<string> {
+export async function verifyZip(zipPath: string, dir: string, expect: { zipSha?: string; csvSha: string; contents: Contents }): Promise<string> {
   const zipSha = await sha256File(zipPath);
   if (expect.zipSha && zipSha !== expect.zipSha) throw new Error("Archive ZIP fingerprint mismatch");
   const csv = join(dir, "check.csv");
