@@ -1,0 +1,313 @@
+{
+ "rules": "universal-v1",
+ "savedThrough": "2026-12-08",
+ "unseenTrades": 0,
+ "departments": [
+  {
+   "id": "sports",
+   "top": "sports",
+   "stocks": 10,
+   "versions": [
+    {
+     "id": "sports",
+     "version": "V1",
+     "verdict": "fails_profit_check",
+     "failed": [
+      "net_return_not_positive",
+      "profit_factor_not_above_one",
+      "pl_curve_not_positive"
+     ],
+     "status": "active",
+     "closedTrades": 105,
+     "averageTradePct": -3.2606,
+     "hurdlePct": 1.6048,
+     "averageSessions": 42.1,
+     "profitFactor": 0.512,
+     "curveReturnPct": -57.0405,
+     "peerLetter": "F",
+     "peerTopPct": 84.6154,
+     "stocksKept": 10,
+     "stocksLed": 10,
+     "validatedStocks": 0
+    }
+   ]
+  },
+  {
+   "id": "day-2-day",
+   "top": "day-2-day-v2",
+   "stocks": 428,
+   "versions": [
+    {
+     "id": "day-2-day",
+     "version": "V1",
+     "verdict": "fails_profit_check",
+     "failed": [
+      "net_return_not_positive",
+      "profit_factor_not_above_one",
+      "pl_curve_not_positive"
+     ],
+     "status": "active",
+     "closedTrades": 3517,
+     "averageTradePct": -0.1525,
+     "hurdlePct": 0.0378,
+     "averageSessions": 1,
+     "profitFactor": 0.9114,
+     "curveReturnPct": -93.0787,
+     "peerLetter": "F",
+     "peerTopPct": 92.3077,
+     "stocksKept": 267,
+     "stocksLed": 224,
+     "validatedStocks": 0
+    },
+    {
+     "id": "day-2-day-v2",
+     "version": "V2",
+     "verdict": "fails_profit_check",
+     "failed": [
+      "pl_curve_not_positive"
+     ],
+     "status": "active",
+     "closedTrades": 2667,
+     "averageTradePct": 0.3844,
+     "hurdlePct": 0.0378,
+     "averageSessions": 1,
+     "profitFactor": 1.2542,
+     "curveReturnPct": -10.5749,
+     "peerLetter": "A+",
+     "peerTopPct": 0,
+     "stocksKept": 239,
+     "stocksLed": 204,
+     "validatedStocks": 0
+    }
+   ]
+  },
+  {
+   "id": "short-term-spike",
+   "top": "short-term-spike-v2",
+   "stocks": 870,
+   "versions": [
+    {
+     "id": "short-term-spike",
+     "version": "V1",
+     "verdict": "profitable_not_top_of_peers",
+     "failed": [],
+     "status": "active",
+     "closedTrades": 10355,
+     "averageTradePct": 0.2661,
+     "hurdlePct": 0.1887,
+     "averageSessions": 4.98,
+     "profitFactor": 1.0954,
+     "curveReturnPct": 136.4425,
+     "peerLetter": "C",
+     "peerTopPct": 23.0769,
+     "stocksKept": 674,
+     "stocksLed": 569,
+     "validatedStocks": 0
+    },
+    {
+     "id": "short-term-spike-v2",
+     "version": "V2",
+     "verdict": "passes_history_awaiting_unseen",
+     "failed": [],
+     "status": "active",
+     "closedTrades": 2883,
+     "averageTradePct": 0.9163,
+     "hurdlePct": 0.2069,
+     "averageSessions": 5.47,
+     "profitFactor": 1.3378,
+     "curveReturnPct": 39.7902,
+     "peerLetter": "A",
+     "peerTopPct": 7.6923,
+     "stocksKept": 357,
+     "stocksLed": 301,
+     "validatedStocks": 0
+    }
+   ]
+  },
+  {
+   "id": "consumer-entertainment",
+   "top": "consumer-entertainment-v2",
+   "stocks": 39,
+   "versions": [
+    {
+     "id": "consumer-entertainment",
+     "version": "V1",
+     "verdict": "fails_profit_check",
+     "failed": [
+      "net_return_not_positive",
+      "profit_factor_not_above_one",
+      "pl_curve_not_positive"
+     ],
+     "status": "active",
+     "closedTrades": 1964,
+     "averageTradePct": -0.0674,
+     "hurdlePct": 0.2768,
+     "averageSessions": 7.31,
+     "profitFactor": 0.9683,
+     "curveReturnPct": -1.2972,
+     "peerLetter": "F",
+     "peerTopPct": 76.9231,
+     "stocksKept": 24,
+     "stocksLed": 11,
+     "validatedStocks": 0
+    },
+    {
+     "id": "consumer-entertainment-v2",
+     "version": "V2",
+     "verdict": "fails_profit_check",
+     "failed": [
+      "below_holding_period_hurdle"
+     ],
+     "status": "active",
+     "closedTrades": 592,
+     "averageTradePct": 0.3839,
+     "hurdlePct": 0.4535,
+     "averageSessions": 11.96,
+     "profitFactor": 1.141,
+     "curveReturnPct": 36.3161,
+     "peerLetter": "D",
+     "peerTopPct": 53.8462,
+     "stocksKept": 30,
+     "stocksLed": 28,
+     "validatedStocks": 0
+    }
+   ]
+  },
+  {
+   "id": "popular",
+   "top": "popular-v2",
+   "stocks": 623,
+   "versions": [
+    {
+     "id": "popular",
+     "version": "V1",
+     "verdict": "fails_profit_check",
+     "failed": [
+      "below_holding_period_hurdle",
+      "pl_curve_not_positive"
+     ],
+     "status": "active",
+     "closedTrades": 4014,
+     "averageTradePct": 0.2642,
+     "hurdlePct": 0.4795,
+     "averageSessions": 12.65,
+     "profitFactor": 1.0642,
+     "curveReturnPct": -6.7271,
+     "peerLetter": "F",
+     "peerTopPct": 69.2308,
+     "stocksKept": 481,
+     "stocksLed": 358,
+     "validatedStocks": 0
+    },
+    {
+     "id": "popular-v2",
+     "version": "V2",
+     "verdict": "profitable_not_top_of_peers",
+     "failed": [],
+     "status": "active",
+     "closedTrades": 1432,
+     "averageTradePct": 1.0135,
+     "hurdlePct": 0.7595,
+     "averageSessions": 20,
+     "profitFactor": 1.2559,
+     "curveReturnPct": 123.6024,
+     "peerLetter": "C",
+     "peerTopPct": 30.7692,
+     "stocksKept": 370,
+     "stocksLed": 265,
+     "validatedStocks": 0
+    }
+   ]
+  },
+  {
+   "id": "long-term",
+   "top": "long-term",
+   "stocks": 282,
+   "versions": [
+    {
+     "id": "long-term",
+     "version": "V1",
+     "verdict": "fails_profit_check",
+     "failed": [
+      "below_holding_period_hurdle"
+     ],
+     "status": "active",
+     "closedTrades": 1538,
+     "averageTradePct": 1.0723,
+     "hurdlePct": 1.3336,
+     "averageSessions": 35.03,
+     "profitFactor": 1.223,
+     "curveReturnPct": 50.7262,
+     "peerLetter": "F",
+     "peerTopPct": 61.5385,
+     "stocksKept": 243,
+     "stocksLed": 195,
+     "validatedStocks": 0
+    },
+    {
+     "id": "long-term-v2",
+     "version": "V2",
+     "verdict": "fails_profit_check",
+     "failed": [
+      "below_holding_period_hurdle"
+     ],
+     "status": "active",
+     "closedTrades": 1295,
+     "averageTradePct": 1.4633,
+     "hurdlePct": 1.6169,
+     "averageSessions": 42.41,
+     "profitFactor": 1.2563,
+     "curveReturnPct": 49.5022,
+     "peerLetter": "D",
+     "peerTopPct": 46.1538,
+     "stocksKept": 234,
+     "stocksLed": 87,
+     "validatedStocks": 0
+    }
+   ]
+  },
+  {
+   "id": "byob",
+   "top": "byob-v2",
+   "stocks": 9,
+   "versions": [
+    {
+     "id": "byob",
+     "version": "V1",
+     "verdict": "profitable_not_top_of_peers",
+     "failed": [],
+     "status": "active",
+     "closedTrades": 308,
+     "averageTradePct": 0.729,
+     "hurdlePct": 0.5666,
+     "averageSessions": 14.94,
+     "profitFactor": 1.1726,
+     "curveReturnPct": 80.1581,
+     "peerLetter": "C",
+     "peerTopPct": 38.4615,
+     "stocksKept": 5,
+     "stocksLed": 1,
+     "validatedStocks": 0
+    },
+    {
+     "id": "byob-v2",
+     "version": "V2",
+     "verdict": "passes_history_awaiting_unseen",
+     "failed": [],
+     "status": "active",
+     "closedTrades": 394,
+     "averageTradePct": 1.4912,
+     "hurdlePct": 0.5773,
+     "averageSessions": 15.22,
+     "profitFactor": 1.3666,
+     "curveReturnPct": 37.4627,
+     "peerLetter": "B",
+     "peerTopPct": 15.3846,
+     "stocksKept": 9,
+     "stocksLed": 8,
+     "validatedStocks": 0
+    }
+   ]
+  }
+ ]
+}

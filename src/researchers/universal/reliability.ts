@@ -1,0 +1,47 @@
+import type { Outcome } from "./rules";
+import type { Regime } from "./regime";
+
+/** Finished results in one stock (optionally one market mood). Counted from what happened, never from a formula's score. */
+export interface Tally { n: number; wins: number; sumNet: number; averageLoss: number; worstLoss: number }
+export interface CellRecord {
+  ticker: string; regime: Regime | null;
+  /** Results on history the formula was built on or that was already examined. */
+  history: Tally;
+  /** Results from trades entered after the formula was frozen: the only validated evidence. */
+  unseen: Tally;
+}
+export const cellKey = (ticker: string, regime: Regime | null) => (regime ? `${ticker}|${regime}` : ticker);
+const empty = (): Tally => ({ n: 0, wins: 0, sumNet: 0, averageLoss: 0, worstLoss: 0 });
+export const hitRate = (t: Tally) => (t.n ? t.wins / t.n : null);
+export function combine(a: Tally, b: Tally): Tally {
+  const lossesA = a.n - a.wins, lossesB = b.n - b.wins, losses = lossesA + lossesB;
+  return { n: a.n + b.n, wins: a.wins + b.wins, sumNet: a.sumNet + b.sumNet,
+    averageLoss: losses ? (a.averageLoss * lossesA + b.averageLoss * lossesB) / losses : 0, worstLoss: Math.min(a.worstLoss, b.worstLoss) };
+}
+
+/**
+ * A prediction is a recommendation to buy; it came true when the finished trade made money after costs.
+ * Trades entered after `frozenOn` are unseen evidence; everything earlier is examined history.
+ */
+export function reliabilityByStock(outcomes: readonly Outcome[], frozenOn: string, regimeAt?: (entryDate: string) => Regime | undefined): Map<string, CellRecord> {
+  const cells = new Map<string, CellRecord>(), lossSum = new Map<Tally, number>();
+  const add = (ticker: string, regime: Regime | null, o: Outcome) => {
+    const key = cellKey(ticker, regime);
+    let cell = cells.get(key);
+    if (!cell) { cell = { ticker, regime, history: empty(), unseen: empty() }; cells.set(key, cell); }
+    const t = o.entryDate > frozenOn ? cell.unseen : cell.history;
+    t.n++; t.sumNet += o.netReturn;
+    if (o.netReturn > 0) t.wins++;
+    else {
+      const sum = (lossSum.get(t) ?? 0) + o.netReturn;
+      lossSum.set(t, sum); t.averageLoss = sum / (t.n - t.wins); t.worstLoss = Math.min(t.worstLoss, o.netReturn);
+    }
+  };
+  for (const o of outcomes) {
+    if (o.status !== "closed") continue;
+    add(o.ticker, null, o);
+    const regime = regimeAt?.(o.entryDate);
+    if (regime) add(o.ticker, regime, o);
+  }
+  return cells;
+}

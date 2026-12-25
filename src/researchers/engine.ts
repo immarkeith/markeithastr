@@ -3,6 +3,7 @@ import type { Market } from "./market";
 import { buildCurve, type ResearchTrade } from "./curve";
 import { atr14, perTicker, splitNear } from "./indicators";
 import { suspectedSplit } from "./short-term/spike";
+import type { Observe } from "./universal/audits";
 
 /** A suggested hold. It is the first evaluation point, never a forced exit. */
 export type Checkpoint = { calendarDays: number } | { calendarMonths: number } | { sessions: number };
@@ -39,7 +40,7 @@ export function addUtcMonths(date: string, months: number): string {
 interface OpenTrade extends ResearchTrade { e: number; ti: number; stop: number; peak: number; pending: string | null; cpDate: string | null; cpSessions: number | null }
 
 /** Shared swing replay: next-open entries, ATR gap/touch stops, checkpoint-then-tighten, no cash, slot or maximum-hold limits. */
-export function runSwingReplay<C>(market: Market, rules: SwingRules<C>) {
+export function runSwingReplay<C>(market: Market, rules: SwingRules<C>, observe?: Observe) {
   const { sessions, tickers, series } = market;
   const mi = tickers.indexOf(rules.marketTicker);
   if (mi < 0) throw new Error("Market benchmark bars missing");
@@ -110,12 +111,15 @@ export function runSwingReplay<C>(market: Market, rules: SwingRules<C>) {
       if (Number.isNaN(a)) { bump("indicator_history_missing"); continue; }
       const score = rules.signal(ctx, ti, si, own[ti]!);
       if (score === null) continue;
-      if (typeof score === "string") { bump(score); continue; }
-      if (near[ti]![si]) { bump("suspected_split_in_lookback"); continue; }
-      if (holding[ti]) { bump("qualified_already_holding"); continue; }
+      // The optional observer only listens: it records each decision for the daily audits and cannot change one.
+      if (typeof score === "string") { bump(score); observe?.({ ticker: tickers[ti]!, date, qualified: false, bought: false, reason: score }); continue; }
+      const heldBack = (reason: string) => { bump(reason); observe?.({ ticker: tickers[ti]!, date, qualified: true, bought: false, reason }); };
+      if (near[ti]![si]) { heldBack("suspected_split_in_lookback"); continue; }
+      if (holding[ti]) { heldBack("qualified_already_holding"); continue; }
       const entry = s.o[si + 1]!;
-      if (Number.isNaN(entry)) { bump("missing_next_session_bar_unresolved"); continue; }
-      if (suspectedSplit(c, entry)) { bump("suspected_split_at_entry"); continue; }
+      if (Number.isNaN(entry)) { heldBack("missing_next_session_bar_unresolved"); continue; }
+      if (suspectedSplit(c, entry)) { heldBack("suspected_split_at_entry"); continue; }
+      observe?.({ ticker: tickers[ti]!, date, qualified: true, bought: true, reason: "bought" });
       const cp = rules.checkpoint(own[ti]!, all);
       bump("sessions" in cp ? "qualified_checkpoint_from_own_results" : "qualified_starting_checkpoint");
       const stop = entry - rules.initialStopAtr * a;

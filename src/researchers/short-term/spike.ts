@@ -1,6 +1,7 @@
 import { addUtcDays } from "../../market-data/calendar";
 import type { Market, Series } from "../market";
 import { buildCurve, type ResearchTrade } from "../curve";
+import type { Observe } from "../universal/audits";
 
 /** Short-Term Spike V1 starter hypothesis. Every value is part of the saved formula version; change any of them and it is a new version. */
 export const SPIKE_V1 = {
@@ -89,7 +90,7 @@ export function spikeScore(f: SpikeFactors, w: SpikeConfig["weights"] = SPIKE_V1
 
 interface OpenTrade extends ResearchTrade { e: number; ti: number; stop: number; peak: number; pending: string | null; checkpointTarget: string }
 
-export function runSpikeReplay(market: Market, cfg: SpikeConfig = SPIKE_V1) {
+export function runSpikeReplay(market: Market, cfg: SpikeConfig = SPIKE_V1, observe?: Observe) {
   const { sessions, tickers, series } = market;
   const mi = tickers.indexOf(cfg.marketTicker);
   if (mi < 0) throw new Error("Market benchmark bars missing");
@@ -162,11 +163,14 @@ export function runSpikeReplay(market: Market, cfg: SpikeConfig = SPIKE_V1) {
         B: clip(b * 100), R: clip(((r5 - market5 + 0.05) / 0.15) * 100),
       };
       const score = spikeScore(factors, cfg.weights);
-      if (score < cfg.scoreThreshold) { bump("score_below_threshold"); continue; }
-      if (holding[ti]) { bump("qualified_already_holding"); continue; }
+      // The optional observer only listens: it records each decision for the daily audits and cannot change one.
+      if (score < cfg.scoreThreshold) { bump("score_below_threshold"); observe?.({ ticker: tickers[ti]!, date, qualified: false, bought: false, reason: "score_below_threshold" }); continue; }
+      const heldBack = (reason: string) => { bump(reason); observe?.({ ticker: tickers[ti]!, date, qualified: true, bought: false, reason }); };
+      if (holding[ti]) { heldBack("qualified_already_holding"); continue; }
       const entry = s.o[si + 1]!;
-      if (Number.isNaN(entry)) { bump("missing_next_session_bar_unresolved"); continue; }
-      if (suspectedSplit(c, entry)) { bump("suspected_split_at_entry"); continue; }
+      if (Number.isNaN(entry)) { heldBack("missing_next_session_bar_unresolved"); continue; }
+      if (suspectedSplit(c, entry)) { heldBack("suspected_split_at_entry"); continue; }
+      observe?.({ ticker: tickers[ti]!, date, qualified: true, bought: true, reason: "bought" });
       bump(factors.H === null ? "qualified_without_own_history" : "qualified_with_own_history");
       const stop = entry - cfg.initialStopAtr * atr;
       const trade: OpenTrade = {

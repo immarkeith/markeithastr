@@ -1,12 +1,13 @@
 import {selectRange,periodSeries} from './graph-model.js';
 import {holdLabel} from './researcher-display.js';
+import {parseRoute,cardsFor,standingFor,departmentOf} from './lab-model.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=n=>n==null?'—':`${Number(n)>0?'+':''}${Number(n).toFixed(2)}%`;
 async function load(path){const r=await fetch(path);if(!r.ok)throw Error('Saved results unavailable');return r.json();}
-function mount(who,data,root){
+function mount(who,data,root,standing){
   let range='All',start='',finish='',points=[],geometry;
   const $=name=>root.querySelector(`[data-field="${name}"]`), m=data.metrics, hold=holdLabel(who,data);
-  root.innerHTML=`<header><h2>${esc(who.name)}</h2><button data-field="info" aria-label="${esc(who.name)} information">ⓘ</button></header>${who.id.endsWith('-v2')?'<span class="experimental">Experimental · V2 candidate</span>':''}<div class="performance"><strong data-field="return"></strong><span data-field="dates"></span></div><div class="chart-wrap"><svg data-field="chart" role="img" aria-label="${esc(who.name)} net P&L"></svg><div data-field="tooltip" class="tooltip" hidden></div></div><div class="ranges" role="group" aria-label="${esc(who.name)} date range">${['Today','1W','1M','3M','YTD','1Y','All'].map(r=>`<button data-range="${r}" aria-pressed="${r===range}">${r==='Today'?'1D':r==='All'?'ALL':r}</button>`).join('')}</div><details class="custom-range"><summary>Custom</summary><div class="custom-body"><div class="shortcuts">${['3 Days','2 Weeks','6 Months','9 Months','5 Years'].map(r=>`<button data-shortcut="${r}">${r}</button>`).join('')}</div><div class="date-inputs"><label>Start date<input data-field="start" type="date" min="${esc(data.points[0]?.date)}" max="${esc(data.asOf)}"></label><label>End date<input data-field="end" type="date" min="${esc(data.points[0]?.date)}" max="${esc(data.asOf)}"></label></div><p data-field="range-error" role="status" class="muted"></p></div></details><dialog data-field="dialog" aria-label="${esc(who.name)} information"><div class="dialog-heading"><h2>${esc(who.name)}</h2><button data-field="close" aria-label="Close information">✕</button></div><p class="muted">${esc(who.notes[0])}</p><div class="detail-row"><span>Suggested Hold Time</span><strong>${esc(hold.text)}</strong></div><p class="muted">${esc(hold.note)}</p><div class="detail-row"><span>Average Win</span><strong class="positive">${pct(m.average_win_pct)}</strong></div><div class="detail-row"><span>Average Loss</span><strong class="negative">${pct(m.average_loss_pct)}</strong></div><div class="detail-row"><span>Formula Version</span><strong>${esc(data.methodology)}<br>${who.savedVersions} saved version${who.savedVersions===1?'':'s'}</strong></div><div class="detail-row"><span>Stocks Monitored</span><strong>Not recorded</strong></div><div class="detail-row"><span>Stocks Monitoring</span><strong>Not recorded</strong></div><p class="muted">Saved results through ${esc(data.asOf)}. Historical trades do not establish all-time scan coverage or current monitoring.</p>${who.notes.slice(1).map(n=>`<p class="muted">${esc(n)}</p>`).join('')}</dialog>`;
+  root.innerHTML=`<header><h2>${esc(who.name)}</h2><button data-field="info" aria-label="${esc(who.name)} information">ⓘ</button></header>${who.topOf?`<span class="experimental top">${who.topOf>1?`Best of ${who.topOf} saved versions`:'Only saved version'}</span> `:''}${who.id.endsWith('-v2')?'<span class="experimental">Experimental · V2 candidate</span>':''}<div class="performance"><strong data-field="return"></strong><span data-field="dates"></span></div><div class="chart-wrap"><svg data-field="chart" role="img" aria-label="${esc(who.name)} net P&L"></svg><div data-field="tooltip" class="tooltip" hidden></div></div><div class="ranges" role="group" aria-label="${esc(who.name)} date range">${['Today','1W','1M','3M','YTD','1Y','All'].map(r=>`<button data-range="${r}" aria-pressed="${r===range}">${r==='Today'?'1D':r==='All'?'ALL':r}</button>`).join('')}</div><details class="custom-range"><summary>Custom</summary><div class="custom-body"><div class="shortcuts">${['3 Days','2 Weeks','6 Months','9 Months','5 Years'].map(r=>`<button data-shortcut="${r}">${r}</button>`).join('')}</div><div class="date-inputs"><label>Start date<input data-field="start" type="date" min="${esc(data.points[0]?.date)}" max="${esc(data.asOf)}"></label><label>End date<input data-field="end" type="date" min="${esc(data.points[0]?.date)}" max="${esc(data.asOf)}"></label></div><p data-field="range-error" role="status" class="muted"></p></div></details><dialog data-field="dialog" aria-label="${esc(who.name)} information"><div class="dialog-heading"><h2>${esc(who.name)}</h2><button data-field="close" aria-label="Close information">✕</button></div><p class="muted">${esc(who.notes[0])}</p><div class="detail-row"><span>Suggested Hold Time</span><strong>${esc(hold.text)}</strong></div><p class="muted">${esc(hold.note)}</p><div class="detail-row"><span>Average Win</span><strong class="positive">${pct(m.average_win_pct)}</strong></div><div class="detail-row"><span>Average Loss</span><strong class="negative">${pct(m.average_loss_pct)}</strong></div><div class="detail-row"><span>Formula Version</span><strong>${esc(data.methodology)}<br>${who.savedVersions} saved version${who.savedVersions===1?'':'s'}</strong></div>${standing?`<div class="detail-row"><span>Standing</span><strong>${esc(standing.label)}</strong></div><p class="muted">${esc(standing.detail)}</p>`:''}<div class="detail-row"><span>Stocks Monitored</span><strong>Not recorded</strong></div><div class="detail-row"><span>Stocks Monitoring</span><strong>Not recorded</strong></div><p class="muted">Saved results through ${esc(data.asOf)}. Historical trades do not establish all-time scan coverage or current monitoring.</p>${who.notes.slice(1).map(n=>`<p class="muted">${esc(n)}</p>`).join('')}</dialog>`;
   function draw(){
     const svg=$('chart'),w=Math.max(280,svg.clientWidth),h=svg.clientHeight;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);if(!points.length){svg.innerHTML='';return;}
     const l=48,r=w-12,t=15,b=h-20;let low=Math.floor(Math.min(-5,...points.map(p=>p.periodPct))/10)*10,high=Math.ceil(Math.max(5,...points.map(p=>p.periodPct))/10)*10;
@@ -27,12 +28,34 @@ function mount(who,data,root){
 const menu=document.getElementById('site-menu'),toggle=document.getElementById('menu-toggle');
 function closeMenu(){menu.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open navigation');}
 toggle.addEventListener('click',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden));toggle.setAttribute('aria-label',menu.hidden?'Open navigation':'Close navigation');});
-menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();toggle.focus();}});document.addEventListener('click',e=>{if(!e.target.closest('.site-shell'))closeMenu();});
+const labToggle=document.getElementById('lab-toggle'),labLinks=document.getElementById('lab-links');
+function setLab(open){labLinks.hidden=!open;labToggle.setAttribute('aria-expanded',String(open));}
+labToggle.addEventListener('click',()=>setLab(labLinks.hidden));
+menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();toggle.focus();}});document.addEventListener('click',e=>{if(!e.target.closest('.site-shell'))closeMenu();});
 const back=document.getElementById('back-top');window.addEventListener('scroll',()=>{back.hidden=window.scrollY<350;},{passive:true});back.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
-try{
-  const logo=await load('/astr-wordmark.png.asset.json');document.getElementById('astr-logo').src=new URL(logo.url,'https://markeithastr.lovable.app').href;
-  const list=await load('/data/researchers.json'),order=['sports','short-term-spike','day-2-day','consumer-entertainment','popular','long-term','byob'];list.sort((a,b)=>order.indexOf(a.id.replace(/-v2$/,''))-order.indexOf(b.id.replace(/-v2$/,''))||Number(a.id.endsWith('-v2'))-Number(b.id.endsWith('-v2')));
-  list.forEach(w=>{w.savedVersions=list.filter(v=>v.id.replace(/-v2$/,'')===w.id.replace(/-v2$/,'')).length;});
-  document.getElementById('researcher-links').innerHTML=list.map(w=>`<a href="#${esc(w.id)}">${esc(w.name)}</a>`).join('');
-  await Promise.all(list.map(async who=>{const root=document.createElement('section');root.className='researcher-card';root.id=who.id;root.setAttribute('aria-label',who.name);document.getElementById('researchers').append(root);try{mount(who,await load(who.baseline),root);}catch{root.innerHTML=`<h2>${esc(who.name)}</h2><p role="alert">Saved results unavailable. Reload to try again.</p>`;}}));document.getElementById('loading').hidden=true;
-}catch{document.getElementById('loading').textContent='Saved results unavailable. Reload to try again.';}
+const notes={home:'Live trading has not started.',analyze:'To be decided.',settings:'To be decided.'};
+const saved=new Map(),cached=path=>{if(!saved.has(path))saved.set(path,load(path).catch(e=>{saved.delete(path);throw e;}));return saved.get(path);};
+let shown=0;
+async function show(){
+  const route=parseRoute(location.hash),turn=++shown,lab=route.page==='lab',box=document.getElementById('researchers'),loading=document.getElementById('loading');
+  document.title=`ASTR · ${lab?`Research Lab · ${route.title}`:route.title}`;
+  document.getElementById('page-title').textContent=route.title;document.getElementById('page-section').hidden=!lab;
+  document.getElementById('page-note').textContent=notes[route.page]??'';document.getElementById('lab').hidden=!lab;
+  menu.querySelectorAll('a').forEach(a=>{const on=a.getAttribute('href')===`#/${lab?`lab/${route.view}`:route.page}`;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  setLab(lab);box.replaceChildren();window.scrollTo(0,0);
+  if(!lab)return;
+  loading.hidden=false;loading.textContent='Loading saved results…';
+  try{
+    const list=await cached('/data/researchers.json'),standings=await cached('/data/departments.json').catch(()=>null);
+    if(turn!==shown)return;
+    const cards=cardsFor(route,list,standings);
+    await Promise.all(cards.map(async who=>{
+      const root=document.createElement('section');root.className='researcher-card';root.id=who.id;root.setAttribute('aria-label',who.name);box.append(root);
+      const card={...who,savedVersions:list.filter(v=>departmentOf(v.id)===departmentOf(who.id)).length};
+      try{const data=await cached(who.baseline);if(turn===shown)mount(card,data,root,standingFor(who.id,standings));}catch{root.innerHTML=`<h2>${esc(who.name)}</h2><p role="alert">Saved results unavailable. Reload to try again.</p>`;}
+    }));
+    if(turn===shown)loading.hidden=true;
+  }catch{if(turn===shown)loading.textContent='Saved results unavailable. Reload to try again.';}
+}
+window.addEventListener('hashchange',show);show();
+try{const logo=await load('/astr-wordmark.png.asset.json');document.getElementById('astr-logo').src=new URL(logo.url,'https://markeithastr.lovable.app').href;}catch{}
