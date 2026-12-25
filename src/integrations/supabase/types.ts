@@ -629,6 +629,73 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_archives: {
+        Row: {
+          created_at: string
+          csv_name: string
+          csv_sha256: string
+          database_rows: number
+          drive_file_id: string
+          file_name: string
+          first_date: string
+          id: string
+          last_date: string
+          range_end: string | null
+          range_start: string
+          row_count: number
+          rows_in_database: boolean
+          status: string
+          supersedes: string | null
+          ticker_count: number
+          verified_at: string
+          zip_bytes: number
+          zip_sha256: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          csv_name: string
+          csv_sha256: string
+          database_rows?: number
+          drive_file_id: string
+          file_name: string
+          first_date: string
+          id: string
+          last_date: string
+          range_end?: string | null
+          range_start: string
+          row_count: number
+          rows_in_database?: boolean
+          status?: string
+          supersedes?: string | null
+          ticker_count: number
+          verified_at: string
+          zip_bytes: number
+          zip_sha256: string
+        }
+        Update: {
+          created_at?: string
+          csv_name?: string
+          csv_sha256?: string
+          database_rows?: number
+          drive_file_id?: string
+          file_name?: string
+          first_date?: string
+          id?: string
+          last_date?: string
+          range_end?: string | null
+          range_start?: string
+          row_count?: number
+          rows_in_database?: boolean
+          status?: string
+          supersedes?: string | null
+          ticker_count?: number
+          verified_at?: string
+          zip_bytes?: number
+          zip_sha256?: string
+        }
+        Relationships: []
+      }
       daily_bars: {
         Row: {
           bar_date: string

@@ -218,6 +218,13 @@
       "when": 1798123201960,
       "tag": "0030_intraday_archive_and_qualification_times",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798164629183,
+      "tag": "0031_daily_archives_index",
+      "breakpoints": true
     }
   ]
 }

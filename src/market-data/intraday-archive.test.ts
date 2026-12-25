@@ -132,7 +132,7 @@ describe("on-demand history and graph detail", () => {
 
 describe("Google Drive access", () => {
   it("is off without the owner's credentials and signs in with a refresh token when they are set", async () => {
-    expect(driveFromEnv({})).toBeNull(); expect(driveFromEnv({ GDRIVE_SERVICE_ACCOUNT_KEY: "{}" })).toBeNull();
+    expect(driveFromEnv({})).toBeNull(); expect(driveFromEnv({ GDRIVE_SERVICE_ACCOUNT_KEY: "{}", GDRIVE_FOLDER_ID: "f" })).toBeNull();
     const calls: string[] = [];
     const fetchImpl = (async (input: string | URL, init?: RequestInit) => {
       const url = String(input); calls.push(`${init?.method ?? "GET"} ${url.split("?")[0]}`);

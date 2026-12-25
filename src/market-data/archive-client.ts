@@ -59,7 +59,7 @@ export async function extractCsv(zipPath: string, output: string, name: string):
   });
 }
 /** Drive is the only cold historical source. Failed downloads never fall back to the broker/database. */
-export async function retrieveArchive(spec: ArchiveSpec, options: { cacheDir?: string; refresh?: boolean; fetchImpl?: typeof fetch } = {}): Promise<VerifiedArchive> {
+export async function retrieveArchive(spec: ArchiveSpec, options: { cacheDir?: string; refresh?: boolean; fetchImpl?: typeof fetch; /** Signed-in download for files that are not public, such as the ones ASTR writes itself. */ download?: (fileId: string, to: string) => Promise<void> } = {}): Promise<VerifiedArchive> {
   const dir = options.cacheDir ?? process.env["ASTR_CACHE_DIR"] ?? "/tmp/astr/cache/";
   await mkdir(dir, { recursive: true });
   const csvPath = join(dir, `${spec.id}-${spec.csvSha256}.csv`);
@@ -69,11 +69,14 @@ export async function retrieveArchive(spec: ArchiveSpec, options: { cacheDir?: s
   const work = join(dir, `.download-${randomUUID()}`);
   await mkdir(work);
   try {
-    const url = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(spec.driveFileId)}&export=download&confirm=t`;
-    const response = await (options.fetchImpl ?? fetch)(url, { signal: AbortSignal.timeout(120_000) });
-    if (!response.ok || !response.body) throw new Error(`Google Drive retrieval failed (${response.status})`);
     const zipPath = join(work, "archive.zip"), extracted = join(work, "bars.csv");
-    await pipeline(Readable.fromWeb(response.body as import("node:stream/web").ReadableStream), byteLimit(128 * 1024 * 1024), createWriteStream(zipPath, { flags: "wx" }));
+    if (options.download) await options.download(spec.driveFileId, zipPath);
+    else {
+      const url = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(spec.driveFileId)}&export=download&confirm=t`;
+      const response = await (options.fetchImpl ?? fetch)(url, { signal: AbortSignal.timeout(120_000) });
+      if (!response.ok || !response.body) throw new Error(`Google Drive retrieval failed (${response.status})`);
+      await pipeline(Readable.fromWeb(response.body as import("node:stream/web").ReadableStream), byteLimit(128 * 1024 * 1024), createWriteStream(zipPath, { flags: "wx" }));
+    }
     if (await sha256File(zipPath) !== spec.zipSha256) throw new Error("Google Drive ZIP fingerprint mismatch; no alternate history source used");
     await extractCsv(zipPath, extracted, spec.csvName);
     const ranges = await verifyCsv(extracted, spec);

@@ -45,10 +45,25 @@ export class UnifiedHistory {
     return keys;
   }
 }
-export async function openHistory(options: { includeDatabase?: boolean; refresh?: boolean; cacheDir?: string } = {}): Promise<UnifiedHistory> {
-  const archives = await retrieveArchives(await loadArchiveRegistry(), {
-    ...(options.refresh ? { refresh: true } : {}), ...(options.cacheDir ? { cacheDir: options.cacheDir } : {}),
-  });
+/**
+ * `indexed` adds the daily files ASTR itself wrote to Drive: "cold" (default) only those whose rows are no longer stored, so a
+ * cleaned-up period is still read; "all" every indexed file, for verification. They are private, so they need the owner's sign-in.
+ */
+export async function openHistory(options: { includeDatabase?: boolean; refresh?: boolean; cacheDir?: string; indexed?: "cold" | "all" | false } = {}): Promise<UnifiedHistory> {
+  const shared = { ...(options.refresh ? { refresh: true } : {}), ...(options.cacheDir ? { cacheDir: options.cacheDir } : {}) };
+  let registered = await loadArchiveRegistry(), own: VerifiedArchive[] = [];
+  if (options.indexed !== false && process.env["SUPABASE_URL"]) {
+    const { SupabaseDailyArchiveStore, indexedSpecs } = await import("./daily-archive-store.js");
+    const wanted = indexedSpecs(await new SupabaseDailyArchiveStore().records()).filter((s) => options.indexed === "all" || !s.rowsInDatabase);
+    if (wanted.length) {
+      const drive = (await import("./drive-client.js")).driveFromEnv();
+      if (!drive) throw new Error("Part of the price history is only in the owner's Google Drive, and Drive sign-in is not configured");
+      // A complete updated copy replaces the file it was built from, so no record is read twice.
+      registered = registered.filter((spec) => !wanted.some((s) => s.supersedes === spec.id));
+      own = await retrieveArchives(wanted, { ...shared, download: (id, to) => drive.download(id, to) });
+    }
+  }
+  const archives = [...(registered.length ? await retrieveArchives(registered, shared) : []), ...own];
   if (options.includeDatabase === false) return new UnifiedHistory(archives);
   const { SupabaseDailyDeltaReader } = await import("./history-store.js");
   return new UnifiedHistory(archives, new SupabaseDailyDeltaReader());

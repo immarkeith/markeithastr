@@ -142,13 +142,34 @@ This supersedes the 90-day database retention and the stored hourly copies descr
 - **Reading history:** `loadIntradayHistory` (`intraday-history.ts`) returns one deduplicated set for any range, downloading only the cleaned-up month parts the range overlaps (verified, cached). `graphBars` builds the view: fifteen-minute for the latest 90 days, hourly to one year, daily beyond. Neither is stored.
 - **Without Drive credentials** every run is a check only: packages are built and verified locally; nothing is uploaded, recorded or deleted.
 
-### One-time Google Drive setup (free)
+### Google Drive sign-in (OAuth only, owner decision December 24, 2026)
 
-A service-account key does not work on a free personal Drive (service accounts have no storage of their own), so ASTR signs in as the owner:
+Google blocked service-account keys, so ASTR signs in as the owner with OAuth and nothing else. GitHub repository secrets:
 
-1. In Google Cloud Console create a project, enable the **Google Drive API**, and on the OAuth consent screen choose **External** and publish it (**In production**), so the sign-in does not expire weekly.
-2. Create an **OAuth client ID** of type *Web application* with the redirect address `https://developers.google.com/oauthplayground`.
-3. Open the OAuth Playground, tick **Use your own OAuth credentials** in its settings, enter the client ID and secret, authorise the scope `https://www.googleapis.com/auth/drive.file`, and exchange the code for a **refresh token**.
-4. Save three GitHub repository secrets: `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN`.
+| Secret | Purpose |
+| --- | --- |
+| `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN` | Sign-in. A short-lived access token is refreshed on demand and kept in memory only. |
+| `GDRIVE_FOLDER_ID` | The folder every ASTR backup file is created in. |
+| `GDRIVE_ARCHIVE_FILE_ID` | The original 2020–2026 file. ASTR checks it can read and update it, but only ever reads it. |
 
-ASTR then creates and uses its own Drive folder, "ASTR 15-minute archive". (`GDRIVE_SERVICE_ACCOUNT_KEY` with `GDRIVE_FOLDER_ID` is accepted only for a shared drive.)
+Credentials are never printed, sent to the browser or stored in the database; file and folder IDs are not printed either.
+
+**Permanent unattended sign-in.** While the Google consent screen is in *Testing*, every refresh token expires after 7 days. Publish the consent screen (**In production**; a personal app needs no Google verification for one's own account), then create a **new** refresh token and replace the secret. A token made before publishing still expires. After that it lasts until revoked, the Google password changes, or six months without use (the weekly run prevents that).
+
+**Permission scope.** A token with only `drive.file` can touch only files ASTR itself created, so the hand-made folder and the original archive are invisible to it. Authorise `https://www.googleapis.com/auth/drive` instead (the "unverified app" notice is expected for a personal app). The access test reports which permission the token has.
+
+### Daily-bar backup files
+
+- `astr_daily_bars_2020_2026_complete_updated.zip` — ASTR's own copy: every record of the original file plus every stored daily bar dated through 2026-12-31. The original is never written.
+- `astr_daily_bars_from_2027-01-01.zip` — bars from January 1, 2027, extended every Saturday. When its ZIP reaches 90 MB it is closed and `astr_daily_bars_from_<next date>.zip` starts.
+
+Each update merges in sorted order, copies existing records byte for byte, writes a bar held on both sides once, and stops if the two copies of a bar disagree. The file is replaced in place (same Drive file, previous revision kept by Drive), downloaded again and both fingerprints checked before `daily_archives` is updated; a failed check puts the previous version back. `bun run data:archives -- --indexed` downloads and verifies every indexed file. **No daily bars are deleted from the database by this backup.**
+
+### Saturday run (`.github/workflows/weekly-archive.yml`, `bun run data:weekly-backup -- --mode <mode>`)
+
+1. Checks every session of the previous trading week interval by interval and recovers missing fifteen-minute bars, then catches daily closing prices up. Held ranges stay held.
+2. Proves sign-in and permissions. If this fails nothing is uploaded or deleted.
+3. Updates the daily files, then archives fifteen-minute sessions and cleans up verified rows older than 30 days.
+4. Writes a summary to the run page: bars recovered, records added, duplicates prevented, missing data, errors, database size against the 350 MB warning and free Drive space.
+
+Manual runs choose a mode: `access-test` (default; sign-in, permissions and a throwaway file that is uploaded, read back, replaced, read back and deleted), `dry-run` (builds and checks everything; uploads, records and deletes nothing) or `write`. The schedule always uses `write`.
