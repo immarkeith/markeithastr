@@ -10,7 +10,7 @@ async function zipFixture() {
   const csv=Buffer.from("ticker,bar_date,open,high,low,close,volume\nSPY,2026-12-08,10,12,9,11,100\n");
   const z=new ZipFile();z.addBuffer(csv,"bars.csv");z.end();const parts:Buffer[]=[];for await(const part of z.outputStream)parts.push(part as Buffer);
   const zip=Buffer.concat(parts),sha=(b:Buffer)=>createHash("sha256").update(b).digest("hex");
-  const spec:ArchiveSpec={id:"test",driveFileId:"abc",zipSha256:sha(zip),csvSha256:sha(csv),csvName:"bars.csv",rowCount:1,tickerCount:1,firstDate:"2026-12-08",lastDate:"2026-12-08"};return {zip,spec};
+  const spec:ArchiveSpec={priceBasis:"mixed_legacy",id:"test",driveFileId:"abc",zipSha256:sha(zip),csvSha256:sha(csv),csvName:"bars.csv",rowCount:1,tickerCount:1,firstDate:"2026-12-08",lastDate:"2026-12-08"};return {zip,spec};
 }
 describe("verified Drive cache",()=>{
  it("downloads when missing, reuses only valid cache, and repairs corrupt cache",async()=>{

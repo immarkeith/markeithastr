@@ -9,7 +9,7 @@ import { checkDriveAccess, driveFromEnv, type OwnerDrive } from "./drive-client.
 import type { DailyBar } from "./types.js";
 
 const bar = (ticker: string, bar_date: string, close = 10): DailyBar => ({ ticker, bar_date, open: close, high: close + 1, low: close - 1, close, volume: 100 });
-const base: ArchiveSpec = { id: "daily-2020-2026-complete-v1", driveFileId: "original", zipSha256: "a".repeat(64), csvName: "base.csv", csvSha256: "b".repeat(64), rowCount: 3, tickerCount: 2, firstDate: "2026-12-07", lastDate: "2026-12-08" };
+const base: ArchiveSpec = { priceBasis: "mixed_legacy", id: "daily-2020-2026-complete-v1", driveFileId: "original", zipSha256: "a".repeat(64), csvName: "base.csv", csvSha256: "b".repeat(64), rowCount: 3, tickerCount: 2, firstDate: "2026-12-07", lastDate: "2026-12-08" };
 const SEED = `${BAR_HEADER}\nNKE,2026-12-07,10,11,9,10,100\nNKE,2026-12-08,10.50,11,9,10,100\nSPY,2026-12-08,10,11,9,10,100\n`;
 let dir: string, seedPath: string;
 beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), "astr-daily-")); seedPath = join(dir, "seed.csv"); await writeFile(seedPath, SEED); });

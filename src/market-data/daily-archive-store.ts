@@ -36,5 +36,6 @@ export class SupabaseDailyArchiveStore implements DailyArchiveStore {
 }
 /** Every verified daily file ASTR has written, as archive registrations the history reader understands. */
 export const indexedSpecs = (records: DailyArchiveRecord[]): Array<ArchiveSpec & { supersedes: string | null; rowsInDatabase: boolean }> => records.map((r) => ({
-  id: r.id, driveFileId: r.drive_file_id, zipSha256: r.zip_sha256, csvName: r.csv_name, csvSha256: r.csv_sha256, rowCount: r.row_count, tickerCount: r.ticker_count,
+  // These files are ASTR's continuation of the original file, so they belong to that dataset and to no other.
+  priceBasis: "mixed_legacy" as const, id: r.id, driveFileId: r.drive_file_id, zipSha256: r.zip_sha256, csvName: r.csv_name, csvSha256: r.csv_sha256, rowCount: r.row_count, tickerCount: r.ticker_count,
   firstDate: r.first_date, lastDate: r.last_date, supersedes: r.supersedes, rowsInDatabase: r.rows_in_database }));

@@ -1,14 +1,19 @@
 import { eachBarCsv, sameBar, validateBar } from "./bar-csv.js";
 import { retrieveArchives, type VerifiedArchive } from "./archive-client.js";
-import { loadArchiveRegistry } from "./archive-registry.js";
+import { assertOneBasis, loadArchiveRegistry, type PriceBasis } from "./archive-registry.js";
 import { barKey, type DailyBar, type TickerRange } from "./types.js";
 import type { MarketDataStore } from "./store.js";
 
 export interface DeltaReader { eachBar(endDate: string, visit: (bar: DailyBar) => void, tickers?: string[]): Promise<void> }
 /** Archives are mandatory; delta rows supplement them but never replace failed archive retrieval. */
 export class UnifiedHistory {
+  /** The single price basis of everything this history returns. */
+  readonly basis: PriceBasis;
   constructor(readonly archives: VerifiedArchive[], private readonly delta?: DeltaReader) {
     if (!archives.length) throw new Error("Historical archives are required");
+    this.basis = assertOneBasis(archives.map((a) => a.spec));
+    // Stored bars continue the original file only. A raw-price history is read from its own Drive files, never topped up from here.
+    if (delta && this.basis !== "mixed_legacy") throw new Error("Stored working bars can only continue the original history, not a raw-price history");
   }
   get lastDate(): string { return this.archives.map((a) => a.spec.lastDate).sort().at(-1)!; }
   get ranges(): TickerRange[] {

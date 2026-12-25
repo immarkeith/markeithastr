@@ -16,6 +16,11 @@ interface BarsPage {
   next_page_token: string | null;
 }
 
+/** "iex" is the single exchange ASTR collects live; "sip" is the consolidated tape, free for anything older than fifteen minutes. */
+export type PriceFeed = "iex" | "sip";
+export interface AlpacaAsset { id: string; symbol: string; name: string; exchange: string; status: string; tradable: boolean }
+export interface CorporateAction { type: string; record: Record<string, unknown> }
+
 export interface AlpacaOptions {
   keyId: string;
   secretKey: string;
@@ -81,11 +86,15 @@ export class AlpacaMarketDataClient {
         }
         if (!response.ok) {
           const body = (await response.text()).slice(0, 500);
-          throw new Error(`Alpaca request failed (${response.status}): ${body}`);
+          const failure = new Error(`Alpaca request failed (${response.status}): ${body}`);
+          // A refused request (bad symbol, no permission) gives the same answer every time, so it is not repeated.
+          if (response.status < 500 && response.status !== 429) throw Object.assign(failure, { final: true });
+          throw failure;
         }
         return await response.json() as T;
       } catch (error) {
         lastError = error instanceof Error ? error : new Error(String(error));
+        if ((lastError as { final?: boolean }).final) throw lastError;
         if (attempt < this.maxAttempts) {
           await new Promise((resolve) => setTimeout(resolve, Math.min(2 ** attempt * 250, 5_000)));
         }
@@ -101,6 +110,28 @@ export class AlpacaMarketDataClient {
     return response.map(({ date, open, close }) => ({ date, open, close }));
   }
 
+  /** Every US stock, fund and other equity Alpaca lists with this status. Read-only reference data; no order endpoint is touched. */
+  async getAssets(status: "active" | "inactive"): Promise<AlpacaAsset[]> {
+    const rows = await this.request<Array<Record<string, unknown>>>(this.tradingBaseUrl, "/v2/assets", new URLSearchParams({ status, asset_class: "us_equity" }));
+    return rows.filter((r) => typeof r["symbol"] === "string" && r["symbol"]).map((r) => ({ id: String(r["id"] ?? ""), symbol: String(r["symbol"]), name: String(r["name"] ?? ""),
+      exchange: String(r["exchange"] ?? ""), status: String(r["status"] ?? status), tradable: r["tradable"] === true }));
+  }
+
+  /** Splits, dividends, mergers, spin-offs and symbol changes for every stock between two dates, exactly as the provider records them. */
+  async getCorporateActions(start: string, end: string): Promise<CorporateAction[]> {
+    assertDateString(start, "corporate action start"); assertDateString(end, "corporate action end");
+    const output: CorporateAction[] = [];
+    let pageToken: string | null = null;
+    do {
+      const params = new URLSearchParams({ start, end, limit: "1000", sort: "asc" });
+      if (pageToken) params.set("page_token", pageToken);
+      const page = await this.request<{ corporate_actions?: Record<string, Array<Record<string, unknown>> | null> | null; next_page_token?: string | null }>(this.dataBaseUrl, "/v1/corporate-actions", params);
+      for (const [type, records] of Object.entries(page.corporate_actions ?? {})) for (const record of records ?? []) output.push({ type, record });
+      pageToken = page.next_page_token ?? null;
+    } while (pageToken);
+    return output;
+  }
+
   async getIntradayBars(
     tickers: string[],
     timeframe: IntradayTimeframe,
@@ -108,6 +139,7 @@ export class AlpacaMarketDataClient {
     endExclusive: string,
     /** Historical recovery only: an unusable provider bar is skipped and reported instead of failing the whole request. */
     onInvalid?: (ticker: string) => void,
+    feed: PriceFeed = "iex",
   ): Promise<IntradayBar[]> {
     if (tickers.length === 0) return [];
     if (tickers.length > 100) throw new Error("Alpaca symbol batches cannot exceed 100");
@@ -119,7 +151,7 @@ export class AlpacaMarketDataClient {
     do {
       const params = new URLSearchParams({
         symbols: tickers.map(providerTicker).join(","), timeframe, start, end: endExclusive,
-        limit: "10000", adjustment: "raw", feed: "iex", sort: "asc",
+        limit: "10000", adjustment: "raw", feed, sort: "asc",
       });
       if (pageToken) params.set("page_token", pageToken);
       const page = await this.request<BarsPage>(this.dataBaseUrl, "/v2/stocks/bars", params);
@@ -145,6 +177,7 @@ export class AlpacaMarketDataClient {
     endExclusive: string,
     /** Historical recovery only: an unusable provider bar is skipped and reported instead of failing the whole request. */
     onInvalid?: (ticker: string) => void,
+    feed: PriceFeed = "iex",
   ): Promise<DailyBar[]> {
     if (tickers.length === 0) return [];
     if (tickers.length > 100) throw new Error("Alpaca symbol batches cannot exceed 100");
@@ -161,7 +194,7 @@ export class AlpacaMarketDataClient {
         end: `${endExclusive}T00:00:00Z`,
         limit: "10000",
         adjustment: "raw",
-        feed: "iex",
+        feed,
         sort: "asc",
       });
       if (pageToken) params.set("page_token", pageToken);

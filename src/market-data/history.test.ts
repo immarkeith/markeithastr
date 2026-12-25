@@ -9,7 +9,7 @@ import { validateRegistry } from "./archive-registry.js";
 const header = "ticker,bar_date,open,high,low,close,volume\n";
 const row = { ticker:"SPY",bar_date:"2026-12-08",open:10,high:12,low:9,close:11,volume:100 };
 async function fixture(run:(path:string)=>Promise<void>) { const dir=await mkdtemp(join(tmpdir(),"astr-history-test-")); try { const path=join(dir,"bars.csv");await writeFile(path,header+"SPY,2026-12-08,10,12,9,11,100\n");await run(path); } finally { await rm(dir,{recursive:true,force:true}); } }
-const archive = (csvPath:string):VerifiedArchive => ({ csvPath,source:"verified_cache",ranges:[{ticker:"SPY",first_date:row.bar_date,last_date:row.bar_date}],spec:{id:"test",driveFileId:"abc",zipSha256:"a".repeat(64),csvSha256:"b".repeat(64),csvName:"bars.csv",rowCount:1,tickerCount:1,firstDate:row.bar_date,lastDate:row.bar_date} });
+const archive = (csvPath:string):VerifiedArchive => ({ csvPath,source:"verified_cache",ranges:[{ticker:"SPY",first_date:row.bar_date,last_date:row.bar_date}],spec:{priceBasis:"mixed_legacy",id:"test",driveFileId:"abc",zipSha256:"a".repeat(64),csvSha256:"b".repeat(64),csvName:"bars.csv",rowCount:1,tickerCount:1,firstDate:row.bar_date,lastDate:row.bar_date} });
 describe("unified history",()=>{
  it("deduplicates identical archived and database prices",async()=>fixture(async(path)=>{
   const history=new UnifiedHistory([archive(path)],{eachBar:async(_end,visit)=>visit(row)});

@@ -22,6 +22,8 @@ export interface BackfillOptions {
   /** Null: files are built and checked locally only. */
   drive: Pick<OwnerDrive, "find" | "upload" | "download" | "freeBytes"> | null;
   write: boolean; tickers: string[];
+  /** Stocks to ask for in one month (those with a daily bar that month); without it the whole `tickers` list is asked every month. */
+  tickersFor?: (month: string) => Promise<string[]>;
   /** First and last trading date (YYYY-MM-DD) to recover. */
   start: string; end: string; now: Date; workDir: string;
   /** Clock time (ms) after which no new month is started. */
@@ -29,7 +31,12 @@ export interface BackfillOptions {
   /** A month is not started while Google Drive has less free space than this. */
   minFreeBytes?: number; maxMonths?: number; concurrency?: number; log?: (line: string) => void;
 }
-export interface BackfillMonth { month: string; sessions: number; rows: number; stocks: number; megabytes: number; action: "saved" | "reused" | "would-save" | "empty" }
+export interface BackfillMonth {
+  month: string; sessions: number; rows: number; stocks: number; megabytes: number; action: "saved" | "reused" | "would-save" | "empty";
+  stocksRequested: number;
+  /** Trading sessions of the month for which the provider returned no bar at all: these need checking, unlike a quiet stock. */
+  missingSessions: string[];
+}
 export interface BackfillReport {
   written: boolean; monthsInRange: number; alreadyDone: number; months: BackfillMonth[]; failed: Array<{ month: string; reason: string }>;
   /** Provider bars skipped because their prices were unusable. */
@@ -68,6 +75,7 @@ export async function backfillIntraday(o: BackfillOptions): Promise<BackfillRepo
         await mkdir(dir, { recursive: true });
         const windows = new Map(days.map((s) => [s.date, { open: easternDateTimeToUtc(s.date, s.open).getTime(), close: easternDateTimeToUtc(s.date, s.close).getTime() }]));
         const from = new Date(windows.get(days[0]!.date)!.open).toISOString(), to = new Date(windows.get(days.at(-1)!.date)!.close).toISOString();
+        const list = o.tickersFor ? [...new Set(await o.tickersFor(month))].filter((t) => /^[A-Z][A-Z0-9.-]{0,14}$/.test(t)).sort() : tickers;
         const csvPath = join(dir, BARS_ENTRY), qualPath = join(dir, QUALIFICATIONS_ENTRY), zipPath = join(dir, "archive.zip");
         const fetchBatch = async (batch: string[]): Promise<string> => {
           const kept = new Map<string, IntradayBar>();
@@ -82,17 +90,18 @@ export async function backfillIntraday(o: BackfillOptions): Promise<BackfillRepo
         };
         // Stocks are fetched in sorted groups and written in that order, so the same bars always produce the same file.
         const csvSha = await writeLines(csvPath, INTRADAY_HEADER, (async function* () {
-          for (const group of chunks(chunks(tickers, 100), o.concurrency ?? 3)) for (const text of await Promise.all(group.map(fetchBatch))) yield text;
+          for (const group of chunks(chunks(list, 100), o.concurrency ?? 3)) for (const text of await Promise.all(group.map(fetchBatch))) yield text;
         })());
         const contents = await inspectIntradayCsv(csvPath);
-        if (!contents.rows) { report.months.push({ month, sessions: days.length, rows: 0, stocks: 0, megabytes: 0, action: "empty" }); failuresInARow = 0; continue; }
+        if (!contents.rows) { report.months.push({ month, sessions: days.length, rows: 0, stocks: 0, megabytes: 0, action: "empty", stocksRequested: list.length, missingSessions: days.map((d) => d.date) }); failuresInARow = 0; continue; }
         await writeLines(qualPath, QUALIFICATION_HEADER, (async function* () { /* History has no qualification times. */ })());
         const zip = new ZipFile(), out = createWriteStream(zipPath, { flags: "wx" });
         zip.addFile(csvPath, BARS_ENTRY); zip.addFile(qualPath, QUALIFICATIONS_ENTRY); zip.end();
         zip.outputStream.pipe(out); await once(out, "close");
         const first = Object.keys(contents.sessions).sort()[0]!, last = Object.keys(contents.sessions).sort().at(-1)!;
         const id = `${HISTORY_PREFIX}${month}-${first}_${last}-${csvSha.slice(0, 12)}`, name = `${id}.zip`;
-        const summary = { month, sessions: Object.keys(contents.sessions).length, rows: contents.rows, stocks: contents.tickers, megabytes: Math.round((await stat(zipPath)).size / 1e6) };
+        const summary = { month, sessions: Object.keys(contents.sessions).length, rows: contents.rows, stocks: contents.tickers, megabytes: Math.round((await stat(zipPath)).size / 1e6),
+          stocksRequested: list.length, missingSessions: days.map((d) => d.date).filter((d) => !contents.sessions[d]) };
         const localSha = await verifyZip(zipPath, dir, { csvSha, contents });
         if (!live) { report.months.push({ ...summary, action: "would-save" }); failuresInARow = 0; continue; }
         const found = await o.drive!.find(name), fileId = found ?? await o.drive!.upload(name, zipPath), back = join(dir, "downloaded.zip");

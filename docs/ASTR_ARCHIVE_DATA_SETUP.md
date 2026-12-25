@@ -106,6 +106,8 @@ To pull an approved range, run `bun run data:catch-up -- --start <first> --end <
 
 Verified 2026-12-15 04:46 UTC against the live database: sessions December 9, 10, 11 and 14 held, 0 bars written, `daily_bars` still empty.
 
+No range is on hold as of December 25, 2026 (the file is an empty list).
+
 ## Market banner and Research Lab collection summaries
 
 The shared single-line banner and ASTR header stay fixed above every research view. Research Lab repeats only Last Successful Pull, Next Scheduled Pull, Bars Pulled and Bars Qualified. Stock formulas, graph data, prices and retention rules are unchanged.
@@ -176,10 +178,16 @@ Manual runs choose a mode: `access-test` (default; sign-in, permissions and a th
 
 ## Historical data recovery (GitHub Actions → "Historical data recovery")
 
-Started by hand; it uses the same GitHub secrets as the weekly backup and deletes nothing.
+Started by hand; it uses the same GitHub secrets as the weekly backup. It deletes nothing and changes no existing file. The December 9–14, 2026 hold was removed by the owner on December 25, 2026, so `collection-holds.json` is empty.
 
-1. Google Drive sign-in, permissions and free space are checked first (3,000 MB free required for the full run). A real run does not start without them.
-2. Daily bars: every date in `data/market-data/recovery-queue.csv` is re-pulled for ASTR's whole stock list. Only bars ASTR does not hold are saved; a held bar is never replaced and differences are counted in the report. The recovered bars are then merged into `astr_daily_bars_2020_2026_complete_updated.zip`. Dates on hold are skipped unless "include held dates" is ticked.
-3. Fifteen-minute history: the whole stock list from 2020-07-27 up to the day before ASTR's own collection began, one file per month (`astr-15m-history-<month>-…zip`), written straight to Google Drive and never to the database. Each file is uploaded, downloaded again and checked before it is recorded.
+**Price basis (owner decision, December 25, 2026).** Raw, unadjusted prices are ASTR's permanent source of truth. The original 2020–2026 file is a mix (some stocks split- and dividend-adjusted, some not); it is kept untouched and labelled `mixed_legacy` in `data/market-data/archives.json`. The history reader refuses to combine files with different labels or different feeds, and working-database bars only ever continue the original file. Existing researchers still read the original file; moving a researcher to raw prices is a new formula version with its own saved run.
 
-Interrupted runs: finished months are recorded and skipped, so the next run continues with the first unfinished month; with "continue automatically" ticked the next run starts by itself. Running the daily part again only saves what is still missing. Requests to the price provider are spaced so the regular collectors keep their share, and daily prices are not written during the after-close collection (weekdays 4–7 PM ET) or the Saturday backup (9 AM–noon ET).
+1. Google Drive sign-in, permissions and free space are checked first. A real run does not start without them, and it refuses to start a part whose measured size does not fit in the free space with a 1,000 MB reserve.
+2. Raw daily history: every US equity Alpaca lists, active or inactive (delisted names, ETFs, OTC), with no qualification rule. One file per feed and year, `astr-daily-raw-<feed>-<year>-…zip`: `iex` (the single exchange ASTR collects live) from 2020-07-27 and `sip` (all exchanges, free for anything older than fifteen minutes) from 2020-01-02, each through the latest completed session. Each file also carries `activity.csv` (which stocks traded in which month). A file is recorded in `astr-raw-history-index.json` in the same Drive folder only after it was uploaded, downloaded again and matched. A request that fails stops that file, so a recorded file has no collection failures: a stock missing from it is one the provider answered for with no bar. Sessions with no bar for any stock are listed as needing a check.
+3. Reference files, built once every year file is finished: `astr-corporate-actions-…zip` (every split, dividend, merger, spin-off and symbol change as the provider records it, one JSON line each) and `astr-universe-…zip` (every listed record with exchange, status, a security type inferred from the name, first and last raw bar per feed, and symbol changes). Alpaca publishes no listing or delisting dates, so first and last bars stand in for them.
+4. Working database: sessions after the original archive ends are re-pulled for the stocks ASTR already follows; only missing bars are saved and a held bar is never replaced. `data/market-data/recovery-queue.csv` is kept as the owner's record of the audit; its older dates are covered by the raw history instead of being written into the original dataset.
+5. Fifteen-minute history: from 2020-07-27 up to the day before ASTR's own collection began, one file per month (`astr-15m-history-<month>-…zip`), written straight to Google Drive and never to the database. Each month asks only for stocks with a raw daily bar that month, so it waits for that year's raw daily file.
+
+Interrupted runs: finished files are recorded and skipped, so the next run continues with the first unfinished one. Only one recovery runs at a time. With "continue automatically" ticked the next run starts by itself only after a clean run that made progress and left work, and never beyond `max_runs` (default 3 runs of at most 240 minutes each); after that it must be started by hand again. Requests to the price provider are spaced so the regular collectors keep their share, and working-database prices are not written during the after-close collection (weekdays 4–7 PM ET) or the Saturday backup (9 AM–noon ET).
+
+**Second source.** Alpaca's consolidated feed (`sip`) is the validated free second source: Yahoo's split-adjusted closes matched it on the sampled dates. Yahoo itself has no delisted stocks and no old fifteen-minute bars, and Stooq could not be reached, so neither is used. Neither Alpaca feed has OTC prices.

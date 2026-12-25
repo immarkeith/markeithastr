@@ -1,6 +1,7 @@
 [
   {
     "id": "daily-2020-2026-complete-v1",
+    "priceBasis": "mixed_legacy",
     "driveFileId": "1gg6egUhZDcJrS9C97reUuDfxcO92O0So",
     "zipSha256": "a57dd002d04890dab8acae8a16fea5aa18b20b6793f8a24891f800b300ea14de",
     "csvName": "astr_daily_bars_2020_2026_complete.csv",

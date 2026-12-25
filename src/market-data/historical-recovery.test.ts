@@ -114,6 +114,16 @@ describe("fifteen-minute history recovery", () => {
     expect(dry.calls.uploads).toBe(0);
     expect(dry.records).toEqual([]);
   });
+  it("asks each month only for the stocks that traded then, and names sessions with no bar at all", async () => {
+    const asked: string[][] = [];
+    const w = world({ tickers: [], tickersFor: async (month) => month === "2021-03" ? ["SPY", "bad symbol"] : ["AAPL", "SPY"] });
+    const fetch = w.options.client.getIntradayBars;
+    w.options.client.getIntradayBars = async (tickers, ...rest) => { asked.push(tickers); return fetch(tickers, ...rest); };
+    const report = await backfillIntraday(w.options);
+    expect(asked).toEqual([["SPY"], ["AAPL", "SPY"]]);
+    expect(report.months.map((m) => [m.month, m.rows, m.stocksRequested])).toEqual([["2021-03", 2, 1], ["2021-04", 1, 2]]);
+    expect(report.months[0]!.missingSessions).toEqual(sessions.filter((s) => s.date.startsWith("2021-03") && !["2021-03-30", "2021-03-31"].includes(s.date)).map((s) => s.date));
+  });
   it("keeps the same bars in the same file contents", async () => {
     const a = world(), b = world({ tickers: ["AAPL", "SPY", "SPY"] });
     await backfillIntraday(a.options); await backfillIntraday(b.options);
