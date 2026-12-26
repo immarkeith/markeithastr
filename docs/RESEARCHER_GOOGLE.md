@@ -81,3 +81,29 @@ Explanation: Check news daily and revisit the week's developments on Saturday to
 > And I want everything that I said to be added
 
 Explanation: Preserve all substantive owner requirements, begin each point with the owner's exact words, and explain without adding unapproved requirements. Where exact wording from earlier discussion is unavailable, do not invent quotations.
+
+## 11. Alpaca News first
+
+> Okay So the plan is to use Alpaca's news API , right ?Right
+
+> I already know about the the amount of stocks you can pull , but I want to know how many pulls can it do for the news articles ?
+
+Explanation: Prioritize Alpaca News using existing credentials and determine its news-specific request allowance separately from stock market-data limits.
+
+## 12. Minimal API quota diagnostic and backfill protection
+
+> and on the receipt , even though you spent a dollar , it still tell you from that $50 gift card that you still got 49 left
+
+> But all you do at that point  is just buy one candy bar, right ? Like, you don't have to buy a thousand different candy bars
+
+> uh - just to see what the balance is, right ? Because basically I'm worried about – right now there's active workflow for the back pool
+
+Explanation: Use a minimal test request to inspect provider-reported quota, remaining allowance and reset information rather than exhausting the quota. Protect the active historical backfill from interference.
+
+## 13. Combined API audit and database-backed limits
+
+> Set that up for sure. If possible, do the same test all in one but for all the api keys that we use. This will give us a concrete pull request limit that’s in our personal database that can be added to astrs logic
+
+Explanation: Run one combined diagnostic for existing API integrations where possible, record actual provider-reported limits in ASTR's private database, and use those verified limits in ASTR's collection logic. Do not substitute guesses for undisclosed limits.
+
+Implementation status (not an additional requirement): The manual API quota diagnostic workflow has been created. The first attempted run stopped at the active-workflow safety check before making provider requests. No quota measurements were obtained. The workflow is configured to save a JSON report to Google Drive; database integration remains pending.
