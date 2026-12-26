@@ -107,3 +107,53 @@ Explanation: Use a minimal test request to inspect provider-reported quota, rema
 Explanation: Run one combined diagnostic for existing API integrations where possible, record actual provider-reported limits in ASTR's private database, and use those verified limits in ASTR's collection logic. Do not substitute guesses for undisclosed limits.
 
 Implementation status (not an additional requirement): The manual API quota diagnostic workflow has been created. The first attempted run stopped at the active-workflow safety check before making provider requests. No quota measurements were obtained. The workflow is configured to save a JSON report to Google Drive; database integration remains pending.
+
+## 14. Verified API limits and permanent records
+
+> You want an API limit enforcement system for ASTR where the limits come from verified testing- not editable settings.
+>
+> 1. Run an API limit test.
+> ASTR tests the Alpaca API key.
+> It determines the verified request limits.
+> It saves the results in a permanent database record, including the provider, key identity, test date, and verified limits.
+
+Explanation: Test the actual credential and persist the verified limits, provider, non-secret key identity and test date in a permanent database record.
+
+## 15. Protected authorized limits
+
+> 2. Establish the limits as protected values.
+> Suppose the verified limit is 1,000 requests per day.
+> ASTR records 1,000 as the authorized limit.
+> Changing a setting or editing the code to 2,000 does not change the authorized limit.
+
+Explanation: The verified record is the authority, not an editable configuration value. The numbers are illustrative, not measured Alpaca quotas.
+
+## 16. Enforcement everywhere
+
+> 3. Enforce the verified limit everywhere.
+> Whenever ASTR attempts to change or use an API limit, it checks against the verified record.
+> If someone changes 1,000 to 2,000, ASTR rejects the change.
+> It produces an error explaining that the verified Alpaca limit is 1,000 requests per day.
+
+Explanation: Every operation that uses or changes a limit must respect the verified record; reject an attempted increase and explain the applicable verified limit.
+
+## 17. Updating limits through testing
+
+> 4. Allow limits to be updated through testing.
+> If Alpaca changes its API limits, you can run another test.
+> ASTR records the new verified result.
+> The newly verified limit becomes the authorized limit
+
+Explanation: A new verified test can supersede the previous authorized limit, subject to the mandatory scheduling review below.
+
+## 18. Provider or key changes, scheduling review and lower limits
+
+> Three tweaks: first, switching providers or keys should trigger a hard stop until a new test verifies the new key’s limits. Second, a successful test must force a scheduling review. Not “we’re good to resume,” but “recalculate and confirm.” Third, if the verified limit comes back lower, like 500, ASTR should block operations that could exceed it and then tell you what scheduling changes might be needed.
+
+Explanation: Stop affected API operations on provider or credential changes until the new credential is verified and the schedule is recalculated and confirmed. A lower verified limit must block operations that could exceed it and prompt scheduling review with possible adjustments. A successful test alone does not authorize resumption.
+
+## 19. Preserve scheduling strategy and prevent drift
+
+> Overall, ASTR should not just have a fixed “1000 requests/day” setting that you edit in code. Instead: run a test on the actual API key. Store what that key is really allowed to do. If it’s 1,000, great. If it’s 500, then ASTR must stop anything that could exceed 500, show an error (something like “this can’t be put in effect until you run another limit test and review the schedule for how pull requests are limited”), and wait for a new verification test before doing more. For scheduling: don’t automatically invent a new strategy. Keep the existing hourly distribution logic—like “spread across five hours”—as the baseline. Then, when a new provider is added, test first, recalulate from verified limits, and only resume once what you’re doing fits those limits. That way, the system expands predictably, rather than silently drifting into old assumptions.
+
+Explanation: Preserve the existing hourly distribution strategy as the baseline; do not automatically invent a replacement. Block incompatible operations, explain why, require verification and schedule review, and resume only after the confirmed schedule fits the verified limits. The five-hour distribution and numerical quotas are examples, not newly established schedule settings or verified provider limits.
