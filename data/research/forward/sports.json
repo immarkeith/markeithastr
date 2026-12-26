@@ -1,0 +1,1 @@
+{"key":"sports-continuous:walk-forward:v1","frozenOn":"2026-12-08","through":"2026-12-24","columns":["ticker","tag","signal_date","buy_date","exit_date","sessions_held","net_return_pct","exit_reason","recorded_on"],"rows":[["CMCSA","volatility_breakout","2026-12-08","2026-12-09","2026-12-15",5,"-6.147346","initial_stop_touch","2026-12-24"]],"open":[],"curveReturnPct":"-6.147346"}

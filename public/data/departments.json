@@ -1,16 +1,17 @@
 {
- "rules": "universal-v2",
+ "rules": "universal-v3",
  "savedThrough": "2026-12-08",
- "reviewedThrough": null,
+ "reviewedThrough": "2026-12-24",
  "startingBenchmarks": {
   "yearlyRatePct": 10,
   "tradesForPreliminaryGrade": 30,
   "unseenResultsForPreliminaryFigure": 5,
   "unseenResultsForStrongerEvidence": 30,
   "sessionsQualifyingBeforeAudit": 21,
+  "sessionsQualifyingBeforeFormalAudit": 42,
   "separateQualificationsBeforeAudit": 3
  },
- "unseenTrades": 0,
+ "unseenTrades": 197,
  "departments": [
   {
    "id": "sports",
@@ -45,23 +46,26 @@
      "peerLetter": "F",
      "peerTopPct": 84.6154,
      "unseen": {
-      "closedTrades": 0,
-      "stage": "no_trades",
+      "closedTrades": 1,
+      "stage": "early",
       "failed": [
-       "not_enough_trades"
+       "not_enough_trades",
+       "net_return_not_positive",
+       "profit_factor_not_above_one",
+       "pl_curve_not_positive"
       ],
-      "winRatePct": null,
-      "winRateLowPct": null,
-      "winRateHighPct": null,
-      "averageTradePct": null,
+      "winRatePct": 0,
+      "winRateLowPct": 0,
+      "winRateHighPct": 79.3457,
+      "averageTradePct": -6.1473,
       "averageWinPct": null,
-      "averageLossPct": null,
-      "worstLossPct": null,
-      "profitFactor": null,
-      "averageSessions": null,
-      "hurdlePct": null,
+      "averageLossPct": -6.1473,
+      "worstLossPct": -6.1473,
+      "profitFactor": 0,
+      "averageSessions": 5,
+      "hurdlePct": 0.1893,
       "openTrades": 0,
-      "curveReturnPct": null
+      "curveReturnPct": -6.1473
      },
      "predictiveAccuracy": null,
      "stocksKept": 10,
@@ -74,7 +78,7 @@
   {
    "id": "day-2-day",
    "top": "day-2-day-v2",
-   "stocks": 428,
+   "stocks": 438,
    "versions": [
     {
      "id": "day-2-day",
@@ -104,27 +108,29 @@
      "peerLetter": "F",
      "peerTopPct": 92.3077,
      "unseen": {
-      "closedTrades": 0,
-      "stage": "no_trades",
+      "closedTrades": 51,
+      "stage": "preliminary",
       "failed": [
-       "not_enough_trades"
+       "net_return_not_positive",
+       "profit_factor_not_above_one",
+       "pl_curve_not_positive"
       ],
-      "winRatePct": null,
-      "winRateLowPct": null,
-      "winRateHighPct": null,
-      "averageTradePct": null,
-      "averageWinPct": null,
-      "averageLossPct": null,
-      "worstLossPct": null,
-      "profitFactor": null,
-      "averageSessions": null,
-      "hurdlePct": null,
+      "winRatePct": 49.0196,
+      "winRateLowPct": 35.8573,
+      "winRateHighPct": 62.3193,
+      "averageTradePct": -0.4393,
+      "averageWinPct": 2.3898,
+      "averageLossPct": -3.1596,
+      "worstLossPct": -12.6338,
+      "profitFactor": 0.7273,
+      "averageSessions": 1,
+      "hurdlePct": 0.0378,
       "openTrades": 0,
-      "curveReturnPct": null
+      "curveReturnPct": -9.9091
      },
      "predictiveAccuracy": null,
-     "stocksKept": 267,
-     "stocksLed": 224,
+     "stocksKept": 273,
+     "stocksLed": 229,
      "preliminaryStocks": 0,
      "strongerStocks": 0
     },
@@ -154,27 +160,28 @@
      "peerLetter": "A+",
      "peerTopPct": 0,
      "unseen": {
-      "closedTrades": 0,
-      "stage": "no_trades",
+      "closedTrades": 31,
+      "stage": "preliminary",
       "failed": [
-       "not_enough_trades"
+       "net_return_not_positive",
+       "profit_factor_not_above_one"
       ],
-      "winRatePct": null,
-      "winRateLowPct": null,
-      "winRateHighPct": null,
-      "averageTradePct": null,
-      "averageWinPct": null,
-      "averageLossPct": null,
-      "worstLossPct": null,
-      "profitFactor": null,
-      "averageSessions": null,
-      "hurdlePct": null,
+      "winRatePct": 61.2903,
+      "winRateLowPct": 43.8238,
+      "winRateHighPct": 76.2671,
+      "averageTradePct": -0.3554,
+      "averageWinPct": 1.2953,
+      "averageLossPct": -2.9689,
+      "worstLossPct": -6.1794,
+      "profitFactor": 0.6908,
+      "averageSessions": 1,
+      "hurdlePct": 0.0378,
       "openTrades": 0,
-      "curveReturnPct": null
+      "curveReturnPct": 0.2309
      },
      "predictiveAccuracy": null,
-     "stocksKept": 239,
-     "stocksLed": 204,
+     "stocksKept": 244,
+     "stocksLed": 209,
      "preliminaryStocks": 0,
      "strongerStocks": 0
     }
@@ -183,7 +190,7 @@
   {
    "id": "short-term-spike",
    "top": "short-term-spike-v2",
-   "stocks": 870,
+   "stocks": 871,
    "versions": [
     {
      "id": "short-term-spike",
@@ -209,27 +216,29 @@
      "peerLetter": "C",
      "peerTopPct": 23.0769,
      "unseen": {
-      "closedTrades": 0,
-      "stage": "no_trades",
+      "closedTrades": 75,
+      "stage": "preliminary",
       "failed": [
-       "not_enough_trades"
+       "net_return_not_positive",
+       "profit_factor_not_above_one",
+       "pl_curve_not_positive"
       ],
-      "winRatePct": null,
-      "winRateLowPct": null,
-      "winRateHighPct": null,
-      "averageTradePct": null,
-      "averageWinPct": null,
-      "averageLossPct": null,
-      "worstLossPct": null,
-      "profitFactor": null,
-      "averageSessions": null,
-      "hurdlePct": null,
-      "openTrades": 0,
-      "curveReturnPct": null
+      "winRatePct": 21.3333,
+      "winRateLowPct": 13.5801,
+      "winRateHighPct": 31.8802,
+      "averageTradePct": -2.255,
+      "averageWinPct": 4.8951,
+      "averageLossPct": -4.194,
+      "worstLossPct": -20.6854,
+      "profitFactor": 0.3165,
+      "averageSessions": 3.65,
+      "hurdlePct": 0.1383,
+      "openTrades": 50,
+      "curveReturnPct": -1.1591
      },
      "predictiveAccuracy": null,
-     "stocksKept": 674,
-     "stocksLed": 569,
+     "stocksKept": 672,
+     "stocksLed": 567,
      "preliminaryStocks": 0,
      "strongerStocks": 0
     },
@@ -257,27 +266,30 @@
      "peerLetter": "A",
      "peerTopPct": 7.6923,
      "unseen": {
-      "closedTrades": 0,
-      "stage": "no_trades",
+      "closedTrades": 17,
+      "stage": "early",
       "failed": [
-       "not_enough_trades"
+       "not_enough_trades",
+       "net_return_not_positive",
+       "profit_factor_not_above_one",
+       "pl_curve_not_positive"
       ],
-      "winRatePct": null,
-      "winRateLowPct": null,
-      "winRateHighPct": null,
-      "averageTradePct": null,
-      "averageWinPct": null,
-      "averageLossPct": null,
-      "worstLossPct": null,
-      "profitFactor": null,
-      "averageSessions": null,
-      "hurdlePct": null,
-      "openTrades": 0,
-      "curveReturnPct": null
+      "winRatePct": 35.2941,
+      "winRateLowPct": 17.3095,
+      "winRateHighPct": 58.7,
+      "averageTradePct": -0.8954,
+      "averageWinPct": 7.5804,
+      "averageLossPct": -5.5186,
+      "worstLossPct": -21.7152,
+      "profitFactor": 0.7492,
+      "averageSessions": 4.53,
+      "hurdlePct": 0.1715,
+      "openTrades": 24,
+      "curveReturnPct": -0.6232
      },
      "predictiveAccuracy": null,
-     "stocksKept": 357,
-     "stocksLed": 301,
+     "stocksKept": 358,
+     "stocksLed": 304,
      "preliminaryStocks": 0,
      "strongerStocks": 0
     }
@@ -316,23 +328,26 @@
      "peerLetter": "F",
      "peerTopPct": 76.9231,
      "unseen": {
-      "closedTrades": 0,
-      "stage": "no_trades",
+      "closedTrades": 11,
+      "stage": "early",
       "failed": [
-       "not_enough_trades"
+       "not_enough_trades",
+       "net_return_not_positive",
+       "profit_factor_not_above_one",
+       "pl_curve_not_positive"
       ],
-      "winRatePct": null,
-      "winRateLowPct": null,
-      "winRateHighPct": null,
-      "averageTradePct": null,
-      "averageWinPct": null,
-      "averageLossPct": null,
-      "worstLossPct": null,
-      "profitFactor": null,
-      "averageSessions": null,
-      "hurdlePct": null,
-      "openTrades": 0,
-      "curveReturnPct": null
+      "winRatePct": 9.0909,
+      "winRateLowPct": 1.6232,
+      "winRateHighPct": 37.7365,
+      "averageTradePct": -3.7986,
+      "averageWinPct": 2.1605,
+      "averageLossPct": -4.3945,
+      "worstLossPct": -6.6027,
+      "profitFactor": 0.0492,
+      "averageSessions": 5.64,
+      "hurdlePct": 0.2134,
+      "openTrades": 7,
+      "curveReturnPct": -1.3535
      },
      "predictiveAccuracy": null,
      "stocksKept": 24,
@@ -424,26 +439,29 @@
      "peerLetter": "F",
      "peerTopPct": 69.2308,
      "unseen": {
-      "closedTrades": 0,
-      "stage": "no_trades",
+      "closedTrades": 4,
+      "stage": "early",
       "failed": [
-       "not_enough_trades"
+       "not_enough_trades",
+       "net_return_not_positive",
+       "profit_factor_not_above_one",
+       "pl_curve_not_positive"
       ],
-      "winRatePct": null,
-      "winRateLowPct": null,
-      "winRateHighPct": null,
-      "averageTradePct": null,
+      "winRatePct": 0,
+      "winRateLowPct": 0,
+      "winRateHighPct": 48.99,
+      "averageTradePct": -10.3303,
       "averageWinPct": null,
-      "averageLossPct": null,
-      "worstLossPct": null,
-      "profitFactor": null,
-      "averageSessions": null,
-      "hurdlePct": null,
-      "openTrades": 0,
-      "curveReturnPct": null
+      "averageLossPct": -10.3303,
+      "worstLossPct": -16.3316,
+      "profitFactor": 0,
+      "averageSessions": 4.5,
+      "hurdlePct": 0.1703,
+      "openTrades": 13,
+      "curveReturnPct": -4.3403
      },
      "predictiveAccuracy": null,
-     "stocksKept": 481,
+     "stocksKept": 480,
      "stocksLed": 358,
      "preliminaryStocks": 0,
      "strongerStocks": 0
@@ -472,23 +490,26 @@
      "peerLetter": "C",
      "peerTopPct": 30.7692,
      "unseen": {
-      "closedTrades": 0,
-      "stage": "no_trades",
+      "closedTrades": 1,
+      "stage": "early",
       "failed": [
-       "not_enough_trades"
+       "not_enough_trades",
+       "net_return_not_positive",
+       "profit_factor_not_above_one",
+       "pl_curve_not_positive"
       ],
-      "winRatePct": null,
-      "winRateLowPct": null,
-      "winRateHighPct": null,
-      "averageTradePct": null,
+      "winRatePct": 0,
+      "winRateLowPct": 0,
+      "winRateHighPct": 79.3457,
+      "averageTradePct": -14.521,
       "averageWinPct": null,
-      "averageLossPct": null,
-      "worstLossPct": null,
-      "profitFactor": null,
-      "averageSessions": null,
-      "hurdlePct": null,
-      "openTrades": 0,
-      "curveReturnPct": null
+      "averageLossPct": -14.521,
+      "worstLossPct": -14.521,
+      "profitFactor": 0,
+      "averageSessions": 8,
+      "hurdlePct": 0.303,
+      "openTrades": 4,
+      "curveReturnPct": -0.5105
      },
      "predictiveAccuracy": null,
      "stocksKept": 370,
@@ -529,27 +550,30 @@
      "peerLetter": "F",
      "peerTopPct": 61.5385,
      "unseen": {
-      "closedTrades": 0,
-      "stage": "no_trades",
+      "closedTrades": 6,
+      "stage": "early",
       "failed": [
-       "not_enough_trades"
+       "not_enough_trades",
+       "net_return_not_positive",
+       "profit_factor_not_above_one",
+       "pl_curve_not_positive"
       ],
-      "winRatePct": null,
-      "winRateLowPct": null,
-      "winRateHighPct": null,
-      "averageTradePct": null,
+      "winRatePct": 0,
+      "winRateLowPct": 0,
+      "winRateHighPct": 39.0343,
+      "averageTradePct": -5.0544,
       "averageWinPct": null,
-      "averageLossPct": null,
-      "worstLossPct": null,
-      "profitFactor": null,
-      "averageSessions": null,
-      "hurdlePct": null,
-      "openTrades": 0,
-      "curveReturnPct": null
+      "averageLossPct": -5.0544,
+      "worstLossPct": -9.8079,
+      "profitFactor": 0,
+      "averageSessions": 4.33,
+      "hurdlePct": 0.164,
+      "openTrades": 8,
+      "curveReturnPct": -5.8976
      },
      "predictiveAccuracy": null,
      "stocksKept": 243,
-     "stocksLed": 195,
+     "stocksLed": 193,
      "preliminaryStocks": 0,
      "strongerStocks": 0
     },
@@ -599,7 +623,7 @@
      },
      "predictiveAccuracy": null,
      "stocksKept": 234,
-     "stocksLed": 87,
+     "stocksLed": 89,
      "preliminaryStocks": 0,
      "strongerStocks": 0
     }
@@ -649,8 +673,8 @@
       "profitFactor": null,
       "averageSessions": null,
       "hurdlePct": null,
-      "openTrades": 0,
-      "curveReturnPct": null
+      "openTrades": 1,
+      "curveReturnPct": 7.2732
      },
      "predictiveAccuracy": null,
      "stocksKept": 5,
@@ -697,8 +721,8 @@
       "profitFactor": null,
       "averageSessions": null,
       "hurdlePct": null,
-      "openTrades": 0,
-      "curveReturnPct": null
+      "openTrades": 2,
+      "curveReturnPct": 6.9085
      },
      "predictiveAccuracy": null,
      "stocksKept": 9,
