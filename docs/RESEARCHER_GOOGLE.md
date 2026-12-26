@@ -1,34 +1,83 @@
-# Researcher Google — ASTR shared intelligence plan
+# Researcher Google
 
-Owner discussion: December 25, 2026. Living design document; not implementation authorization. Exact API schedules and thresholds remain open.
+December 25, 2026 — Owner requirements. Each point starts with an exact excerpt from the owner's supplied transcript, followed by an explanation. No assistant-proposed requirements are included.
 
-## Purpose
-Give researchers access to broad, relevant external information about the stocks they monitor, beyond price and volume. Researchers remain independent in interpretation and formula decisions but share collected evidence. ASTR should collect once and reuse across departments rather than spend duplicate API requests.
+## 1. API inventory
 
-## Monitoring requirements
-- Sports: comprehensively monitor every stock on its monitored list, not just holdings or BUY candidates. Check company news, sports scores/results, schedules, athletes, teams, sponsorships and other relevant developments. Map events to associated stocks using documented relationships; distinguish team, athlete, sponsor, broadcaster and other commercial exposures. Test associations rather than assume a result causes a stock move.
-- BYOB: comprehensively monitor every stock on the owner-defined list, using all relevant available sources.
-- Consumer & Entertainment: comprehensively monitor every stock on its monitored list, including relevant company, consumer and entertainment developments.
-- Popular: dynamically rank stocks using its trend/attention criteria. Once a stock reaches a sufficiently high rank or score, perform a comprehensive intelligence check across relevant APIs. Exact threshold, ranking scale, refresh cadence and budget are not yet decided.
-- All researchers, including Long-Term and other departments: if a monitored stock has a relevant sports connection, use sports and news information even if the department is not Sports. Apply the same principle to other relevant subject areas. No additional blanket full-monitoring requirement for other departments has been finalized.
+> Mainly- the main question is what APIs do I need and have ?
 
-## Shared collection
-Example: Sports discovers Nike-related news involving Kevin Durant. Long-Term or another department can reuse the same source evidence without another identical external request, while reaching its own conclusion. Store source, ticker/entity associations, publication time, first-seen time, update time and provenance. Deduplicate requests and records; refresh when stale or when a material update is needed. Maintain a central per-provider quota and prioritize relevant requests. Keep historical information availability separate from hindsight.
+> So I need to know what API keys we have right now
 
-## API inventory and constraints discussed
-These are planning figures, not a fresh account-entitlement verification.
-| Source | Status | Discussed limits / purpose |
-|---|---|---|
-| Alpaca | Existing integration | 200 market-data requests/minute commonly documented for basic plan; live IEX coverage; prices, volume, history, calendars, corporate actions. |
-| SEC EDGAR | Documented in project; no key required | 10 requests/second fair-access ceiling; filings and fundamentals; identify client. |
-| TheSportsDB | Existing code and documented key | 30 requests/minute discussed, verify current plan; ASTR season endpoint flags 15-event cap; schedules and results. |
-| NewsAPI | Previously discussed; installed key unverified | 100 requests/day discussed; free developer plan has delay/history and production-use restrictions; verify entitlement before scheduling. |
-| Alpaca News | Candidate using existing credentials | Verify news entitlement, latency, pagination and quota sharing. |
-| Finnhub | Candidate, not confirmed installed | 60 requests/minute discussed for free plan; verify terms, coverage and history. |
-| FRED | Candidate, not confirmed installed | 120 requests/minute discussed; verify applicable limit; macroeconomic data. |
-| Official company/league feeds | Candidate | Source-specific limits and permissions; often no key. |
+> limitations, and then what are some more possible API keys that we need , if any ,that we already don't have .And then with those that we will add ,I want to know those uh limitations too
 
-GitHub code and workflow references do not establish every saved secret or active provider entitlement. Do not store credentials in this document. Confirm actual account access, usage terms, limits, reset windows, response caps and coverage before finalizing the schedule.
+Explanation: Identify existing API keys, their limitations, and any additional APIs needed, including their limitations. The actual inventory and limits still need confirmation.
 
-## Scheduling principles
-Separate external collection cadence from researcher analysis cadence. Comprehensive monitoring means maximum practical relevant coverage within free-tier limits, not calling every API for every ticker regardless of relevance. Daily news monitoring plus Saturday full-week lookback should catch late updates to earlier stories; Sunday can cover new developments and unfinished work. Existing market-data schedule is separate. Exact pull times, Popular threshold, source budgets, freshness windows and additional API selection remain owner decisions. No paid upgrades or code/schedule changes authorized by this document.
+## 2. Establish the schedule
+
+> the main goal is to figure out what I want the schedule to actually look like .Um ,instead of keep changing it after if I keep coming up with different ideas .
+
+Explanation: Use the API inventory and limitations to determine a stable operating schedule.
+
+## 3. Shared researcher layer
+
+> the shared researcher layer is part of it ,but like ,that's only one aspect of the question
+
+Explanation: Shared information across researchers is part of the design, but the API inventory and schedule are also required.
+
+## 4. Sports stock information
+
+> I want the sports researcher ,to pull stocks for all the sto- I mean uh uh um ,pull information for all the stocks .So like news
+
+> ,and um ,um ,uh ,I don't know any other type of APIs ,but just to see if anything is going on with those stocks
+
+Explanation: Gather news and other relevant information for every stock monitored by Sports to identify developments.
+
+## 5. Fixed-list researchers
+
+> for sports, BYOB and Consumer and Entertainment ,thosethose pretty much have they have set list of stocks that they look at
+
+> So because they have a set list ,I feel like we can just go ahead and monitor those stocks completely ,as much as possible .
+
+Explanation: Sports, BYOB, and Consumer & Entertainment should comprehensively monitor their respective stock lists as much as possible.
+
+## 6. Popular researcher
+
+> Um ,and then with the Popular ,since it don't really have a set list and it's just based off of the trends or whatever, I want the Popular to almost have like a scale
+
+> a stock has to rank this high in order for me to do a complete check. And my complete check would be the news API and all of those other APIs .
+
+Explanation: Popular uses a ranking scale to determine which trending stocks qualify for comprehensive API checks. The actual threshold was not specified.
+
+## 7. Sports scores and stock associations
+
+> sports ,I want it to check uh scores and stuff like that ,and kind of differentiate it with uh the team associated stock .
+
+Explanation: Sports should check scores and related information and distinguish the stocks associated with the relevant teams.
+
+## 8. Sports information across departments
+
+> for all of 'em ,if they are sports related ,I want them to look for in like sports API and the news API for specific
+
+> ,um even if it's not necessarily a sports researcher .
+
+Explanation: Any researcher monitoring a sports-related stock should check relevant sports and news APIs, not just the Sports department.
+
+## 9. Daily and weekly news review
+
+> what if it does both ?So what if daily it does a check or whatever
+
+> So what if Saturday ,it almost does like a look back and say, 'Okay, this all happened this week .So let me check and see ,like ,if there's any updates ,'you know what I'm saying
+
+Explanation: Check news daily and revisit the week's developments on Saturday to catch later updates.
+
+## 10. Documentation rules
+
+> every point that you have on that list put a quote that I said verbatim to begin .
+
+> So almost like a quote that I said , and then it'll be like your explanation of that quote
+
+> Because basically I want to make sure that if I didn't say it ,I don't want you to add it
+
+> And I want everything that I said to be added
+
+Explanation: Preserve all substantive owner requirements, begin each point with the owner's exact words, and explain without adding unapproved requirements. Where exact wording from earlier discussion is unavailable, do not invent quotations.
