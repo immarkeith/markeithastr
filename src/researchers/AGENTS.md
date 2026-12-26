@@ -10,3 +10,4 @@
 - Universal numbers weight evidence and raise audits; none may remove a stock from research. Small samples carry `likelyRange` and an evidence label; only 30 or more unseen results can take a stock from another version, and archiving also requires added coverage.
 - Every replay accepts a listen-only `observe` and must give identical results with or without it; Sports decisions come from its saved evaluation records (`continuous/decisions.ts`).
 - Forward results (`data/research/forward/`) are append-only: `mergeForward` never rewrites a finished trade. `scripts/researcher-daily.ts` writes repository files only, never database rows.
+- Discovery (`universal/discovery.ts`) decides what is investigated, never what is bought: a learned per-stock floor may only go below its department's starting floor, because learning must widen research, not narrow it. Moves are found at the close they show, from earlier prices only.

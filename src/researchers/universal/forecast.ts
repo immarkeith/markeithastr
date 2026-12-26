@@ -12,6 +12,12 @@ export interface ForecastAccuracy {
   stated: number; scored: number; correct: number;
   /** Share of scored forecasts whose stated target was reached. This, and nothing else, is predictive accuracy. */
   rate: number | null; range: Range | null; evidence: Evidence;
+  /** Kept apart from the target: did the close at the end of the window sit on the forecast side at all? */
+  directionCorrect: number; directionRate: number | null; directionRange: Range | null;
+  /** How far the move at the end of the window was from the stated one, in percentage points: size of the miss, and its lean (negative = fell short). */
+  averageErrorPp: number | null; averageSignedErrorPp: number | null;
+  /** Only when trade results are supplied: forecasts that were also bought, and how many of those made money. Never part of accuracy. */
+  traded: number; profitableTrades: number;
   /** Move actually seen at the end of the window, in the forecast direction, averaged over scored forecasts. */
   averageRealisedMove: number | null;
   /** Window not finished yet, and forecasts that cannot be checked (no bar at the start, or a jump that looks like a stock split). */
@@ -23,10 +29,10 @@ export interface ForecastAccuracy {
  * win rate (did a trade make money) and from profitability (how much): a formula can be right about direction and still lose to
  * its exit, or be wrong about the target and still make money.
  */
-export function forecastAccuracy(forecasts: readonly Forecast[], market: Market, rules: UniversalRules = UNIVERSAL_RULES): ForecastAccuracy {
+export function forecastAccuracy(forecasts: readonly Forecast[], market: Market, rules: UniversalRules = UNIVERSAL_RULES, tradeNet?: (ticker: string, date: string) => number | undefined): ForecastAccuracy {
   const { sessions, tickers, series } = market;
   const session = new Map(sessions.map((d, i) => [d, i])), stock = new Map(tickers.map((t, i) => [t, i]));
-  let scored = 0, correct = 0, pending = 0, unverifiable = 0, moved = 0;
+  let scored = 0, correct = 0, pending = 0, unverifiable = 0, moved = 0, direction = 0, miss = 0, lean = 0, traded = 0, profitableTrades = 0;
   for (const f of forecasts) {
     if (!(f.move > 0) || !(f.sessions >= 1)) throw new Error(`Forecast for ${f.ticker} on ${f.date} has no target`);
     const ti = stock.get(f.ticker), s = session.get(f.date);
@@ -42,9 +48,14 @@ export function forecastAccuracy(forecasts: readonly Forecast[], market: Market,
       last = close; end = (close / base - 1) * sign; best = Math.max(best, end);
     }
     if (split || end === null) { unverifiable++; continue; }
-    scored++; moved += end;
+    scored++; moved += end; miss += Math.abs(end - f.move); lean += end - f.move;
+    if (end > 0) direction++;
+    const net = tradeNet?.(f.ticker, f.date);
+    if (net !== undefined) { traded++; if (net > 0) profitableTrades++; }
     if (best >= f.move) correct++;
   }
   return { stated: forecasts.length, scored, correct, rate: scored ? correct / scored : null, range: likelyRange(correct, scored, rules), evidence: evidenceFor(scored, rules),
+    directionCorrect: direction, directionRate: scored ? direction / scored : null, directionRange: likelyRange(direction, scored, rules),
+    averageErrorPp: scored ? (miss / scored) * 100 : null, averageSignedErrorPp: scored ? (lean / scored) * 100 : null, traded, profitableTrades,
     averageRealisedMove: scored ? moved / scored : null, pending, unverifiable };
 }

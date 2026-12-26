@@ -4,7 +4,7 @@
  * gets and when an audit is raised, never which stocks may be researched. Nothing here approves live trading.
  */
 export const UNIVERSAL_RULES = {
-  version: "universal-v2",
+  version: "universal-v3",
   /** Starting benchmark: a trade should beat what this yearly rate earns over the time it was actually held. A researcher may test its own. */
   annualHurdle: 0.10,
   sessionsPerYear: 252,
@@ -20,12 +20,29 @@ export const UNIVERSAL_RULES = {
   uncertaintyZ: 1.96,
   /** Audit triggers only, never a trade or research exclusion. */
   delayedPurchaseSessions: 21,
+  /** Two months: the same audit, marked formal. It runs beside the one-month audit and also never blocks a trade or a stock. */
+  formalAuditSessions: 42,
   repeatedQualificationEvents: 3,
   /** Qualifying days this close together are one qualification event. */
   qualificationGapSessions: 5,
   /** Market mood at entry: the benchmark's change over this many sessions, known through the prior close. */
   regimeLookbackSessions: 63,
   regimeBand: 0.05,
+  /**
+   * Discovery: what a researcher investigates beyond its reference move. A department starts at this share of its reference move;
+   * each stock may then earn a lower floor of its own from how it has actually behaved. A learned floor only ever widens the search.
+   */
+  discoveryFloorShare: 0.5,
+  /** A stock's own floor is this point in the spread of its past best gains over the department's holding time... */
+  discoveryPercentile: 0.75,
+  /** ...once it has this many finished windows; below that it keeps the department's starting floor. */
+  discoveryMinWindows: 20,
+  /** No floor goes below what a round trip costs plus the minimum for the holding time: a smaller move cannot be a profitable one. */
+  roundTripCost: 0.001,
+  /** This many rising closes in a row are "consecutive gains" whose total is weighed like a single move. */
+  streakMinSessions: 3,
+  /** Joint comparison: how much worse (as a share) a challenger's losses may be when its net result is clearly higher. */
+  riskTolerance: 0.10,
 } as const;
 export type UniversalRules = typeof UNIVERSAL_RULES;
 

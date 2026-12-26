@@ -31,7 +31,7 @@ export function siteStandings(input: {
   return {
     rules: rules.version, savedThrough: input.savedThrough, reviewedThrough: input.reviewedThrough,
     startingBenchmarks: { yearlyRatePct: pct(rules.annualHurdle), tradesForPreliminaryGrade: rules.minTradesForGrade, unseenResultsForPreliminaryFigure: rules.preliminaryOutcomesPerStock,
-      unseenResultsForStrongerEvidence: rules.strongerEvidenceOutcomes, sessionsQualifyingBeforeAudit: rules.delayedPurchaseSessions, separateQualificationsBeforeAudit: rules.repeatedQualificationEvents },
+      unseenResultsForStrongerEvidence: rules.strongerEvidenceOutcomes, sessionsQualifyingBeforeAudit: rules.delayedPurchaseSessions, sessionsQualifyingBeforeFormalAudit: rules.formalAuditSessions, separateQualificationsBeforeAudit: rules.repeatedQualificationEvents },
     unseenTrades: input.versions.reduce((a, v) => a + v.outcomes.filter((o) => o.entryDate > v.frozenOn && o.status === "closed").length, 0),
     departments: Object.entries(input.reports).map(([id, r]) => ({
       id, top: r.top, stocks: base(r.cells).length,
@@ -42,6 +42,8 @@ export function siteStandings(input: {
           ...measures(v.grade.summary, v.grade.history), curveReturnPct: pct(source.curveReturn), peerLetter: v.grade.peer.letter, peerTopPct: pct(v.grade.peer.topShare),
           unseen: { ...measures(v.grade.unseenSummary, v.grade.unseen), openTrades: source.outcomes.filter((o) => o.entryDate > source.frozenOn && o.status === "open").length, curveReturnPct: pct(source.unseenCurveReturn) },
           predictiveAccuracy: accuracy && accuracy.stated > 0 ? { forecasts: accuracy.stated, scored: accuracy.scored, pending: accuracy.pending, evidence: accuracy.evidence,
+            directionPct: pct(accuracy.directionRate), directionLowPct: pct(accuracy.directionRange?.low), directionHighPct: pct(accuracy.directionRange?.high),
+            averageErrorPp: round(accuracy.averageErrorPp, 2), traded: accuracy.traded, profitableTrades: accuracy.profitableTrades,
             ratePct: pct(accuracy.rate), lowPct: pct(accuracy.range?.low), highPct: pct(accuracy.range?.high), averageRealisedMovePct: pct(accuracy.averageRealisedMove) } : null,
           stocksKept: base(r.cells).filter((c) => c.kept.some((k) => k.version === v.id)).length, stocksLed: base(r.cells).filter((c) => c.kept[0]?.version === v.id).length,
           preliminaryStocks: v.coverage.preliminaryKept, strongerStocks: v.coverage.strongerKept,

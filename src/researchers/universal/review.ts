@@ -1,11 +1,12 @@
 import type { Market } from "../market";
 import type { ResearchTrade } from "../curve";
-import { delayedPurchases, neverPurchased, type Decision } from "./audits";
+import { delayedPurchases, neverPurchased, stillWaiting, type Decision } from "./audits";
+import { reviewDiscoveries, type Discovery } from "./discovery";
 import { earlierExitStudy } from "./exits";
 import { missedOpportunities } from "./missed";
 import { toOutcomes } from "./department";
 
-export interface Idea { kind: "earlier_exit" | "filter_cost_opportunities" | "qualifiers_never_bought" | "qualifiers_bought_late"; evidence: string }
+export interface Idea { kind: "earlier_exit" | "filter_cost_opportunities" | "qualifiers_never_bought" | "qualifiers_bought_late" | "qualifiers_still_waiting" | "smaller_or_faster_moves_missed"; evidence: string }
 
 /**
  * One researcher version's after-close review of a single trading day: how today's finished recommendations turned out,
@@ -19,6 +20,8 @@ export function dailyReview(input: {
   universe?: ReadonlySet<string>;
   /** Same-session researchers decide at the next open, so the decision explaining a missed move is dated one session after its starting close. */
   decisionLagSessions?: number;
+  /** Moves found at today's close by the department's discovery scan: smaller, faster and consecutive-gain moves as well as reference ones. */
+  discoveries?: readonly Discovery[];
 }) {
   const { date, trades, market, horizonSessions, targetGain } = input;
   const today = market.sessions.indexOf(date);
@@ -34,6 +37,9 @@ export function dailyReview(input: {
     reasonAt: (ticker, day) => reasons.get(`${ticker}|${market.sessions[sessionAt.get(day)! + lag]}`) });
   const late = delayedPurchases(decisions, market.sessions).filter((d) => d.bought === date);
   const never = neverPurchased(decisions, market.sessions);
+  const waiting = stillWaiting(decisions, market.sessions, date);
+  const discovery = reviewDiscoveries(input.discoveries ?? [], toOutcomes(known), { ...(input.universe ? { universe: input.universe } : {}),
+    reasonAt: (ticker, day) => reasons.get(`${ticker}|${market.sessions[sessionAt.get(day)! + lag]}`) });
   const exits = earlierExitStudy(known.filter((t) => t.status === "closed" && t.exitDate! <= date));
   const ideas: Idea[] = [];
   if (exits.best) ideas.push({ kind: "earlier_exit", evidence: `selling at the close of session ${exits.best.session} would have averaged ${(exits.best.improvement * 100).toFixed(2)} points more per trade across ${exits.trades} finished trades` });
@@ -42,10 +48,13 @@ export function dailyReview(input: {
   const worst = Object.entries(why).sort((a, b) => b[1] - a[1])[0];
   if (worst) ideas.push({ kind: "filter_cost_opportunities", evidence: `${worst[1]} of ${missed.missed.length} missed moves finishing today were turned away by "${worst[0]}"` });
   if (never.length) ideas.push({ kind: "qualifiers_never_bought", evidence: `${never.length} stocks have qualified on at least three separate occasions without ever being bought` });
-  if (late.length) ideas.push({ kind: "qualifiers_bought_late", evidence: `${late.length} stocks bought today had been qualifying for a month or more` });
+  if (late.length) ideas.push({ kind: "qualifiers_bought_late", evidence: `${late.length} stocks bought today had been qualifying for a month or more (${late.filter((d) => d.formal).length} for two months or more)` });
+  if (waiting.length) ideas.push({ kind: "qualifiers_still_waiting", evidence: `${waiting.length} stocks have been qualifying for a month or more without being bought (${waiting.filter((d) => d.formal).length} for two months or more)` });
+  const quiet = discovery.missed.filter((d) => d.tier === "smaller" || d.faster || d.accumulated).length;
+  if (quiet) ideas.push({ kind: "smaller_or_faster_moves_missed", evidence: `${quiet} moves found today that were smaller than the reference move, faster than the reference holding time, or built from consecutive gains were not held` });
   return {
     date,
     recommendations: { closedToday, profitable: closedToday.filter((t) => t.profitable).length, stillOpen: known.filter((t) => t.status === "open" || (t.exitDate !== null && t.exitDate > date)).length },
-    missed, boughtAfterLongWait: late, qualifiedNeverBought: never, earlierExit: exits, ideas,
+    missed, discovery, boughtAfterLongWait: late, stillWaiting: waiting, qualifiedNeverBought: never, earlierExit: exits, ideas,
   };
 }

@@ -1,0 +1,51 @@
+name: Weekend researcher review
+# Saturday: the deep review (whole history: each stock's own discovery floor, one-month and two-month qualification audits,
+# version-by-version comparisons). It starts after the Saturday Drive backup window has closed.
+# Sunday: finishes anything Saturday left undone and sets out what each department carries into the week.
+# Paper only: small files in this repository, no database rows and no orders. Each day runs once; nothing here starts another run.
+on:
+  schedule:
+    - cron: "0 18 * * 6"
+    - cron: "0 14 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "deep: Saturday's whole-history review. prep: Sunday's catch-up and week-ahead notes."
+        type: choice
+        options: [deep, prep]
+        default: deep
+      save:
+        description: "Save the results. Off = test run that writes nothing."
+        type: boolean
+        default: true
+concurrency: { group: researcher-review, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Run the weekend review for all seven departments
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          MODE: ${{ inputs.mode || (github.event.schedule == '0 14 * * 0' && 'prep' || 'deep') }}
+          SAVE: ${{ github.event_name == 'schedule' || inputs.save }}
+        run: |
+          if [[ "$SAVE" == "true" ]]; then bun run research:weekly -- --mode "$MODE" --write; else bun run research:weekly -- --mode "$MODE"; fi
+      - name: Save the weekend review and learned floors
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/research 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit -m "Weekend researcher review $(date -u +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -7,7 +7,8 @@ import { reliabilityByStock } from "./reliability";
 import { preserveCoverage } from "./coverage";
 import { regimeByDate } from "./regime";
 import { earlierExitStudy } from "./exits";
-import { delayedPurchases, neverPurchased, type Decision } from "./audits";
+import { delayedPurchases, neverPurchased, stillWaiting, type Decision } from "./audits";
+import { REVIEW_WINDOWS, floorsFromFile, floorsToFile, followThrough, learnFloors, minimumFloor, reviewDiscoveries, scanDiscoveries, startingFloor, type Discovery } from "./discovery";
 import { missedOpportunities } from "./missed";
 import { evidenceFor, likelyRange } from "./evidence";
 import { forecastAccuracy } from "./forecast";
@@ -173,9 +174,9 @@ describe("universal researcher rules", () => {
       q("STREAK", 5), q("STREAK", 6), q("STREAK", 7), q("STREAK", 8),
       { ticker: "NOPE", date: sessions[2]!, qualified: false, bought: false, reason: "score_below_threshold" },
     ];
-    expect(delayedPurchases(decisions, sessions)).toEqual([{ ticker: "SLOW", firstQualified: sessions[0], bought: sessions[24], waitSessions: 24, qualifications: 7, heldBackBy: { held_back: 6 } }]);
+    expect(delayedPurchases(decisions, sessions)).toEqual([{ ticker: "SLOW", firstQualified: sessions[0], bought: sessions[24], waitSessions: 24, formal: false, qualifications: 7, heldBackBy: { held_back: 6 } }]);
     // Three separate occasions count; four qualifying days in one streak are a single occasion.
-    expect(neverPurchased(decisions, sessions)).toEqual([{ ticker: "NEVER", events: 3, qualifications: 3, first: sessions[1], last: sessions[30], heldBackBy: { held_back: 3 } }]);
+    expect(neverPurchased(decisions, sessions)).toEqual([{ ticker: "NEVER", events: 3, qualifications: 3, first: sessions[1], last: sessions[30], spanSessions: 29, formal: false, heldBackBy: { held_back: 3 } }]);
     // One month (21 sessions) is the starting wait; a 20-session wait is not yet audited.
     expect(delayedPurchases([q("WAIT", 0), q("WAIT", 5), q("WAIT", 10), q("WAIT", 15), q("WAIT", 20, true)], sessions)).toEqual([]);
     expect(delayedPurchases([q("WAIT", 0), q("WAIT", 5), q("WAIT", 10), q("WAIT", 15), q("WAIT", 19), q("WAIT", 21, true)], sessions).map((d) => d.waitSessions)).toEqual([21]);
@@ -224,6 +225,11 @@ describe("universal researcher rules", () => {
     const accuracy = forecastAccuracy([up("MISS", days[0]!, 0.15), up("MISS", days[0]!, 0.5), up("SPY", days[6]!, 0.01), up("GONE", days[0]!, 0.1)], market);
     expect(accuracy).toMatchObject({ stated: 4, scored: 2, correct: 1, rate: 0.5, pending: 1, unverifiable: 1, evidence: "collecting" });
     expect(accuracy.averageRealisedMove).toBeCloseTo(0.2);
+    // Direction, target and size of the miss are separate: both forecasts had the direction right, one reached its target.
+    expect(accuracy).toMatchObject({ directionCorrect: 2, directionRate: 1, traded: 0 });
+    expect(accuracy.averageErrorPp).toBeCloseTo(17.5);
+    expect(accuracy.averageSignedErrorPp).toBeCloseTo(-12.5);
+    expect(forecastAccuracy([up("MISS", days[0]!, 0.15)], market, undefined, () => -0.01)).toMatchObject({ correct: 1, traded: 1, profitableTrades: 0 });
     expect(forecastAccuracy([{ ticker: "MISS", date: days[0]!, direction: "down", move: 0.1, sessions: 3 }], market)).toMatchObject({ scored: 1, correct: 0 });
   });
 
@@ -295,5 +301,93 @@ describe("universal researcher rules", () => {
       { ticker: "DKNG", date: "2024-03-01", qualified: true, bought: false, reason: "qualified_already_holding_same_setup" },
       { ticker: "LULU", date: "2024-03-01", qualified: false, bought: false, reason: "observing_insufficient_matured_setup_history" },
     ]);
+  });
+  const dates = (n: number) => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10));
+  const closes = (days: string[], ticker: string, values: number[], opens: number[] = values): BarRow[] => days.map((d, i) => ({ ticker, bar_date: d, open: opens[i]!, high: values[i]!, low: values[i]!, close: values[i]!, volume: 1 }));
+  const pad = (values: number[], n: number) => [...values, ...Array<number>(n - values.length).fill(values.at(-1)!)];
+  const shortTerm = REVIEW_WINDOWS["short-term-spike"]!;
+
+  it("marks a two-month wait as a formal audit beside the one-month one, and sees stocks still waiting", () => {
+    const sessions = dates(60);
+    const q = (ticker: string, i: number, bought = false): Decision => ({ ticker, date: sessions[i]!, qualified: true, bought, reason: bought ? "bought" : "held_back" });
+    const every5 = (ticker: string, last: number) => Array.from({ length: last / 5 + 1 }, (_, k) => q(ticker, k * 5));
+    const decisions = [...every5("MONTH", 20), q("MONTH", 25, true), ...every5("TWO", 40), q("TWO", 45, true), ...every5("STILL", 45), q("OLD", 0), q("OLD", 5)];
+    expect(delayedPurchases(decisions, sessions).map((d) => [d.ticker, d.waitSessions, d.formal])).toEqual([["TWO", 45, true], ["MONTH", 25, false]]);
+    // Still qualifying at session 48 without a purchase: raised now rather than only once it is finally bought. A run that went quiet is not.
+    expect(stillWaiting(decisions, sessions, sessions[48]!)).toMatchObject([{ ticker: "STILL", waitSessions: 48, formal: true, qualifications: 10 }]);
+    expect(stillWaiting(decisions, sessions, sessions[30]!).map((d) => [d.ticker, d.formal])).toEqual([["STILL", false], ["TWO", false]]);
+  });
+
+  it("finds a 5% gain in one day, consecutive smaller gains and the reference move for Short-Term, each once", () => {
+    const days = dates(30), rising = Array.from({ length: 14 }, (_, i) => 100 * 1.005 ** i);
+    const market = buildMarket([
+      ...closes(days, "SPY", pad([100], 30)),
+      ...closes(days, "ONE", pad([100, 100, 100, 100, 100, 100, 105.5], 30)),
+      ...closes(days, "STEPS", pad([100, 100, 102, 104, 106.2], 30)),
+      ...closes(days, "BIG", pad([100, 100, 112], 30)),
+      ...closes(days, "RUN", pad(rising, 30)),
+      ...closes(days, "TINY", pad([100, 100, 102.5], 30)),
+      ...closes(days, "SPLIT", pad([10, 10, 100], 30)),
+    ], "SPY", days.at(-1)!);
+    expect(startingFloor(shortTerm)).toBeCloseTo(0.05);
+    const found: Discovery[] = [];
+    scanDiscoveries(market, shortTerm, (d) => found.push(d));
+    const by = (t: string) => found.filter((d) => d.ticker === t);
+    expect(found.map((d) => d.ticker).sort()).toEqual(["BIG", "ONE", "RUN", "STEPS"]);
+    expect(by("ONE")[0]).toMatchObject({ date: days[6], sessions: 1, tier: "smaller", faster: true, accumulated: false });
+    // Three rises of about 2% each: no single day reaches 5%, their total does.
+    expect(by("STEPS")[0]).toMatchObject({ date: days[4], startDate: days[1], sessions: 3, tier: "smaller", faster: true, risingSessions: 3, accumulated: true });
+    expect(by("BIG")[0]).toMatchObject({ tier: "reference", sessions: 1 });
+    // Ten rises of 0.5%: longer than the five-session reference time, still found through the unbroken run.
+    expect(by("RUN")[0]).toMatchObject({ date: days[10], sessions: 10, faster: false, accumulated: true });
+    // A stock that has earned a lower floor of its own is found at 2.5%; the floor can never be raised above the starting one.
+    const own: Discovery[] = [];
+    scanDiscoveries(market, shortTerm, (d) => own.push(d), { floors: new Map([["TINY", { floor: 0.02, windows: 40, byMood: {} }], ["ONE", { floor: 0.5, windows: 40, byMood: {} }]]) });
+    expect(own.find((d) => d.ticker === "TINY")).toMatchObject({ ownFloor: true, floor: 0.02 });
+    expect(own.find((d) => d.ticker === "ONE")).toMatchObject({ ownFloor: false });
+    // Asking about one day gives the same answer as asking about the whole history.
+    const later: Discovery[] = [];
+    scanDiscoveries(market, shortTerm, (d) => later.push(d), { fromIndex: 6 });
+    expect(later).toEqual(found.filter((d) => d.date >= days[6]!));
+    // One version's view: it held STEPS, missed the rest, and the reason recorded at each move's start is attached.
+    const review = reviewDiscoveries(found, [{ ticker: "STEPS", entryDate: days[2]!, exitDate: days[5]!, sessions: 3, netReturn: 0.03, status: "closed" }], { reasonAt: (t) => (t === "ONE" ? "score_below_threshold" : undefined) });
+    expect(review).toMatchObject({ found: 4, reference: 1, smaller: 3, inOneSession: 2, consecutiveSmallerGains: 2, caught: 1, turnedAwayBy: { score_below_threshold: 1, not_looked_at_or_no_decision_recorded: 2 } });
+    expect(reviewDiscoveries(found, [], { universe: new Set(["ONE"]) }).found).toBe(1);
+  });
+
+  it("learns each stock's own floor from past behaviour only, never above the starting floor nor below a profitable move", () => {
+    const days = dates(121), saw = (peak: number) => Array.from({ length: 121 }, (_, i) => (i % 5 === 1 ? peak : 100));
+    const market = buildMarket([...closes(days, "SPY", pad([100], 121)), ...closes(days, "QUIET", saw(102)), ...closes(days, "WILD", saw(120))], "SPY", days.at(-1)!);
+    const floors = learnFloors(market, shortTerm);
+    expect(floors.get("QUIET")).toMatchObject({ windows: 24 });
+    expect(floors.get("QUIET")!.floor).toBeCloseTo(0.02);
+    expect(floors.has("WILD")).toBe(false);
+    expect(floors.get("SPY")!.floor).toBeCloseTo(minimumFloor(5));
+    // Too few finished windows by an earlier date: the stock keeps the department's starting floor.
+    expect(learnFloors(market, shortTerm, { through: days[60]! }).size).toBe(0);
+    expect(floorsFromFile(floorsToFile("short-term-spike", shortTerm, days.at(-1)!, floors)).get("QUIET")).toMatchObject({ floor: 0.02, windows: 24 });
+    // What followed: QUIET's 2% moves were found on its own floor and had all faded within the holding time.
+    const after = followThrough(market, shortTerm);
+    scanDiscoveries(market, shortTerm, (d, i) => after.add(d, i), { floors });
+    const group = after.report()["smaller_on_own_floor"]!;
+    expect(group.finished).toBeGreaterThan(5);
+    expect(group).toMatchObject({ stillUpShare: 0 });
+    expect(group.averageWorst).toBeLessThan(0);
+  });
+
+  it("lets a version with a lower win rate take a stock only when it is clearly better taken together", () => {
+    const mix = (wins: number, gain: number, loss: number) => Array.from({ length: 100 }, (_, i) => trade("NKE", i < wins ? gain : loss, seen));
+    const holder = { id: "v1", cells: reliabilityByStock(mix(60, 0.02, -0.01), frozen) };
+    const nike = (challenger: Outcome[]) => preserveCoverage([holder, { id: "v2", cells: reliabilityByStock(challenger, frozen) }]).cells.find((c) => c.cell === "NKE")!;
+    // 45% winners but four times the size: far more profit, same losses.
+    const better = nike(mix(45, 0.08, -0.01));
+    expect(better.kept.map((k) => k.version)).toEqual(["v2"]);
+    expect(better.released[0]).toMatchObject({ version: "v1", coveredBy: "v2", how: "joint_comparison" });
+    // Same average result with a lower win rate is a close call: both stay.
+    expect(nike(mix(45, 0.03, -0.01)).kept.map((k) => k.version).sort()).toEqual(["v1", "v2"]);
+    // More profit bought with clearly larger losses is not accepted.
+    expect(nike(mix(45, 0.08, -0.015)).kept.map((k) => k.version).sort()).toEqual(["v1", "v2"]);
+    // And never on a handful of results.
+    expect(nike(mix(45, 0.08, -0.01).slice(40, 60)).kept.map((k) => k.version).sort()).toEqual(["v1", "v2"]);
   });
 });

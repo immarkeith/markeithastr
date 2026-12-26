@@ -189,3 +189,10 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [x] Restore original logo/colors, hamburger navigation and scroll-to-top control.
 - [x] Stack independent researcher graphs, concise details and evidence-backed inline durations; preserve saved history.
 - [x] Check desktop/mobile controls, chart ranges and tests (182 passed).
+
+### Researcher rules update and weekend schedule (December 26, 2026)
+- [x] Two-month formal audit beside the one-month one; joint comparison for replacement; fuller forecast scoring; Day-2-Day label.
+- [x] Discovery of smaller, faster and consecutive-gain moves with per-stock learned floors and follow-through validation; daily, Saturday and Sunday reviews (266 tests; dry runs on real history).
+- [ ] Owner: confirm the first automatic Daily researcher review and the first Saturday and Sunday runs in GitHub Actions (needs the run summaries).
+- [ ] Give each formula an explicit pre-entry forecast (direction, size, time) so predictive accuracy can be measured.
+- [ ] Each researcher's own strategies and thresholds, then the five-year chronological training on the raw-price history.

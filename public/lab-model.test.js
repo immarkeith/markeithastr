@@ -27,6 +27,7 @@ describe('Research Lab menu views',()=>{
   expect(text(make({closedTrades:30,stage:'preliminary',winRatePct:60,winRateLowPct:42.3,winRateHighPct:75.4,averageTradePct:1,openTrades:0}))).toContain('Preliminary, not proof');
   expect(make({closedTrades:0},{verdict:'passes_on_unseen_provisional'}).label).toContain('provisional, not proof');
   expect(make({closedTrades:0},{stage:'early',verdict:'fails_profit_check'}).label).toContain('Early results');
-  expect(make({closedTrades:0},{predictiveAccuracy:{forecasts:40,scored:32,ratePct:62.5,lowPct:45.3,highPct:77.1}}).rows.find(r=>r[0]==='Predictive accuracy')[1]).toBe('62.5% of 32 checked forecasts (likely range 45.3% to 77.1%)');
+  expect(make({closedTrades:0},{predictiveAccuracy:{forecasts:40,scored:32,ratePct:62.5,lowPct:45.3,highPct:77.1,directionPct:75,averageErrorPp:3.25}}).rows.find(r=>r[0]==='Predictive accuracy')[1]).toBe('Target reached in 62.5% of 32 checked forecasts (likely range 45.3% to 77.1%); direction right in 75.0%; off by 3.3 points on average');
+  expect(parseRoute('#/lab/day-2-day').title).toBe('Day-2-Day (All-Market Intraday Profit)');
  });
 });

@@ -4,8 +4,8 @@ import { UNIVERSAL_RULES } from "./rules";
 export interface Decision { ticker: string; date: string; qualified: boolean; bought: boolean; reason: string }
 export type Observe = (decision: Decision) => void;
 
-export interface DelayedPurchase { ticker: string; firstQualified: string; bought: string; waitSessions: number; qualifications: number; heldBackBy: Record<string, number> }
-export interface NeverPurchased { ticker: string; events: number; qualifications: number; first: string; last: string; heldBackBy: Record<string, number> }
+export interface DelayedPurchase { ticker: string; firstQualified: string; bought: string; waitSessions: number; /** Reached the two-month mark: a formal review, alongside the one-month one. */ formal: boolean; qualifications: number; heldBackBy: Record<string, number> }
+export interface NeverPurchased { ticker: string; events: number; qualifications: number; first: string; last: string; spanSessions: number; formal: boolean; heldBackBy: Record<string, number> }
 
 function byTicker(decisions: Iterable<Decision>): Map<string, Decision[]> {
   const map = new Map<string, Decision[]>();
@@ -35,7 +35,7 @@ export function delayedPurchases(decisions: Iterable<Decision>, sessions: readon
       qualifications++; previous = i;
       if (!d.bought) { count(heldBackBy, d.reason); continue; }
       const waitSessions = i - at(first.date);
-      if (waitSessions >= minWaitSessions) out.push({ ticker, firstQualified: first.date, bought: d.date, waitSessions, qualifications, heldBackBy });
+      if (waitSessions >= minWaitSessions) out.push({ ticker, firstQualified: first.date, bought: d.date, waitSessions, formal: waitSessions >= UNIVERSAL_RULES.formalAuditSessions, qualifications, heldBackBy });
       first = null;
     }
   }
@@ -54,7 +54,32 @@ export function neverPurchased(decisions: Iterable<Decision>, sessions: readonly
     let events = 0, previous = -Infinity;
     const heldBackBy: Record<string, number> = {};
     for (const d of list) { const i = at(d.date); if (i - previous > maxGapSessions) events++; previous = i; count(heldBackBy, d.reason); }
-    if (events >= minEvents) out.push({ ticker, events, qualifications: list.length, first: list[0]!.date, last: list.at(-1)!.date, heldBackBy });
+    const spanSessions = at(list.at(-1)!.date) - at(list[0]!.date);
+    if (events >= minEvents) out.push({ ticker, events, qualifications: list.length, first: list[0]!.date, last: list.at(-1)!.date, spanSessions, formal: spanSessions >= UNIVERSAL_RULES.formalAuditSessions, heldBackBy });
   }
   return out.sort((a, b) => b.events - a.events || b.qualifications - a.qualifications || a.ticker.localeCompare(b.ticker));
+}
+
+export interface StillWaiting { ticker: string; firstQualified: string; lastQualified: string; waitSessions: number; formal: boolean; qualifications: number; heldBackBy: Record<string, number> }
+/**
+ * The same question asked before any purchase happens: stocks in a qualifying run right now (last qualified within the gap)
+ * that have waited a month or more without being bought. Also an audit only.
+ */
+export function stillWaiting(decisions: Iterable<Decision>, sessions: readonly string[], asOf: string, minWaitSessions: number = UNIVERSAL_RULES.delayedPurchaseSessions, maxGapSessions: number = UNIVERSAL_RULES.qualificationGapSessions): StillWaiting[] {
+  const at = indexer(sessions), now = at(asOf);
+  const out: StillWaiting[] = [];
+  for (const [ticker, all] of byTicker(decisions)) {
+    const list = all.filter((d) => d.date <= asOf);
+    let first: Decision | null = null, previous = -1, qualifications = 0, heldBackBy: Record<string, number> = {};
+    for (const d of list) {
+      const i = at(d.date);
+      if (!first || i - previous > maxGapSessions) { first = d; qualifications = 0; heldBackBy = {}; }
+      qualifications++; previous = i;
+      if (d.bought) first = null; else count(heldBackBy, d.reason);
+    }
+    if (!first || now - previous > maxGapSessions) continue;
+    const waitSessions = now - at(first.date);
+    if (waitSessions >= minWaitSessions) out.push({ ticker, firstQualified: first.date, lastQualified: sessions[previous]!, waitSessions, formal: waitSessions >= UNIVERSAL_RULES.formalAuditSessions, qualifications, heldBackBy });
+  }
+  return out.sort((a, b) => b.waitSessions - a.waitSessions || a.ticker.localeCompare(b.ticker));
 }

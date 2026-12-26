@@ -1,5 +1,5 @@
 // Menu structure and which saved versions each Research Lab view shows. Display only: nothing here grades or changes a result.
-export const DEPARTMENTS=[['sports','Sports'],['byob','BYOB'],['short-term-spike','Short-Term'],['day-2-day','Day-2-Day'],['long-term','Long-Term'],['popular','Popular'],['consumer-entertainment','Consumer & Entertainment']];
+export const DEPARTMENTS=[['sports','Sports'],['byob','BYOB'],['short-term-spike','Short-Term'],['day-2-day','Day-2-Day (All-Market Intraday Profit)'],['long-term','Long-Term'],['popular','Popular'],['consumer-entertainment','Consumer & Entertainment']];
 export const departmentOf=id=>id.replace(/-v\d+$/,'');
 export const versionNumber=id=>Number(/-v(\d+)$/.exec(id)?.[1]??1);
 export function parseRoute(hash){
@@ -40,7 +40,7 @@ export function standingFor(id,standings){
   const rows=[['Win rate',winRate(v)??'No finished trades yet']];
   if(v.averageTradePct!=null&&v.hurdlePct!=null)rows.push(['Average trade',`${signed(v.averageTradePct)} over ${Number(v.averageSessions).toFixed(1)} sessions (starting minimum ${signed(v.hurdlePct)})`]);
   const a=v.predictiveAccuracy;
-  rows.push(['Predictive accuracy',a?.scored?`${share(a.ratePct)} of ${count(a.scored,'checked forecast')} (likely range ${share(a.lowPct)} to ${share(a.highPct)})`:a?`${count(a.forecasts,'forecast')} stated; none checked yet`:'Not measured: this version states no forecast target yet']);
+  rows.push(['Predictive accuracy',a?.scored?`Target reached in ${share(a.ratePct)} of ${count(a.scored,'checked forecast')} (likely range ${share(a.lowPct)} to ${share(a.highPct)})${a.directionPct==null?'':`; direction right in ${share(a.directionPct)}`}${a.averageErrorPp==null?'':`; off by ${Number(a.averageErrorPp).toFixed(1)} points on average`}`:a?`${count(a.forecasts,'forecast')} stated; none checked yet`:'Not measured: this version states no forecast target yet']);
   const u=v.unseen,since=v.frozenOn?` since ${v.frozenOn}`:'';
   rows.push(['Unseen results',u?.closedTrades?`${winRate(u)}; average trade ${signed(u.averageTradePct)}. ${u.stage==='preliminary'?'Preliminary, not proof':'Early: still collecting'}${u.openTrades?`; ${count(u.openTrades,'trade')} still open`:''}`:`None finished yet${since}${u?.openTrades?`; ${count(u.openTrades,'trade')} still open`:''}`]);
   const parts=[];
