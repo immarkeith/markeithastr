@@ -12,6 +12,9 @@ import { backfillIntraday, HISTORY_PREFIX, type BackfillReport } from "../src/ma
 import { driveManifest, localManifest, rawZip, readActivity, REQUESTABLE, runRawHistory, type RawRunReport } from "../src/market-data/raw-history";
 import { barKey, type DailyBar } from "../src/market-data/types";
 
+import { dailyCollectorsBusy } from "./backup-window";
+export { dailyCollectorsBusy } from "./backup-window";
+
 type Phase = "all" | "daily" | "intraday";
 function arg(name: string): string | undefined { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : undefined; }
 const flag = (name: string) => process.argv.includes(`--${name}`);
@@ -23,12 +26,6 @@ const IEX_START = "2020-07-27", SIP_START = "2020-01-02";
 /** Measured Dec 2026 on whole-market months and years (see docs): used only to refuse a run that would not fit in the free Drive space. */
 export const EST_MB = { intradayMonth: 60, dailyYear: { iex: 40, sip: 80 } };
 
-/** Daily prices are not written while the regular collectors do: after the close on weekdays and during the Saturday backup. */
-export function dailyCollectorsBusy(now: Date): boolean {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(now).map((p) => [p.type, p.value]));
-  const hour = Number(parts["hour"]), day = parts["weekday"];
-  return day === "Sat" ? hour >= 9 && hour < 12 : day !== "Sun" && hour >= 16 && hour < 19;
-}
 function marketHours(now: Date): boolean {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(now).map((p) => [p.type, p.value]));
   return parts["weekday"] !== "Sat" && parts["weekday"] !== "Sun" && Number(parts["hour"]) >= 9 && Number(parts["hour"]) < 17;

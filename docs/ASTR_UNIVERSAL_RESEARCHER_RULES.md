@@ -62,7 +62,7 @@ Scored only against an explicit forecast, with four results kept apart: directio
 | When | What |
 | --- | --- |
 | Weekdays, after the final price sync | Daily review: results, forward trades, missed reference moves, discovery found today, what last holding-time's discoveries went on to do, audits. |
-| Saturday 18:00 UTC (after the Drive backup window) | Deep review (`bun run research:weekly -- --mode deep --write`): whole-history discovery and validation, each stock's floor, full one-month and two-month audits, version-by-version comparisons. |
+| Saturday 18:00 UTC (unchanged; Drive backup now runs at 7 PM Eastern) | Deep review (`bun run research:weekly -- --mode deep --write`): whole-history discovery and validation, each stock's floor, full one-month and two-month audits, version-by-version comparisons. |
 | Sunday 14:00 UTC | Prep (`--mode prep`): finishes Saturday's work if it did not complete, lists weekday reviews that never ran, sets out what each department carries into the week. |
 Measured on December 26, 2026: each run about one minute and 1 GB of memory; weekend output about 0.45 MB, no database rows.
 

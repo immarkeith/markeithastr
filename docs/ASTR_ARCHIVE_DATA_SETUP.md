@@ -169,6 +169,8 @@ Each update merges in sorted order, copies existing records byte for byte, write
 
 ### Saturday run (`.github/workflows/weekly-archive.yml`, `bun run data:weekly-backup -- --mode <mode>`)
 
+Starts Saturday at **7:00 PM Eastern**, year-round: 23:00 UTC Saturday in summer and 00:00 UTC Sunday in winter. A season check selects only one backup; manual runs still work. GitHub may start scheduled jobs late. Historical recovery avoids daily-database writes from 7:00–10:00 PM Eastern Saturday instead of the former morning window. Already-running recovery jobs retain the version they started with.
+
 1. Checks every session of the previous trading week interval by interval and recovers missing fifteen-minute bars, then catches daily closing prices up. Held ranges stay held.
 2. Proves sign-in and permissions. If this fails nothing is uploaded or deleted.
 3. Updates the daily files, then archives fifteen-minute sessions and cleans up verified rows older than 30 days.

@@ -1,8 +1,9 @@
 name: Weekly Google Drive backup
 on:
   schedule:
-    # Saturday morning Eastern in both winter and summer time; the market is closed, so no session is in progress.
-    - cron: "0 14 * * 6"
+    # Saturday 7 PM Eastern: only the matching seasonal trigger runs the backup.
+    - cron: "0 23 * * 6"
+    - cron: "0 0 * * 0"
   workflow_dispatch:
     inputs:
       mode:
@@ -18,8 +19,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+      - name: Select the Saturday 7 PM Eastern trigger
+        id: timing
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          bun -e 'import { scheduledBackupDue } from "./scripts/backup-window.ts"; console.log("run=" + (process.env.EVENT_NAME !== "schedule" || scheduledBackupDue(new Date(), process.env.SCHEDULE ?? "")))' >> "$GITHUB_OUTPUT"
       - run: bun install --frozen-lockfile
+        if: steps.timing.outputs.run == 'true'
       - name: Check the week, recover missing bars, back up to Google Drive, verify, then clean up verified rows older than 30 days
+        if: steps.timing.outputs.run == 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

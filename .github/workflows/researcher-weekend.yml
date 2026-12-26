@@ -1,6 +1,6 @@
 name: Weekend researcher review
 # Saturday: the deep review (whole history: each stock's own discovery floor, one-month and two-month qualification audits,
-# version-by-version comparisons). It starts after the Saturday Drive backup window has closed.
+# version-by-version comparisons). Its existing time is unchanged; the Drive backup now runs Saturday evening.
 # Sunday: finishes anything Saturday left undone and sets out what each department carries into the week.
 # Paper only: small files in this repository, no database rows and no orders. Each day runs once; nothing here starts another run.
 on:
