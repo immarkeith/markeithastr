@@ -721,3 +721,18 @@ Continuous SETUP_PARAMS_V1:
 - docs/SPORTS_CONTINUOUS.md, docs/SPORTS_BACKTEST.md, docs/SPORTS_HISTORY.md, docs/SPORTS_RESEARCHER_ROADMAP.md
 - docs/research-evidence/ (50+ exploratory scripts, audits and study logs; manifest.json)
 - src/researchers/AGENTS.md (engine, ledger and discovery invariants)
+
+
+## Events Calendar — shared researcher logic (2026-12-27)
+
+User-approved design; implementation of ingestion, expandable categories and research integration remains pending.
+
+- ASTR's navigable calendar is shared by all researchers, not exclusive to Sports. Refresh event records when ASTR updates; retain historical records for backtesting.
+- Six daily expandable categories: NBA, NFL, WNBA, MLB, college basketball, and General News & Events. Each date displays compact category names and counts; selecting a category reveals its individual records.
+- Sports categories retain league-specific games, scores/results, season milestones, drafts, championships, player news, injuries, contracts, sponsorships and other relevant developments. Do not discard routine games merely because their stock impact is unknown.
+- General News & Events is selective across industries: material company, economic and other major developments, including significant sports business news and championship-level reports (e.g. Super Bowl or NBA championship), not routine game scores or every numbered finals game. A particularly significant game may qualify on its own merits.
+- A hypothetical Kevin Durant–Nike contract termination belongs in NBA and General News & Events. Store one canonical event with multiple category memberships; count it once in research, while allowing it to appear in both category views. This is an illustrative scenario, not a factual report.
+- Associate stocks with potentially relevant leagues, teams, companies and events through evidence-backed many-to-many relationships (ownership, sponsorship, broadcasting, merchandise, venues, etc.). A relationship is not an automatic buy/sell signal; no assumed direction from wins or losses.
+- Preserve event occurrence time, public announcement/publication time, ASTR discovery/availability time, source and relevant stock associations. Scheduled events may be known in advance; unexpected events become usable only when available. Respect delayed feeds (including the assumed 24-hour NewsAPI developer delay); never leak later information into earlier backtest decisions.
+- Researchers can test pre-event, event and post-event returns, volume and recurring relationships using chronological out-of-sample validation and the existing resolution policy. Separate retrospective event-impact analysis from actionable point-in-time predictions; avoid duplicate event weighting and unsupported causal claims.
+- Calendar presentation filtering must not remove underlying sports records from research. Exact significance criteria, event pull cadence, API budgets, historical coverage and operational integration remain to be reviewed separately. No new automated pulls are authorized by this documentation change.
