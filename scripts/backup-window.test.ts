@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { dailyCollectorsBusy, scheduledBackupDue } from "./backup-window";
-describe("Saturday 7 PM Eastern backup", () => {
+describe("Saturday 7 AM Eastern backup", () => {
   it("selects only the winter trigger, even if GitHub starts late", () => {
-    expect(scheduledBackupDue(new Date("2026-12-27T00:15:00Z"), "0 0 * * 0")).toBe(true);
-    expect(scheduledBackupDue(new Date("2026-12-26T23:15:00Z"), "0 23 * * 6")).toBe(false);
+    expect(scheduledBackupDue(new Date("2027-01-02T15:15:00Z"), "0 12 * * 6")).toBe(true);
+    expect(scheduledBackupDue(new Date("2027-01-02T11:15:00Z"), "0 11 * * 6")).toBe(false);
   });
   it("selects only the summer trigger", () => {
-    expect(scheduledBackupDue(new Date("2027-07-17T23:00:00Z"), "0 23 * * 6")).toBe(true);
-    expect(scheduledBackupDue(new Date("2027-07-18T00:00:00Z"), "0 0 * * 0")).toBe(false);
+    expect(scheduledBackupDue(new Date("2027-07-17T11:00:00Z"), "0 11 * * 6")).toBe(true);
+    expect(scheduledBackupDue(new Date("2027-07-17T12:00:00Z"), "0 12 * * 6")).toBe(false);
   });
-  it.each(["2026-12-26T14:00:00Z", "2026-12-26T23:59:00Z", "2026-12-27T03:00:00Z", "2027-07-17T13:00:00Z", "2027-07-18T02:00:00Z"])("allows recovery outside the evening window at %s", (time) => {
+  it.each(["2027-01-02T11:59:00Z", "2027-01-02T15:00:00Z", "2027-01-03T00:00:00Z", "2027-07-17T10:59:00Z", "2027-07-17T14:00:00Z", "2027-07-17T23:00:00Z"])("allows recovery outside the morning window at %s", (time) => {
     expect(dailyCollectorsBusy(new Date(time))).toBe(false);
   });
-  it.each(["2026-12-27T00:00:00Z", "2026-12-27T02:59:00Z", "2027-07-17T23:00:00Z", "2027-07-18T01:59:00Z"])("protects the evening backup at %s", (time) => {
+  it.each(["2027-01-02T12:00:00Z", "2027-01-02T14:59:00Z", "2027-07-17T11:00:00Z", "2027-07-17T13:59:00Z"])("protects the morning backup at %s", (time) => {
     expect(dailyCollectorsBusy(new Date(time))).toBe(true);
   });
   it("keeps weekday sync unchanged", () => {

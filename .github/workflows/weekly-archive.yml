@@ -1,9 +1,9 @@
 name: Weekly Google Drive backup
 on:
   schedule:
-    # Saturday 7 PM Eastern: only the matching seasonal trigger runs the backup.
-    - cron: "0 23 * * 6"
-    - cron: "0 0 * * 0"
+    # Saturday 7 AM Eastern: only the matching seasonal trigger runs the backup.
+    - cron: "0 11 * * 6"
+    - cron: "0 12 * * 6"
   workflow_dispatch:
     inputs:
       mode:
@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      - name: Select the Saturday 7 PM Eastern trigger
+      - name: Select the Saturday 7 AM Eastern trigger
         id: timing
         env:
           EVENT_NAME: ${{ github.event_name }}

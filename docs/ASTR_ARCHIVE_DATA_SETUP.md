@@ -169,7 +169,7 @@ Each update merges in sorted order, copies existing records byte for byte, write
 
 ### Saturday run (`.github/workflows/weekly-archive.yml`, `bun run data:weekly-backup -- --mode <mode>`)
 
-Starts Saturday at **7:00 PM Eastern**, year-round: 23:00 UTC Saturday in summer and 00:00 UTC Sunday in winter. A season check selects only one backup; manual runs still work. GitHub may start scheduled jobs late. Historical recovery avoids daily-database writes from 7:00–10:00 PM Eastern Saturday instead of the former morning window. Already-running recovery jobs retain the version they started with.
+Starts Saturday at **7:00 AM Eastern**, year-round: 11:00 UTC Saturday in summer and 12:00 UTC Saturday in winter. A season check selects only one backup; manual runs still work. GitHub may start scheduled jobs late. Historical recovery avoids daily-database writes from 7:00–10:00 AM Eastern Saturday. Already-running recovery jobs retain the version they started with.
 
 1. Checks every session of the previous trading week interval by interval and recovers missing fifteen-minute bars, then catches daily closing prices up. Held ranges stay held.
 2. Proves sign-in and permissions. If this fails nothing is uploaded or deleted.
@@ -190,7 +190,7 @@ Started by hand; it uses the same GitHub secrets as the weekly backup. It delete
 4. Working database: sessions after the original archive ends are re-pulled for the stocks ASTR already follows; only missing bars are saved and a held bar is never replaced. `data/market-data/recovery-queue.csv` is kept as the owner's record of the audit; its older dates are covered by the raw history instead of being written into the original dataset.
 5. Fifteen-minute history: from 2020-07-27 up to the day before ASTR's own collection began, one file per month (`astr-15m-history-<month>-…zip`), written straight to Google Drive and never to the database. Each month asks only for stocks with a raw daily bar that month, so it waits for that year's raw daily file.
 
-Interrupted runs: finished files are recorded and skipped, so the next run continues with the first unfinished one. Only one recovery runs at a time. With "continue automatically" ticked the next run starts by itself only after a clean run that made progress and left work, and never beyond `max_runs` (default 3 runs of at most 240 minutes each); after that it must be started by hand again. Requests to the price provider are spaced so the regular collectors keep their share, and working-database prices are not written during the after-close collection (weekdays 4–7 PM ET) or the Saturday backup (9 AM–noon ET).
+Interrupted runs: finished files are recorded and skipped, so the next run continues with the first unfinished one. Only one recovery runs at a time. With "continue automatically" ticked the next run starts by itself only after a clean run that made progress and left work, and never beyond `max_runs` (default 3 runs of at most 240 minutes each); after that it must be started by hand again. Requests to the price provider are spaced so the regular collectors keep their share, and working-database prices are not written during the after-close collection (weekdays 4–7 PM ET) or the Saturday backup (7–10 AM ET).
 
 **Second source.** Alpaca's consolidated feed (`sip`) is the validated free second source: Yahoo's split-adjusted closes matched it on the sampled dates. Yahoo itself has no delisted stocks and no old fifteen-minute bars, and Stooq could not be reached, so neither is used. Neither Alpaca feed has OTC prices.
 
