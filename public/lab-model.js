@@ -9,6 +9,7 @@ export function parseRoute(hash){
     const found=DEPARTMENTS.find(d=>d[0]===view);
     return found?{page:'lab',view,title:found[1]}:{page:'home',title:'Home'};
   }
+  if(page==='events-calendar')return {page,title:'Events Calendar'};
   if(page==='analyze')return {page,title:'Analyze'};
   if(page==='settings')return {page,title:'Settings'};
   return {page:'home',title:'Home'};
