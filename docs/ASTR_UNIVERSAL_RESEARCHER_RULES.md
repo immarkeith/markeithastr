@@ -1,4 +1,4 @@
-# Universal researcher rules (universal-v2)
+# Universal researcher rules (universal-v3)
 
 December 25, 2026. Code: `src/researchers/universal/`. `universal-v1` (same day, earlier) is superseded: it called a profitable-trade rate "predictive reliability", let five unseen results take a stock away, and could archive a version that was only matched.
 

@@ -1,31 +1,81 @@
 # Shared researcher data-resolution policy
 
-Owner direction — December 27, 2026
+Owner direction, December 27, 2026, for testing to start December 28, 2026.
 
-Applies to every researcher, beginning with All-Market Intraday Profit, and subsequently Sports, Popular, BYOB and Short-Term Spike.
+Applies to **all seven active departments**: Day-2-Day (All-Market Intraday Profit), Sports, Popular, BYOB, Short-Term Spike, Long-Term, and Consumer & Entertainment. The 15-minute upgrade starts with All-Market Intraday Profit.
+
+**Which part of this file wins:** this policy and "Resolved decisions" first, then the numbered addendum sections 1–4 (what the code runs), then the older snapshots, which are kept as history. Where a snapshot says the exact Sports or Long-Term formula is missing, addendum sections 2 and 3 list the rules that run today; Long-Term's official weights are still unconfirmed.
 
 ## Research inputs
-- Use original 15-minute market data as much as possible wherever available and relevant, including verified historical archives.
-- Where finer data is unavailable, use hourly data, then daily data. Preserve the actual resolution and coverage of each observation; never fabricate finer bars from daily prices.
+- Start all seven departments on the verified raw daily archive and the available 15-minute data, wherever relevant.
+- Use the finest authentic data first: 15-minute, then hourly, then daily. Preserve the actual resolution and coverage of each observation; never fabricate finer bars from daily prices.
+- ASTR stores no separate hourly history; hourly bars are built from saved 15-minute bars. Where 15-minute bars are missing, the working fallback is therefore daily, unless hourly bars are collected separately.
 - Daily open/close and other daily OHLCV observations establish longer historical behavior. Hourly and 15-minute observations provide more specific evidence of within-session behavior and entry/exit timing.
 - Give finer-resolution evidence greater influence when it supports a more precise inference, especially for intraday entry and exit timing. Weight evidence according to each researcher's objective and horizon; daily history remains valuable for longer-term behavior.
 - Actual historical 15-minute coverage must be measured, not assumed to be 90 days or one year. Chart display aggregation is not a research-input retention limit.
+
+## Price sources: keep them separate
+| Data | Source | Coverage saved |
+| --- | --- | --- |
+| Raw daily, primary | SIP (all exchanges) | From July 27, 2020 |
+| Raw daily, cross-check | IEX (single exchange) | From July 27, 2020 |
+| 15-minute history | IEX (single exchange) | July 27, 2020 – September 24, 2026; every stock with an IEX daily bar that month |
+| 15-minute, ongoing | IEX (single exchange) | From September 25, 2026; only stocks on the qualification-led list, so narrower than the history |
+| Splits, dividends, mergers, name changes | Separate corporate-action records | Never written into prices |
+| Original archive | Mixed adjusted and unadjusted | 2,692 stocks; preserved, not used for new training |
+
+- Never mix SIP and IEX inside one calculation. SIP counts all exchanges and IEX counts one, so their volumes are not comparable and their highs and lows can differ. Where 15-minute and daily bars are combined (for example relative volume or gaps), use IEX daily bars; use SIP daily for daily-only work.
+- All these prices are unadjusted. Apply corporate actions when calculating returns across a split, using only actions effective by the decision date.
+- A stock missing from 15-minute data after September 24, 2026 may simply not have been collected. Record it as not collected, not as no trading.
+
+## How each department uses the data
+Starting plan, to be tested; not approved weights.
+
+| Department | 15-minute bars | Daily bars |
+| --- | --- | --- |
+| Day-2-Day (All-Market Intraday Profit) | Main input: entry after the open, exit timing, the true order of highs, lows and stops | Prior-day context: trend, average volume, volatility |
+| Short-Term Spike | Entry timing, fast moves, stop order | Setup and multi-day momentum |
+| Popular | Timing of volume surges and fades | Attention and price lifecycle |
+| BYOB | Entry and exit timing for each supplied stock | Each stock's long behavior |
+| Sports | Reaction around events, where the event time is known | Setups, holding times, off-season behavior |
+| Consumer & Entertainment | Reaction to releases and earnings, where the time is known | 5–10 session trends |
+| Long-Term | Exit and stop order only | Main input |
+
+## Live updates and independent backfills
+- **After every pull:** each successful new market-data pull triggers every applicable researcher to process the new data and update its research.
+- A mid-session update uses completed bars only and never counts the unfinished day as a finished daily bar. Rules that need the final close wait for the after-close review.
+- A pull that failed or saved nothing new triggers nothing. An update that is still running is not started twice; the next one picks up all new data.
+- **Backfills are separate:** historical backfills run on their own. Research does not wait for them, and they never interrupt or delay the live 15-minute schedule.
+- Updates are paper-only and never delay or block collection. Measure their running time and storage against the free limits before running them all day.
 
 ## Implementation and validation
 - Keep resolution weights configurable and separate from the existing researcher factor weights. No fixed numerical resolution weights are approved yet; calibrate through chronological walk-forward testing on comparable observations.
 - Avoid double-counting overlapping bars or treating aggregated versions of the same prices as independent evidence.
 - Record missing inputs, source, resolution, coverage and confidence; do not silently assign neutral values or claim precise intraday execution from coarse bars.
+- Record an explicit forecast before each entry (direction, expected move, number of sessions), so predictive accuracy is measured separately from win rate and profitability.
 - Use only information available at each decision time, including completed bars and matured historical outcomes. Do not use a session's eventual high or close to predict an earlier entry.
+- July 2020 – December 2026 daily history for the original 2,692 stocks has already been examined by earlier tests. Results on it are development evidence; only trades entered after a version is frozen count as unseen.
 - Reuse stored market data and verified archives rather than duplicate provider requests. Do not disrupt collection or recovery.
 - Keep existing formulas and results immutable; introduce versioned implementations and validate separately. Paper research only.
 
-## Status
-This file records the shared requirements, not an executable implementation. Next step: inventory and review the existing researcher logic, goals, formulas, versions and schedules across the repository with the owner before changing individual engines.
+## Status on December 27, 2026
+| Item | State |
+| --- | --- |
+| Raw daily archives, corporate actions, 15-minute history | Saved and verified |
+| Daily review of all seven departments, after the close | Running, on the original mixed archive and daily bars |
+| Raw daily archives kept current automatically | Not built; they grow only when historical recovery is started by hand |
+| Departments reading raw daily prices | Not built |
+| Departments reading 15-minute bars | Not built |
+| Researcher update after each successful pull | Not built |
+| Forecast before each entry | Not built |
+| Sports profit check scaled to holding time | Not built; still a flat +0.25% |
+
+Build order: raw daily reader with corporate actions; 15-minute reader, starting with All-Market Intraday Profit; update after each pull; forecasts and the Sports profit check as new versions.
 
 
 # Existing researcher logic — consolidated review reference
 
-The following are preserved snapshots of existing repository sources, not newly approved rules. Older seven-researcher instructions and experimental versions are retained for review; current focus is the five researchers named above. Where sources conflict, resolve with the owner before implementation.
+The following are preserved snapshots of existing repository sources, not newly approved rules. Older instructions and experimental versions are retained for review. All seven departments are active, and the 15-minute upgrade starts with All-Market Intraday Profit. Where a snapshot conflicts with the policy above or "Resolved decisions" below, the newer text wins; ask the owner about anything neither covers.
 
 ## Official formulas and detailed operating specifications
 Source: `docs/ASTR_Researcher_Formulas.md`, blob 4e47e0e18e34d3b209bfefe00dc7269aa15071c3
@@ -642,19 +692,21 @@ Implementation notes that differ from the chat sketches: RSI14 uses simple avera
 
 
 ## Review sequence
-Start with All-Market Intraday Profit: goal, formula, qualification, entry/exit, risk, missed-opportunity audit, and conversion to actual 15-minute inputs. Then review Sports, Popular, BYOB and Short-Term Spike individually. Preserve original versions; do not activate reduced-data experiments as full implementations. The registry references individual executable modules; those modules and workflow schedules require separate inspection before implementation.
+Start with All-Market Intraday Profit: goal, formula, qualification, entry/exit, risk, missed-opportunity audit, and conversion to actual 15-minute inputs. Then review Sports, Popular, BYOB, Short-Term Spike, Long-Term and Consumer & Entertainment individually. This is the order of upgrades, not of testing: all seven departments test in the meantime. Preserve original versions; do not activate reduced-data experiments as full implementations. The registry references individual executable modules; those modules and workflow schedules require separate inspection before implementation.
 
 
 ---
 # Addendum — Executable Rules, Universal Governance, Sports & Schedules
 Compiled December 27, 2026 from repository source files by Lovable; retained for owner review, not adoption or independent verification.
 
-## Conflicts & mismatches found across repository docs
-1. Five focus departments vs seven live registry/review departments (also Long-Term and Consumer & Entertainment).
-2. Universal documentation says universal-v2; executable rules run universal-v3.
-3. Sports continuous dualGate uses fixed +0.25% floor rather than universal-v3 holding-period-scaled 10% annual hurdle.
-4. Master blueprint reflects older Trend, Contrarian, Consistency, Growth, Risk, Lead, Skeptic design.
-5. No explicit pre-entry forecast targets; predictive accuracy not measured for non-Sports versions (Lovable reports 13, while table below lists 12). All experimental, none approved for live trading.
+## Resolved decisions (December 27, 2026)
+1. **Departments:** all seven stay active. The earlier five-department focus is withdrawn.
+2. **Universal rules:** `universal-v3` is current.
+3. **Sports profit check:** replace the flat +0.25% with the 10%-a-year minimum scaled to holding time. This changes a rule, so it is saved as a new Sports version; the existing one is untouched. Not built yet.
+4. **Master blueprint:** its Trend, Contrarian, Consistency, Growth, Risk, Lead and Skeptic roles are historical reference only.
+5. **Formula count:** 13 saved versions: 12 in the section 2 table plus Sports continuous. All are Experimental; none is approved for live trading.
+6. **Forecasts:** required before each entry for all seven departments, added through new versions. Until then predictive accuracy reads "not measured".
+7. **Events Calendar and Sports API:** the design below is kept, but new event pulls and athlete-impact work stay paused until sources and effective dates are verified. They do not hold up formula testing.
 
 ## 1. Universal Researcher Rules (universal-v3)
 Source: src/researchers/universal/ (rules.ts, discovery.ts, evidence.ts, coverage.ts, grading.ts, audits.ts, forecast.ts, forward.ts, standings.ts, exits.ts, regime.ts).
@@ -708,15 +760,19 @@ Continuous SETUP_PARAMS_V1:
 - volatility_breakout: 20-session range/prior ATR20 ≤4.5, close > prior 20-session high, rvol20 ≥1.5, RS50 >0.
 - pullback_in_trend: close >SMA50, RS50 >0, RSI14 ≤45, low ≤EMA20, low ≥min(prev low, prev2 low), confirmed calm up close (rvol20 <2) or higher pivot close.
 - Health close >EMA9 and RSI14 ≥50; horizons [2,3,5,10,20,40,60,120,252] sessions; ratchetTrailStop highestSinceActivation−2×ATR14 never decreases.
-- Empirical Bayes SHRINKAGE_K=2 global→role→ticker; percentile curve grade; dual gate expectedNet >0.0025, PF >1, grade ≥80 (conflict above).
+- Empirical Bayes SHRINKAGE_K=2 global→role→ticker; percentile curve grade; dual gate expectedNet >0.0025, PF >1, grade ≥80 (to be replaced in a new version; see Resolved decision 3).
 
 ## 4. Automated Researcher Schedules
+- Planned, not built: each successful 15-minute or daily pull starts an update for every applicable researcher, without blocking collection or waiting for historical backfills.
+- daily-bars.yml: weekdays 22:30 UTC, the later daily price sync.
+- weekly-archive.yml: Saturday 7:00 AM Eastern all year, Google Drive backup.
+- historical-recovery.yml: started by hand, separate from every live schedule.
 - sports-intraday.yml: weekdays 2,17,32,47 13–21 UTC plus hourly checkpoint 7 14–21 UTC; working DB budget 430 MB.
 - researcher-review.yml: after Daily bars backup sync; bun run research:daily -- --write; frozen versions, decisions, append forward trades data/research/forward/, data/research/reviews/<date>.json, public/data/departments.json; no DB rows or orders.
 - researcher-weekend.yml: Saturday 18:00 UTC deep --mode deep --write (whole history discovery, stock floors, one/two month audits, version comparisons); Sunday 14:00 UTC prep --mode prep --write (catch-up and week-ahead summary).
 
 ## 5. Additional Reference Files
-- docs/ASTR_UNIVERSAL_RESEARCHER_RULES.md (v2 title vs v3 code)
+- docs/ASTR_UNIVERSAL_RESEARCHER_RULES.md (universal-v3)
 - docs/ASTR_HOLDING_BENCHMARKS.md (historical-holding-benchmarks:v1)
 - docs/SPORTS_CONTINUOUS.md, docs/SPORTS_BACKTEST.md, docs/SPORTS_HISTORY.md, docs/SPORTS_RESEARCHER_ROADMAP.md
 - docs/research-evidence/ (50+ exploratory scripts, audits and study logs; manifest.json)

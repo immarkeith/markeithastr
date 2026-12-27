@@ -1,5 +1,13 @@
 # ASTR rebuild roadmap
 
+## Next: all seven departments on raw daily and 15-minute data (owner, December 27, 2026)
+Rules: `docs/RESEARCHER_DATA_RESOLUTION.md`.
+- [x] Update the shared policy, resolved decisions, price-source rules and build status.
+- [ ] Raw daily reader with corporate actions for all seven departments.
+- [ ] 15-minute reader, All-Market Intraday Profit first; never mix SIP and IEX in one calculation.
+- [ ] Update applicable researchers after each successful pull, separate from collection and backfills; measure running time first.
+- [ ] Forecasts before entry, and the Sports holding-time profit check, as new versions.
+
 ## Current: researcher programme (owner order: universal rules, menu, individual intelligence, training, daily improvement)
 
 - [x] Universal rules engine (`src/researchers/universal/`): holding-period profit check, peer rank as second check, validated per-stock reliability, coverage preservation, earlier-exit study, missed-move census, two qualification audits, department and lead reports. Saved versions graded; all remain Experimental (no unseen trades yet).
