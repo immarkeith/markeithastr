@@ -1,0 +1,1397 @@
+{
+  "version": 1,
+  "status": "research_pending",
+  "collectionEnabled": false,
+  "policy": "Candidate selectors are research leads, not verified relationships. Require dated evidence, precise team/network/athlete/venue/event selector and historical validity before enabling collection. Deduplicate games across tickers; retain all evidence and associations. Empty candidates mean unresolved, not irrelevant.",
+  "profiles": [
+    {
+      "ticker": "DKNG",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "league_or_data_rights",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify sportsbook offerings or data rights by league, jurisdiction and date; prioritize major games and aggregate slates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "FLUT",
+      "eligibleFrom": "2024-01-30",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "league_or_data_rights",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify sportsbook offerings or data rights by league, jurisdiction and date; prioritize major games and aggregate slates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "PENN",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "league_or_data_rights",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify sportsbook offerings or data rights by league, jurisdiction and date; prioritize major games and aggregate slates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "CZR",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "league_or_data_rights",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify sportsbook offerings or data rights by league, jurisdiction and date; prioritize major games and aggregate slates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "MGM",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "league_or_data_rights",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify sportsbook offerings or data rights by league, jurisdiction and date; prioritize major games and aggregate slates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "WYNN",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "league_or_data_rights",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify sportsbook offerings or data rights by league, jurisdiction and date; prioritize major games and aggregate slates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "RSI",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "league_or_data_rights",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify sportsbook offerings or data rights by league, jurisdiction and date; prioritize major games and aggregate slates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "BALY",
+      "eligibleFrom": "2020-11-09",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "league_or_data_rights",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify sportsbook offerings or data rights by league, jurisdiction and date; prioritize major games and aggregate slates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "ACEL",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "gaming_exposure",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sportsbook or event exposure; casino/gaming category alone is insufficient.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "LNW",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": "2025-11-12",
+      "role": "betting",
+      "relationshipType": "gaming_exposure",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sportsbook or event exposure; casino/gaming category alone is insufficient.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "GENI",
+      "eligibleFrom": "2020-10-16",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "league_or_data_rights",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify sportsbook offerings or data rights by league, jurisdiction and date; prioritize major games and aggregate slates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "SRAD",
+      "eligibleFrom": "2021-09-14",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "league_or_data_rights",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify sportsbook offerings or data rights by league, jurisdiction and date; prioritize major games and aggregate slates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "LVS",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "gaming_exposure",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sportsbook or event exposure; casino/gaming category alone is insufficient.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "MCRI",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "gaming_exposure",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sportsbook or event exposure; casino/gaming category alone is insufficient.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "RRR",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "betting",
+      "relationshipType": "gaming_exposure",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sportsbook or event exposure; casino/gaming category alone is insufficient.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "NKE",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify league uniforms, team contracts and athlete endorsements separately.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "UAA",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify league uniforms, team contracts and athlete endorsements separately.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "UA",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify league uniforms, team contracts and athlete endorsements separately.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "LULU",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "DECK",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "ONON",
+      "eligibleFrom": "2021-09-15",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "SKX",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": "2025-09-11",
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "COLM",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "FL",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": "2025-09-05",
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "DKS",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "HIBB",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": "2024-07-24",
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "BGFV",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": "2025-10-01",
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "VFC",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "RL",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "LEVI",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "WWW",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "SHOO",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "AEO",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "URBN",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "apparel",
+      "relationshipType": "apparel_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify athlete, team, event and merchandise ties; no blanket game schedule.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "DIS",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "broadcast_and_team",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Candidate selectors: Orlando Magic; ESPN; ABC; Disney+; holiday games with verified exposure. Verify rights by season.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "CMCSA",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "broadcast",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify each company's actual networks, platforms and rights windows; select only matching broadcasts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "FOXA",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "broadcast",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify each company's actual networks, platforms and rights windows; select only matching broadcasts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "FOX",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "broadcast",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify each company's actual networks, platforms and rights windows; select only matching broadcasts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "WBD",
+      "eligibleFrom": "2022-04-11",
+      "eligibleTo": "2026-10-05",
+      "role": "broadcaster",
+      "relationshipType": "broadcast",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify each company's actual networks, platforms and rights windows; select only matching broadcasts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "PARA",
+      "eligibleFrom": "2021-02-12",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "broadcast",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify each company's actual networks, platforms and rights windows; select only matching broadcasts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "PSKY",
+      "eligibleFrom": "2025-08-07",
+      "eligibleTo": "2026-10-05",
+      "role": "broadcaster",
+      "relationshipType": "broadcast",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify each company's actual networks, platforms and rights windows; select only matching broadcasts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "ROKU",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": "2026-11-06",
+      "role": "broadcaster",
+      "relationshipType": "media",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sports distribution, audio rights or event-specific commercial ties.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "FUBO",
+      "eligibleFrom": "2020-10-08",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "broadcast",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify each company's actual networks, platforms and rights windows; select only matching broadcasts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "AMZN",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "broadcast",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify each company's actual networks, platforms and rights windows; select only matching broadcasts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "AAPL",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "broadcast",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify each company's actual networks, platforms and rights windows; select only matching broadcasts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "GOOGL",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "broadcast",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify each company's actual networks, platforms and rights windows; select only matching broadcasts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "NFLX",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "broadcast",
+      "candidateLeagues": [
+        "NBA",
+        "NFL",
+        "WNBA",
+        "MLB",
+        "NCAA basketball"
+      ],
+      "researchSelectors": "Verify each company's actual networks, platforms and rights windows; select only matching broadcasts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "SONY",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "media",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sports distribution, audio rights or event-specific commercial ties.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "SPOT",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "media",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sports distribution, audio rights or event-specific commercial ties.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "NWSA",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "media",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sports distribution, audio rights or event-specific commercial ties.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "SIRI",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "media",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sports distribution, audio rights or event-specific commercial ties.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "WMG",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "media",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sports distribution, audio rights or event-specific commercial ties.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "IMAX",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "broadcaster",
+      "relationshipType": "media",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify direct sports distribution, audio rights or event-specific commercial ties.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "CALY",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [
+        "PGA Tour",
+        "major golf championships"
+      ],
+      "researchSelectors": "Verify equipment brands, sponsored players and tournament exposure.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "GOLF",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [
+        "PGA Tour",
+        "major golf championships"
+      ],
+      "researchSelectors": "Verify equipment brands, sponsored players and tournament exposure.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "PTON",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify sport-specific contracts and events; no automatic game collection.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "BOWL",
+      "eligibleFrom": "2021-12-16",
+      "eligibleTo": "2024-12-11",
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify sport-specific contracts and events; no automatic game collection.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "XPOF",
+      "eligibleFrom": "2021-07-23",
+      "eligibleTo": null,
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify sport-specific contracts and events; no automatic game collection.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "LTH",
+      "eligibleFrom": "2021-10-07",
+      "eligibleTo": null,
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify sport-specific contracts and events; no automatic game collection.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "PLNT",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify sport-specific contracts and events; no automatic game collection.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "VSTO",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": "2024-11-26",
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify sport-specific contracts and events; no automatic game collection.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "SWBI",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify sport-specific contracts and events; no automatic game collection.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "HOG",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify sport-specific contracts and events; no automatic game collection.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "THO",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify sport-specific contracts and events; no automatic game collection.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "WGO",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "equipment",
+      "relationshipType": "equipment",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify sport-specific contracts and events; no automatic game collection.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "MSGS",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": "2026-10-26",
+      "role": "venue",
+      "relationshipType": "team_or_venue",
+      "candidateLeagues": [
+        "NBA",
+        "NHL"
+      ],
+      "researchSelectors": "Candidate selectors: New York Knicks, New York Rangers, Madison Square Garden; distinguish ownership and venue operator.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "MSGE",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "venue",
+      "relationshipType": "team_or_venue",
+      "candidateLeagues": [
+        "NBA",
+        "NHL"
+      ],
+      "researchSelectors": "Candidate selectors: New York Knicks, New York Rangers, Madison Square Garden; distinguish ownership and venue operator.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "BATRA",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "venue",
+      "relationshipType": "team",
+      "candidateLeagues": [
+        "MLB"
+      ],
+      "researchSelectors": "Candidate selector: Atlanta Braves; verify corporate and historical ownership.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "BATRK",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "venue",
+      "relationshipType": "team",
+      "candidateLeagues": [
+        "MLB"
+      ],
+      "researchSelectors": "Candidate selector: Atlanta Braves; verify corporate and historical ownership.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "MANU",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "venue",
+      "relationshipType": "team",
+      "candidateLeagues": [
+        "Premier League",
+        "UEFA competitions"
+      ],
+      "researchSelectors": "Candidate selector: Manchester United fixtures.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "TKO",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "venue",
+      "relationshipType": "promotion",
+      "candidateLeagues": [
+        "UFC",
+        "WWE"
+      ],
+      "researchSelectors": "Verify promotion ownership and effective dates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "LYV",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "venue",
+      "relationshipType": "venue",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify event or venue-specific exposure.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "EDR",
+      "eligibleFrom": "2021-04-29",
+      "eligibleTo": "2025-03-21",
+      "role": "venue",
+      "relationshipType": "promotion",
+      "candidateLeagues": [
+        "UFC",
+        "WWE"
+      ],
+      "researchSelectors": "Verify promotion ownership and effective dates.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "FWONA",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "venue",
+      "relationshipType": "rights",
+      "candidateLeagues": [
+        "Formula One"
+      ],
+      "researchSelectors": "Candidate selector: Formula One race weekends.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "FWONK",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "venue",
+      "relationshipType": "rights",
+      "candidateLeagues": [
+        "Formula One"
+      ],
+      "researchSelectors": "Candidate selector: Formula One race weekends.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "FUN",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "venue",
+      "relationshipType": "venue",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify event or venue-specific exposure.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "CHDN",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "venue",
+      "relationshipType": "venue",
+      "candidateLeagues": [
+        "horse racing"
+      ],
+      "researchSelectors": "Candidate selector: Kentucky Derby and relevant owned tracks.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "PEP",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "KO",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "STZ",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "TAP",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "MNST",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "CELH",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "F",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "GM",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "TM",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "HMC",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "CCEP",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "DEO",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "T",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "VZ",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "CHTR",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "BWA",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "TPR",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "sponsor",
+      "relationshipType": "sponsorship",
+      "candidateLeagues": [],
+      "researchSelectors": "Research league, team, venue, athlete and event sponsorships, with dates and geography; no blanket assignment.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "TTWO",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "gaming",
+      "relationshipType": "licensing",
+      "candidateLeagues": [
+        "NBA",
+        "WWE"
+      ],
+      "researchSelectors": "Verify NBA 2K and WWE 2K licensing; prioritize relevant milestones and product catalysts.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "HAS",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "gaming",
+      "relationshipType": "collectibles_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify licensed merchandise, athlete and event-specific exposure.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "GME",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "gaming",
+      "relationshipType": "collectibles_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify licensed merchandise, athlete and event-specific exposure.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "EA",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": "2026-08-04",
+      "role": "gaming",
+      "relationshipType": "licensing",
+      "candidateLeagues": [
+        "NFL",
+        "NCAA football",
+        "soccer",
+        "NHL"
+      ],
+      "researchSelectors": "Verify title-specific licensing and historical eligibility.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "MAT",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "gaming",
+      "relationshipType": "collectibles_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify licensed merchandise, athlete and event-specific exposure.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    },
+    {
+      "ticker": "EBAY",
+      "eligibleFrom": "2020-07-27",
+      "eligibleTo": null,
+      "role": "gaming",
+      "relationshipType": "collectibles_retail",
+      "candidateLeagues": [],
+      "researchSelectors": "Verify licensed merchandise, athlete and event-specific exposure.",
+      "status": "unverified_candidate",
+      "verifiedRelationships": [],
+      "collectionEnabled": false
+    }
+  ]
+}
