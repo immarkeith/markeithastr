@@ -257,7 +257,7 @@
         "MLB",
         "NCAA basketball"
       ],
-      "researchSelectors": "Verify league uniforms, team contracts and athlete endorsements separately.",
+      "researchSelectors": "Nike-endorsed athletes, teams with many or prominent Nike athletes, league/team apparel contracts, standout performances, and relevant major events. Verify endorsement and contract dates.",
       "status": "unverified_candidate",
       "verifiedRelationships": [],
       "collectionEnabled": false
@@ -503,7 +503,7 @@
         "MLB",
         "NCAA basketball"
       ],
-      "researchSelectors": "Candidate selectors: Orlando Magic; ESPN; ABC; Disney+; holiday games with verified exposure. Verify rights by season.",
+      "researchSelectors": "All games broadcast on ESPN, ABC or Disney+ where Disney has verified commercial exposure; Orlando Magic sponsorship-linked games; holiday games with matching exposure. Verify historical rights and sponsorship dates.",
       "status": "unverified_candidate",
       "verifiedRelationships": [],
       "collectionEnabled": false
@@ -1393,5 +1393,12 @@
       "verifiedRelationships": [],
       "collectionEnabled": false
     }
-  ]
+  ],
+  "selectionPolicy": {
+    "broadcast": "Any game actually carried by a verified company-owned network or platform is relevant, regardless of team or league; retain rights dates and geography.",
+    "athletes": "Track endorsed athletes, teams with concentrations of endorsed athletes, and exceptional performances; prioritize athlete prominence using point-in-time evidence, not hindsight.",
+    "venues": "Track games at commercially linked venues and venue openings, naming-rights changes and major events.",
+    "deduplication": "One event across all matching stock profiles; preserve every matching relationship.",
+    "impact": "Relevance is not proof of price impact."
+  }
 }
