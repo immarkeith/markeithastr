@@ -749,3 +749,113 @@ User-approved design; implementation of ingestion, expandable categories and res
 ### Shared calendar: researcher submissions (2026-12-27)
 
 Every researcher must be able to independently discover and submit relevant historical, current or upcoming events to the shared Events Calendar, as well as read events submitted by other researchers. Record the submitting researcher(s), supporting source/evidence, event date and status, publication and discovery/availability timestamps, potentially affected stocks and category memberships. Merge duplicate discoveries into a single canonical event while preserving each researcher's attribution and evidence; do not double-count events in backtests. Preserve point-in-time availability and distinguish hypotheses from verified facts. This is a required future capability, not an assertion that the submission workflow is already implemented.
+
+
+### Consolidated Sports Researcher stock-to-event inventory (2026-12-27)
+
+Documentation only; no ingestion or implementation authorized. Combine the original NBA, WNBA, MLB and NCAA Division I men's/women's basketball framework with NFL as a supplemental commercial calendar and other sports only for documented relevant relationships. Retain routine games in the shared calendar; link each canonical event once to all applicable tickers. Broadcasters match actual carriage, teams match all games, venues match hosted games, athletes match dated endorsements and participation, sportsbooks match offered slates, and merchandise/retail match documented releases or milestones. Historical coverage target July 27, 2020 onward, bounded by actual relationship and listing dates; future monitoring uses the same selectors while active. Saved price endpoints are provisional, not proof of delisting. Preserve existing researcher thresholds and point-in-time rules. No blanket assignment for unresolved names. All rows below are candidate research leads, not independently verified contracts; existing cited evidence is retained separately. Verify effective dates and sources before enabling collection. Do not infer stock direction or causation.
+
+| Ticker | Candidate event selector (historical and future) | Provisional price start | Provisional price end |
+|---|---|---|---|
+| DKNG | DraftKings sportsbook offered NBA WNBA MLB NFL NCAA games; Super Bowl and March Madness | 2020-07-27 | open |
+| FLUT | FanDuel sportsbook offered games; FanDuel TV and NBA partnerships | 2024-01-30 | open |
+| PENN | Barstool Sportsbook then ESPN BET then successor brand; offered games by date | 2020-07-27 | open |
+| CZR | Caesars Sportsbook offered games; Caesars Superdome NFL home games | 2020-07-27 | open |
+| MGM | BetMGM offered games; MGM Resorts NBA Summer League historical title sponsorship | 2020-07-27 | open |
+| WYNN | WynnBET offered games only during operating dates; no blanket future pull | 2020-07-27 | open |
+| RSI | BetRivers and PlaySugarHouse offered games | 2020-07-27 | open |
+| BALY | Bally Bet offered games; distinguish Bally Sports naming license from ownership | 2020-11-09 | open |
+| ACEL | No established core league game selector; gaming venue announcements only | 2020-07-27 | open |
+| LNW | Sports betting technology contracts if documented; distinguish divested OpenBet | 2020-07-27 | 2025-11-12 |
+| GENI | NFL official data; NCAA LiveStats participating games; NBA and MLB technology contracts | 2020-10-16 | open |
+| SRAD | NBA WNBA MLB official data rights and covered games by contract | 2021-09-14 | open |
+| LVS | No direct core league game selector; do not attribute Mavericks ownership of shareholders to company | 2020-07-27 | open |
+| MCRI | BetMonarch offered games in Colorado where documented | 2020-07-27 | open |
+| RRR | STN Sports offered games in Nevada | 2020-07-27 | open |
+| NKE | NBA WNBA MLB NFL uniform contracts; LeBron James Kevin Durant Caitlin Clark A'ja Wilson; Duke Kentucky Oregon basketball | 2020-07-27 | open |
+| UAA | Maryland Auburn historical Notre Dame basketball; Stephen Curry and Curry Brand only during contract; MLB historical footwear | 2020-07-27 | open |
+| UA | Same commercial selectors as UAA | 2020-07-27 | open |
+| LULU | Jordan Clarkson historical ambassador; licensed Fanatics NFL apparel launch if verified; no blanket games | 2020-07-27 | open |
+| DECK | HOKA athlete events primarily running outside core scope; no core game selector established | 2020-07-27 | open |
+| ONON | No core game selector established; tennis and running outside scope | 2021-09-15 | open |
+| SKX | Joel Embiid Julius Randle Terance Mann basketball endorsement windows | 2020-07-27 | 2025-09-11 |
+| COLM | No core game selector established; outdoor sports not equivalent to basketball | 2020-07-27 | open |
+| FL | NBA All-Star retail activations; NBA partnership and sneaker launches | 2020-07-27 | 2025-09-05 |
+| DKS | WNBA official sporting goods retail partnership; NCAA tournament merchandise; Little League outside core | 2020-07-27 | open |
+| HIBB | Basketball sneaker launches and documented athlete activations; historical only if acquired | 2020-07-27 | 2024-07-24 |
+| BGFV | Seasonal baseball and basketball equipment sales; no specific game relationship established | 2020-07-27 | 2025-10-01 |
+| VFC | Vans and North Face primarily outside core; historical licensed sports apparel only if owned at date | 2020-07-27 | open |
+| RL | MLB licensed collections including Yankees Dodgers Cubs Cardinals; launches and postseason for licensed teams | 2020-07-27 | open |
+| LEVI | San Francisco 49ers home games at Levi's Stadium; Super Bowl LX 2026 | 2020-07-27 | open |
+| WWW | No core game selector established; Saucony running outside scope | 2020-07-27 | open |
+| SHOO | No established core game selector; verified athlete collaborations only | 2020-07-27 | open |
+| AEO | College NIL campaigns and licensed collegiate apparel launches; participating athletes only | 2020-07-27 | open |
+| URBN | Licensed team apparel drops if documented; no blanket games | 2020-07-27 | open |
+| DIS | ABC ESPN ESPN2 Disney+ actual sports broadcasts; Orlando Magic jersey sponsorship; NBA Christmas and Finals; women's NCAA tournament | 2020-07-27 | open |
+| CMCSA | NBC Peacock NBA from 2025-26 and WNBA from 2026; NFL Sunday Night Football; Big Ten basketball; distinguish spun-off networks | 2020-07-27 | open |
+| FOXA | FOX FS1 FS2 actual MLB NFL Big East Big Ten basketball broadcasts; World Series; Super Bowl only assigned years | 2020-07-27 | open |
+| FOX | Same commercial selectors as FOXA | 2020-07-27 | open |
+| WBD | TNT TBS truTV NBA through 2024-25 US rights; NCAA men's tournament; MLB postseason TBS; ownership dates | 2022-04-11 | 2026-10-05 |
+| PARA | CBS Paramount+ NFL NCAA men's tournament and WNBA games during ownership dates | 2021-02-12 | open |
+| PSKY | CBS Paramount+ NFL NCAA men's tournament WNBA games after merger effective date | 2025-08-07 | 2026-10-05 |
+| ROKU | MLB Sunday Leadoff games from 2024; Roku Sports Channel rights by date | 2020-07-27 | 2026-11-06 |
+| FUBO | Games actually distributed on subscribed channels by market; carriage changes; distinguish distributor from rights owner | 2020-10-08 | open |
+| AMZN | Prime Video NFL Thursday Night Football; WNBA from 2021; NBA from 2025-26 including Cup and Play-In | 2020-07-27 | open |
+| AAPL | Friday Night Baseball from 2022; Apple Music Super Bowl halftime sponsorship from 2023 | 2020-07-27 | open |
+| GOOGL | YouTube NFL Sunday Ticket from 2023; Google Pixel WNBA ESPN coverage sponsorship | 2020-07-27 | open |
+| NFLX | NFL Christmas games from 2024; MLB opening event only if rights verified | 2020-07-27 | open |
+| SONY | MLB The Show launches cover athlete announcements and licensed MLB milestones | 2020-07-27 | open |
+| SPOT | No core game selector; sports podcast deals and sports audio campaigns only | 2020-07-27 | open |
+| NWSA | Foxtel/Kayo Australian sports carriage during ownership; not Fox US broadcast rights | 2020-07-27 | open |
+| SIRI | NBA WNBA MLB NFL NCAA basketball radio broadcasts actually carried | 2020-07-27 | open |
+| WMG | Halftime artist appearances only where label rights and artist association documented | 2020-07-27 | open |
+| IMAX | Specific live sports cinema screenings; NBA Finals screenings if documented | 2020-07-27 | open |
+| CALY | Golf equipment tournaments outside core; verify ticker succession before assigning | 2020-07-27 | open |
+| GOLF | Titleist FootJoy golf events outside core | 2020-07-27 | open |
+| PTON | NBA WNBA fitness content partnership announcements and licensed content releases | 2020-07-27 | open |
+| BOWL | Professional Bowlers Association outside core; verify name and ticker changes | 2021-12-16 | 2024-12-11 |
+| XPOF | No established core game selector | 2021-07-23 | open |
+| LTH | No established core game selector; owned endurance events outside core | 2021-10-07 | open |
+| PLNT | Team sponsorship campaigns if documented; no blanket games | 2020-07-27 | open |
+| VSTO | Outdoor equipment; no established core game selector | 2020-07-27 | 2024-11-26 |
+| SWBI | Shooting sports outside core; no established core game selector | 2020-07-27 | open |
+| HOG | Milwaukee Bucks historical jersey sponsorship 2017-2020; games only within verified term | 2020-07-27 | open |
+| THO | RV and tailgating promotions only if specific contract documented | 2020-07-27 | open |
+| WGO | RV and tailgating promotions only if specific contract documented | 2020-07-27 | open |
+| MSGS | New York Knicks all games; Rangers outside core; ownership dates | 2020-07-27 | 2026-10-26 |
+| MSGE | Knicks home games at MSG; Big East tournament; other college basketball at MSG | 2020-07-27 | open |
+| BATRA | Atlanta Braves all games; Truist Park events; historical tracking-stock corporate lineage | 2020-07-27 | open |
+| BATRK | Same commercial selectors as BATRA | 2020-07-27 | open |
+| MANU | Soccer fixtures outside core; no automatic core game pulls | 2020-07-27 | open |
+| TKO | UFC WWE outside core; no automatic core game pulls | 2020-07-27 | open |
+| LYV | Ticketmaster ticketed NBA WNBA MLB NFL NCAA events by venue and contract; ticket on-sale dates | 2020-07-27 | open |
+| EDR | On Location NFL Super Bowl hospitality and NCAA events during ownership; verify divestiture | 2021-04-29 | 2025-03-21 |
+| FWONA | Formula One outside core | 2020-07-27 | open |
+| FWONK | Formula One outside core | 2020-07-27 | open |
+| FUN | No established core game selector; theme parks not sports venues | 2020-07-27 | open |
+| CHDN | TwinSpires historical sportsbook offered games during operating dates; horse racing outside core | 2020-07-27 | open |
+| PEP | Gatorade NBA WNBA MLB NFL partnerships; Pepsi Super Bowl halftime through 2022; G League naming partnership | 2020-07-27 | open |
+| KO | NCAA March Madness sponsorship; MLB and NBA team beverage contracts by venue; Powerade athlete ties | 2020-07-27 | open |
+| STZ | Modelo college football outside core; Corona MLB team partnerships where documented | 2020-07-27 | open |
+| TAP | Miller Lite Coors Light team and venue sponsorships; Coors Field Rockies home games | 2020-07-27 | open |
+| MNST | Documented athlete or team sponsorships only; action sports outside core | 2020-07-27 | open |
+| CELH | MLS outside core; documented NBA athlete endorsements and team deals only | 2020-07-27 | open |
+| F | Detroit Lions home games at Ford Field; Ford sponsorship events by contract | 2020-07-27 | open |
+| GM | Chevrolet MLB sponsorship and All-Star MVP vehicle award historical; NCAA campaigns | 2020-07-27 | open |
+| TM | Houston Rockets home games at Toyota Center; NFL automotive partnership from 2023 | 2020-07-27 | open |
+| HMC | Anaheim Honda Center primarily NHL outside core; NCAA basketball games there when scheduled | 2020-07-27 | open |
+| CCEP | Local bottling territory sponsorships only; do not inherit US Coca-Cola rights automatically | 2020-07-27 | open |
+| DEO | NFL spirits sponsorship from 2021; Crown Royal and Captain Morgan campaign events | 2020-07-27 | open |
+| T | WNBA All-Star title sponsorship; NCAA March Madness sponsorship; Dallas Cowboys AT&T Stadium home games | 2020-07-27 | open |
+| VZ | NFL official network sponsorship; NBA historical partnerships and arena connectivity announcements | 2020-07-27 | open |
+| CHTR | Spectrum SportsNet Lakers games; SportsNet LA Dodgers games; distribution territory | 2020-07-27 | open |
+| BWA | Indianapolis 500 trophy outside core; no core game selector | 2020-07-27 | open |
+| TPR | Coach athlete fashion campaigns if documented; no established game selector | 2020-07-27 | open |
+| TTWO | NBA 2K releases cover athletes NBA 2K League; NBA licensing; WWE outside core | 2020-07-27 | open |
+| HAS | Starting Lineup sports figures and licensed athlete product launches if applicable | 2020-07-27 | open |
+| GME | NBA 2K Madden MLB The Show releases and sports game retail promotions; not individual games | 2020-07-27 | open |
+| EA | Madden NFL and College Football releases; NFL draft cover athletes Super Bowl promotions; college football outside core | 2020-07-27 | 2026-08-04 |
+| MAT | Licensed sports-themed products and athlete collaborations if documented | 2020-07-27 | open |
+| EBAY | Sports trading card releases and auctions; NBA MLB NFL rookie debuts and milestones only where collectible link documented | 2020-07-27 | open |
+
+Additional consolidated leads: Super Bowl LXI February 14, 2027: ESPN/ABC/Disney+ (DIS), IMAX theatrical screenings (IMAX), Apple Music halftime (AAPL), NFL uniforms (NKE); Fox is not the assigned broadcaster. Historical Super Bowl LIX (2025) Fox and LX (2026) NBC. Sources supplied in discussion: https://www.espn.com/nfl/story/_/id/47819308/super-bowl-2027-espn-how-watch-schedule-facts and https://abc.com/news/8187410a-e2f7-4a5e-a0c7-cd1d66b13164/category/1138628 . Treat these as source leads pending verification. Preserve out-of-core candidates: MANU soccer, TKO UFC/WWE, FWONA/FWONK Formula One, CHDN Kentucky Derby and owned-track racing, CALY/GOLF golf, BOWL bowling, MSGS Rangers NHL, EDR historical UFC/WWE and hospitality, CMCSA Olympics. No automatic expansion of core pulls. Broad collection proposal: complete NBA/WNBA/MLB/NFL game calendars and commercially relevant NCAA men's/women's games; exact API scope remains pending authorization. Source inventory: data/sports/stock-event-candidates-v2.json; all 100 profiles included above. Collection remains disabled.
