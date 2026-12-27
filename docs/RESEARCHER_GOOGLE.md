@@ -157,3 +157,15 @@ Explanation: Stop affected API operations on provider or credential changes unti
 > Overall, ASTR should not just have a fixed “1000 requests/day” setting that you edit in code. Instead: run a test on the actual API key. Store what that key is really allowed to do. If it’s 1,000, great. If it’s 500, then ASTR must stop anything that could exceed 500, show an error (something like “this can’t be put in effect until you run another limit test and review the schedule for how pull requests are limited”), and wait for a new verification test before doing more. For scheduling: don’t automatically invent a new strategy. Keep the existing hourly distribution logic—like “spread across five hours”—as the baseline. Then, when a new provider is added, test first, recalulate from verified limits, and only resume once what you’re doing fits those limits. That way, the system expands predictably, rather than silently drifting into old assumptions.
 
 Explanation: Preserve the existing hourly distribution strategy as the baseline; do not automatically invent a replacement. Block incompatible operations, explain why, require verification and schedule review, and resume only after the confirmed schedule fits the verified limits. The five-hour distribution and numerical quotas are examples, not newly established schedule settings or verified provider limits.
+
+## 20. Full-market weekday collection and Saturday retention audit
+
+> every day
+
+> the researchers ,I mean ASTR pulls all the stocks and then Saturday is when it determines which stock qualifies and which information gets stored and saved permanently, or -maybe not permanently, but you know what I mean, like for the
+
+> So then we get rid of five thousand and those get deleted , archived, whatever the word is .And um ... Um ...then the other five thousand is what actually gets saved and migrated to Google Drive on Saturday.
+
+> These are all hypothetical numbers .So don't take none of these literal
+
+Explanation: Collect available full-market 15-minute data each trading day without filtering it out before the weekly review. On Saturday, audit the week's data, determine which stocks and records qualify for longer-term retention, and migrate the qualifying records to Google Drive. The example of 2,000 stocks per day and retaining half illustrates the difference between temporary weekly collection and longer-term retention; neither count nor percentage is a fixed requirement. The intent is to increase temporary coverage without necessarily increasing long-term storage. Exact qualification rules and the disposition of nonqualifying data remain to be determined; verify temporary storage capacity before implementation. This records the owner's requirement, not an implemented workflow.
