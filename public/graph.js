@@ -40,7 +40,7 @@ async function show(){
   const route=parseRoute(location.hash),turn=++shown,lab=route.page==='lab',box=document.getElementById('researchers'),loading=document.getElementById('loading');
   document.title=`ASTR · ${lab?`Research Lab · ${route.title}`:route.title}`;
   document.getElementById('page-title').textContent=route.title;document.getElementById('page-section').hidden=!lab;
-  document.getElementById('page-note').textContent=notes[route.page]??'';document.getElementById('lab').hidden=!lab;
+  document.getElementById('page-note').textContent=notes[route.page]??'';document.getElementById('lab').hidden=!lab;document.getElementById('events-calendar').hidden=route.page!=='events-calendar';
   menu.querySelectorAll('a').forEach(a=>{const on=a.getAttribute('href')===`#/${lab?`lab/${route.view}`:route.page}`;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   setLab(lab);box.replaceChildren();window.scrollTo(0,0);
   if(!lab)return;
