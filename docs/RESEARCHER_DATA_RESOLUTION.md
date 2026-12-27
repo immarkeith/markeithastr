@@ -643,3 +643,81 @@ Implementation notes that differ from the chat sketches: RSI14 uses simple avera
 
 ## Review sequence
 Start with All-Market Intraday Profit: goal, formula, qualification, entry/exit, risk, missed-opportunity audit, and conversion to actual 15-minute inputs. Then review Sports, Popular, BYOB and Short-Term Spike individually. Preserve original versions; do not activate reduced-data experiments as full implementations. The registry references individual executable modules; those modules and workflow schedules require separate inspection before implementation.
+
+
+---
+# Addendum — Executable Rules, Universal Governance, Sports & Schedules
+Compiled December 27, 2026 from repository source files by Lovable; retained for owner review, not adoption or independent verification.
+
+## Conflicts & mismatches found across repository docs
+1. Five focus departments vs seven live registry/review departments (also Long-Term and Consumer & Entertainment).
+2. Universal documentation says universal-v2; executable rules run universal-v3.
+3. Sports continuous dualGate uses fixed +0.25% floor rather than universal-v3 holding-period-scaled 10% annual hurdle.
+4. Master blueprint reflects older Trend, Contrarian, Consistency, Growth, Risk, Lead, Skeptic design.
+5. No explicit pre-entry forecast targets; predictive accuracy not measured for non-Sports versions (Lovable reports 13, while table below lists 12). All experimental, none approved for live trading.
+
+## 1. Universal Researcher Rules (universal-v3)
+Source: src/researchers/universal/ (rules.ts, discovery.ts, evidence.ts, coverage.ts, grading.ts, audits.ts, forecast.ts, forward.ts, standings.ts, exits.ts, regime.ts).
+- Broad research, selective buying: inclusive starting numbers govern confidence and audits, never research exclusions.
+- Three levels: equal-standing formula versions (numbers are history, not rank); seven department leaders (stock-by-stock and market-mood selection); Lead Researcher (side-by-side, no blending).
+- Separate measures, never combined: predictive accuracy (direction, target size, sessions, direction correct, target reached, miss in percentage points, profitable if bought); win rate after costs with 95% Wilson range; profitability/move size (average trade/win/loss, worst loss, profit factor, combined P&L).
+- Report from trade 1; collecting/preliminary/stronger labels and likely ranges. Saved runs and forward trades append-only; changes create new version and key.
+
+| Rule | Value | Purpose |
+| --- | --- | --- |
+| annualHurdle / sessionsPerYear | 10% / 252 | scaled net hurdle (~0.04% 1d, 0.19% 5d, 2.4% 63d) |
+| minTradesForGrade | 30 | below: early, measured not passed |
+| peerTopShare | 0.20 | top 20% excess over own hurdle; never rescues failed profit check |
+| preliminaryOutcomesPerStock | 5 | unseen outcomes, preliminary 95% range, not proof or retirement |
+| strongerEvidenceOutcomes | 30 | unseen outcomes per stock to displace version |
+| uncertaintyZ | 1.96 | 95% Wilson |
+| delayedPurchaseSessions | 21 | one-month audit only |
+| formalAuditSessions | 42 | two-month audit including waiting stocks |
+| repeatedQualificationEvents / qualificationGapSessions | 3 / 5 | separate occasions trigger audit |
+| regimeLookbackSessions / regimeBand | 63 / ±5% | prior-close market mood |
+| discoveryFloorShare | 0.5 | half reference move |
+| discoveryPercentile / discoveryMinWindows | 0.75 / 20 | learned stock floor may only decrease |
+| roundTripCost | 0.001 | floor at least cost plus hurdle |
+| streakMinSessions | 3 | consecutive rising closes as one move |
+| riskTolerance | 0.10 | max loss increase in joint comparison with clearly higher profit |
+
+Discovery REVIEW_WINDOWS (review only, not trading rules): Day-2-Day 1 session +3%, decisionLagSessions 1; Spike 5 +10%; C&E 5 +8%; BYOB 10 +10%; Popular 15 +15%; Sports 21 +15%; Long-Term 63 +25%. Check smaller moves from half reference, faster stretches within horizon, accumulated gains of at least three rising closes. Learn stock floors Saturdays overall and bull/bear/sideways.
+Coverage: retain each stock unless active replacement has ≥30 unseen results, positive net, PF >1 and matches/beats all measures (win rate, average result, average loss, worst loss), or joint comparison (low likely average beats holder average, higher excess return, PF no lower, losses ≤10% larger, higher return per loss). Archive only after every stock replaced plus at least one new stock covered. Matching alone or losing money retires nothing. Sports remains Experimental.
+
+## 2. Exact Executable Formulas — Non-Sports (V1 & V2)
+All use raw daily bars, SPY, 0.0005 slippage per side, zero commission, independent hypothetical trades, no cash/slot cap, one open trade per stock, suspectedSplit protection. Missing factors omitted and weights renormalized, never neutral.
+| Registry ID | Universe | Formula / Setup | Filters | Stop / Extension / Checkpoint |
+| --- | --- | --- | --- | --- |
+| day-2-day | Whole market | 0.25M + 0.20V + 0.20H + 0.15N(omitted) + 0.10P + 0.05O + 0.05C | score ≥60; prior close ≥$3; avgVol20 ≥100k; gap 1–8%; prior rvol ≥1.2; ret3 >0; min prior outcomes 2 | same session; open − 1×ATR14; close exit |
+| day-2-day-v2 | Whole market | setup gate; score 100−RSI14 not filter | prior close ≥$5; avgVol20 ≥200k; ATR% ≥1.5%; ret3 ≤−4%; RSI14 ≤32; gap −6% to −1% | same session; open −1.5×ATR14; close exit |
+| short-term-spike | Whole market | 0.30M + 0.25V + 0.20H + 0.15B + 0.10R | score ≥68; close ≥$3; vol ≥50k; rvol ≥1.5; ATR% ≥1.5%; momAccel >1%; close >open; min prior 2 | stop 2×ATR14; ext 1.2×ATR14 lock 1.001; 3 calendar days; healthy close >entry and ≥SMA5 |
+| short-term-spike-v2 | Whole market | setup gate; score 100−RSI14 not filter | close ≥$5; prior avgVol20 ≥100k; RSI14 <30; ret20 <−15%; rvol >1.5 | same as V1 |
+| byob | NVDA, AMD, MU, DELL, LRCX, SHOP, AVGO, ASML, ANET, KLAC, STX, LITE, FTNT, MRVL, AMAT | 0.25H + 0.20F(omitted) + 0.15T + 0.10V + 0.10N(omitted) + 0.10R + 0.10I(omitted) | score ≥60; min prior 2; close >SMA20 >SMA50; breakout ≥0.98×hi20 or bounce low ≤1.02×SMA20 and close >open | stop 2×ATR14; ext 1.5×ATR14 lock 1.001; learned checkpoint stock ≥3 wins else all ≥5 wins else 14 calendar days; healthy close >entry and ≥SMA20 |
+| byob-v2 | same 15 | V1 with H=100×(wins+2)/(n+5) from trade 1 | same | same |
+| popular | Whole market | entry (0.20pop+0.20price+0.10hist+0.10supp)/0.60 or /0.50; exit (0.20fadingPop+0.20fadingPrice)/0.40 | entry ≥65; exit ≥70; close ≥$3; prior avg dollar vol ≥$1M; surge ≥2.5×; dayRet >3%; close >SMA20; rangePos ≥0.7; min prior 2 | stop 2×ATR14; ext 1.5×ATR14 lock 1.001; 21 calendar days until ≥20 closed trades then avg win sessions; healthy close >entry and ≥SMA10; fade exit |
+| popular-v2 | Whole market | V1 entry only, no fade exit | adds surge ≤7× and 5-session gain ≤8% | stop 2.5×ATR14 otherwise V1 |
+| consumer-entertainment | 57 tickers (ce.ts) | 0.20D(omitted)+0.20C(omitted)+0.20T+0.15V+0.15E(omitted)+0.10R | score ≥70; close ≥$5; avgVol20 ≥50k; close >SMA20 | stop 2×ATR14; ext 1.5×ATR14 lock 1.001; 7 calendar days; healthy close >entry and ≥SMA5 |
+| consumer-entertainment-v2 | same 57 | V1 plus calendar and market gates | month 5,6,7,10,11 and SPY close >SMA200 | stop 2.5×ATR14; 12 sessions |
+| long-term | Whole market | unweighted (trendConsistency+resilience)/2; official weights unconfirmed | score ≥70; close ≥$10; avgVol20 ≥100k; close >SMA50 >SMA200; 63d excess vs SPY ≥10%; close ≥0.98×hi63; splitLookback 200 | stop 2.5×ATR14; ext 2×ATR14 lock 1.001; 3 calendar months; healthy close >entry and ≥SMA50 |
+| long-term-v2 | Whole market | V1 plus market gate | SPY close >SMA200 | stop 3.5×ATR14; checkpoint unchanged |
+
+## 3. Sports Researcher Executable Rules
+Sources: src/sports-research/formula-v0.ts and continuous/{setups,horizons,grading,decisions}.ts.
+Event V0: Company Role → League → Event inheritance; overrides require evidence note. Broadcaster 3d, apparel 5d, betting 2d, venue 3d, sponsor 3d. role_weight=1, stage_weight=1, min_history=3, min_confidence=0.6. confidence=clamp01(meanReturn>0 ? positiveHitRate×roleWeight×stageWeight×(0.5+0.5×clamp01(volRatio/2)):0). Missing history or volume: no_signal.
+Continuous SETUP_PARAMS_V1:
+- volatility_breakout: 20-session range/prior ATR20 ≤4.5, close > prior 20-session high, rvol20 ≥1.5, RS50 >0.
+- pullback_in_trend: close >SMA50, RS50 >0, RSI14 ≤45, low ≤EMA20, low ≥min(prev low, prev2 low), confirmed calm up close (rvol20 <2) or higher pivot close.
+- Health close >EMA9 and RSI14 ≥50; horizons [2,3,5,10,20,40,60,120,252] sessions; ratchetTrailStop highestSinceActivation−2×ATR14 never decreases.
+- Empirical Bayes SHRINKAGE_K=2 global→role→ticker; percentile curve grade; dual gate expectedNet >0.0025, PF >1, grade ≥80 (conflict above).
+
+## 4. Automated Researcher Schedules
+- sports-intraday.yml: weekdays 2,17,32,47 13–21 UTC plus hourly checkpoint 7 14–21 UTC; working DB budget 430 MB.
+- researcher-review.yml: after Daily bars backup sync; bun run research:daily -- --write; frozen versions, decisions, append forward trades data/research/forward/, data/research/reviews/<date>.json, public/data/departments.json; no DB rows or orders.
+- researcher-weekend.yml: Saturday 18:00 UTC deep --mode deep --write (whole history discovery, stock floors, one/two month audits, version comparisons); Sunday 14:00 UTC prep --mode prep --write (catch-up and week-ahead summary).
+
+## 5. Additional Reference Files
+- docs/ASTR_UNIVERSAL_RESEARCHER_RULES.md (v2 title vs v3 code)
+- docs/ASTR_HOLDING_BENCHMARKS.md (historical-holding-benchmarks:v1)
+- docs/SPORTS_CONTINUOUS.md, docs/SPORTS_BACKTEST.md, docs/SPORTS_HISTORY.md, docs/SPORTS_RESEARCHER_ROADMAP.md
+- docs/research-evidence/ (50+ exploratory scripts, audits and study logs; manifest.json)
+- src/researchers/AGENTS.md (engine, ledger and discovery invariants)
