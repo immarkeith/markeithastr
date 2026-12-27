@@ -169,3 +169,9 @@ Explanation: Preserve the existing hourly distribution strategy as the baseline;
 > These are all hypothetical numbers .So don't take none of these literal
 
 Explanation: Collect available full-market 15-minute data each trading day without filtering it out before the weekly review. On Saturday, audit the week's data, determine which stocks and records qualify for longer-term retention, and migrate the qualifying records to Google Drive. The example of 2,000 stocks per day and retaining half illustrates the difference between temporary weekly collection and longer-term retention; neither count nor percentage is a fixed requirement. The intent is to increase temporary coverage without necessarily increasing long-term storage. Exact qualification rules and the disposition of nonqualifying data remain to be determined; verify temporary storage capacity before implementation. This records the owner's requirement, not an implemented workflow.
+
+## 21. Saturday missing-stock audit before retention cleanup
+
+> before- before it deletes , I want it to Uh .... Um ... do like an audit, kind of, and see what stocks it should have pulled ... And then if it didn\'t , then run it to see if it qualifies for any of the researchers . And then if it does, then pull the data . If not, then obviously you can just pretty much just forget about it .
+
+Explanation: Before deleting any temporary weekly data, compare the expected full-market stock/session coverage with the data actually collected. Identify missed stocks or incomplete coverage; evaluate missed stocks against the qualification criteria of every applicable researcher using available evidence. Recover missing 15-minute data for stocks qualifying for at least one researcher; do not repull confirmed nonqualifiers. An unresolved qualification is not a confirmed nonqualification. Then retain and migrate qualifying data under the Saturday plan. This is a pending change, not current workflow behavior.
