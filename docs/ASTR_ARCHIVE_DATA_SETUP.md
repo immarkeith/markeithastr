@@ -211,3 +211,9 @@ At these sample sizes, seven daily years on both feeds plus approximately 78 int
 Recommended first execution: **Historical data recovery**, `phase=daily`, `mode=write`, `feeds=iex,sip`, `intraday_start=2020-07-27`, `max_minutes=120`, `max_runs=1`, `continue_automatically=false`, `run_number=1`. Confirm sufficient free GitHub Actions minutes and that paid overages are disabled before starting; the workflow's run cap is not an account billing limit. Re-run with the same settings to resume finished-file checkpoints. Review the actual saved-bar counts, Drive verification, reference-file completion and unresolved symbols before proceeding to `phase=intraday`.
 
 Outstanding limits: the local rehearsal cannot confirm current Drive capacity, production-database missing-bar counts or uploaded-file verification. SIP is another feed from Alpaca, not an independent secondary provider. No independent free secondary provider is configured. Existing researchers remain on their immutable legacy inputs; these new raw archives do not silently replace their saved runs.
+
+## Pending owner revision — Saturday missing-stock audit (December 27, 2026)
+
+Before deleting any temporary weekly data, compare the expected full-market stock/session coverage with the data actually collected. Identify missed stocks or incomplete coverage; evaluate missed stocks against the qualification criteria of every applicable researcher using available evidence. Recover missing 15-minute data for stocks qualifying for at least one researcher; do not repull confirmed nonqualifiers. An unresolved qualification is not a confirmed nonqualification. Then retain and migrate qualifying data under the Saturday plan. This is a pending change, not current workflow behavior.
+The existing Saturday run description above documents the current implementation until this revision is implemented and tested.
+
