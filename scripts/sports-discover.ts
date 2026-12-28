@@ -126,6 +126,11 @@ async function main(){
     const store=new SportsResearchStore(), budget=430000000;
     const pending:{category:SportsCategory;key:string;payload:Snapshot}[]=[];
     for(const lead of leads){const id="sports-auto:"+hash(JSON.stringify(lead));if(!await store.get("sourceEvidence",id))pending.push({category:"sourceEvidence",key:id,payload:{...lead,first_seen_at:new Date().toISOString()}});}
+    for(const row of evidence){
+      const payload=JSON.parse(JSON.stringify({kind:"automatic_research_candidate",event:events.find(e=>e.key===row.candidate.eventKey),row})) as Snapshot;
+      const id="sports-auto-candidate:"+hash(JSON.stringify(payload));
+      if(!await store.get("sourceEvidence",id))pending.push({category:"sourceEvidence",key:id,payload:{...payload,first_seen_at:new Date().toISOString()}});
+    }
     const runKey="sports-auto-run:"+new Date().toISOString()+":"+hash(start+end);
     pending.push({category:"sourceRuns",key:runKey,payload:{start,end,automatic:auto,coverage_complete:coverage.filter(c=>c.status!=="credential_not_configured").length>0&&coverage.filter(c=>c.status!=="credential_not_configured").every(c=>c.status==="complete_response"),coverage:coverage.map(c=>({...c})),leads:leads.length,candidates:evidence.length}});
     await store.appendBatch(pending,budget);
