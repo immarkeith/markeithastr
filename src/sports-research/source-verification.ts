@@ -39,10 +39,10 @@ export function verifyIndirectAnnouncement(input:{article:SourceArticle;articles
   const {article,articles,company,ticker,date,observedDate,brand}=input;
   if(!company||!brand||!isCalendarDate(date)||!isCalendarDate(observedDate)||observedDate<date||!snapshot(article,date))return null;
   const b=escape(brand);
-  const participant=clean(text(article)).match(new RegExp("\\b([A-Z][A-Za-z'’-]+(?:\\s+[A-Z][A-Za-z'’-]+){1,3})\\s+(?:signs|signed)\\s+(?:a\\s+)?(?:sponsorship|endorsement)(?:\\s+(?:deal|agreement))?\\s+with\\s+"+b+"\\b"));
-  if(!participant?.[1]||caution.test(participant[0]))return null;
+  const participant=clean(text(article)).match(new RegExp("\\b([A-Z][A-Za-z'’-]+(?:\\s+[A-Z][A-Za-z'’-]+){1,3})\\s+(?:signs|signed)\\s+(?:a\\s+|an\\s+)?(?:sponsorship|endorsement)(?:\\s+(?:deal|agreement))?\\s+with\\s+"+b+"\\b"));
+  if(!participant?.[1]||!clean(text(article)).split(/(?<=[.!?])\s+|[;\n]/).some(s=>s.includes(participant[0])&&!caution.test(s)))return null;
   const subject=participant[1];
-  const exposure=new RegExp("\\b"+escape(subject)+"\\s+(?:signs|signed)\\s+(?:a\\s+)?(?:sponsorship|endorsement)(?:\\s+(?:deal|agreement))?\\s+with\\s+"+b+"\\b","i");
+  const exposure=new RegExp("\\b"+escape(subject)+"\\s+(?:signs|signed)\\s+(?:a\\s+|an\\s+)?(?:sponsorship|endorsement)(?:\\s+(?:deal|agreement))?\\s+with\\s+"+b+"\\b","i");
   const corroboration=articles.find(a=>host(a)&&host(a)!==host(article)&&snapshot(a,date)&&(primary(a)||primary(article))&&clean(text(a)).split(/(?<=[.!?])\s+|[;\n]/).some(s=>!caution.test(s)&&exposure.test(s)));
   const ownership=articles.find(a=>snapshot(a,date)&&primary(a)&&clause(a,company,ticker,brand,true));
   if(!corroboration||!ownership)return null;
