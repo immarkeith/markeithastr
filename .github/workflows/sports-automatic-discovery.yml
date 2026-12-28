@@ -31,7 +31,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: Verify evidence gates with synthetic unit tests
-        run: bun x vitest run src/sports-research/source-verification.test.ts
+        run: bun x vitest run src/sports-research/source-verification.test.ts src/sports-research/relationship-register.test.ts
       - name: Independently discover new events and corporate relationship leads
         run: bun run scripts/sports-discover.ts --auto --write --out /tmp/astr/sports-auto
       - name: Test new or unfinished leads when market results become available
