@@ -3,6 +3,10 @@ on:
   schedule:
     # Daily including weekends, after regular market close.
     - cron: "15 1 * * *"
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sports-automatic-discovery.yml
 permissions:
   contents: read
 concurrency:
@@ -26,8 +30,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      - name: Verify evidence gates with synthetic unit tests
+        run: bun x vitest run src/sports-research/source-verification.test.ts
       - name: Independently discover new events and corporate relationship leads
         run: bun run scripts/sports-discover.ts --auto --write --out /tmp/astr/sports-auto
       - name: Test new or unfinished leads when market results become available
-        if: ${{ !cancelled() }}
         run: bun run scripts/sports-lead-study.ts --auto --out /tmp/astr/sports-auto
+      - name: Run separate historical and hindsight evaluations automatically
+        run: bun run sports:paired -- --auto --file /tmp/astr/sports-auto/evidence.json --out /tmp/astr/sports-auto
+      - name: Preserve private automatic reports when discoveries exist
+        if: ${{ !cancelled() }}
+        run: |
+          if ! test -f /tmp/astr/sports-auto/evidence.json; then exit 1; fi
+          if ! bun -e 'const a=await Bun.file("/tmp/astr/sports-auto/evidence.json").json(); if(!a.evidence.length)process.exit(1);' && ! find /tmp/astr/sports-auto -name '*-historical.json' | grep -q .; then
+            echo "No new evidence or paired market results to archive"; exit 0
+          fi
+          name="ASTR_sports_auto_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}.zip"
+          (cd /tmp/astr/sports-auto && zip -q "/tmp/$name" *.json)
+          REPORT_NAME="$name" bun -e 'import {driveFromEnv} from "./src/market-data/drive-client"; const d=driveFromEnv(); const n=process.env.REPORT_NAME; if(!d||!n)throw Error("Drive report configuration missing"); await d.upload(n,"/tmp/"+n); console.log("Private report saved: "+n);'
