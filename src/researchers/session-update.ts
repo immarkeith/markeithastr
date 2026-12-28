@@ -13,7 +13,7 @@ export interface SessionMove { department: string; ticker: string; /** End of th
 export interface SessionRecord { session: string; feed: "sip"; updates: Array<{ at: string; barsThrough: string }>; stopTouches: StopTouch[]; moves: SessionMove[]; positions: Array<{ version: string; ticker: string; price: number; gainPct: number }> }
 export const emptySession = (session: string): SessionRecord => ({ session, feed: "sip", updates: [], stopTouches: [], moves: [], positions: [] });
 
-export function updateSession(record: SessionRecord, input: { bars: readonly IntradayBar[]; previousClose: ReadonlyMap<string, number>; positions: readonly OpenPosition[]; /** A stock's own learned floor, when it has one. */ floor?: (department: string, ticker: string) => number | undefined; now: Date }): { record: SessionRecord; newMoves: number; newTouches: number } {
+export function updateSession(record: SessionRecord, input: { bars: readonly IntradayBar[]; previousClose: ReadonlyMap<string, number>; positions: readonly OpenPosition[]; /** A stock's own learned floor, when it has one. */ floor?: (department: string, ticker: string) => number | undefined; /** Departments with their own stock list look only at it. */ universe?: ReadonlyMap<string, ReadonlySet<string>>; now: Date }): { record: SessionRecord; newMoves: number; newTouches: number } {
   const by = new Map<string, IntradayBar[]>(), seenAt = input.now.toISOString();
   for (const b of input.bars) { const l = by.get(b.ticker); if (l) l.push(b); else by.set(b.ticker, [b]); }
   for (const l of by.values()) l.sort((a, b) => a.bar_time < b.bar_time ? -1 : 1);
@@ -31,6 +31,7 @@ export function updateSession(record: SessionRecord, input: { bars: readonly Int
   }
   for (const [department, window] of Object.entries(REVIEW_WINDOWS)) for (const [ticker, list] of by) {
     const before = input.previousClose.get(ticker);
+    if (input.universe?.get(department)?.has(ticker) === false) continue;
     if (!before || moved.has(`${department}|${ticker}`)) continue;
     const floor = Math.min(startingFloor(window), input.floor?.(department, ticker) ?? Infinity), hit = list.find((b) => b.close / before - 1 >= floor);
     if (hit) moves.push({ department, ticker, at: end(hit), gainPct: Number(((hit.close / before - 1) * 100).toFixed(3)), floorPct: Number((floor * 100).toFixed(3)), seenAt });

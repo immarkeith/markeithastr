@@ -49,7 +49,7 @@ const run = async (id: string, key: string, trades: Trade[]) => {
   // The first run fixes the date: every trade entered after it is on prices that did not exist when the rules were frozen.
   const ledger = text ? JSON.parse(text) as ForwardLedger : emptyLedger(rawKey, asOf);
   if (ledger.key !== rawKey) throw new Error(`Saved raw forward results for ${id} belong to a different run`);
-  for (const t of trades) if (t.status === "open" && t.entryDate > ledger.frozenOn) positions.push({ version: id, department: departmentOf(id), ticker: t.ticker, buyDate: t.entryDate, entry: t.entryPrice, stop: (t as Trade & { stop?: number }).stop ?? t.initialStop });
+  for (const t of trades) if (t.status === "open") positions.push({ version: id, department: departmentOf(id), ticker: t.ticker, buyDate: t.entryDate, entry: t.entryPrice, stop: (t as Trade & { stop?: number }).stop ?? t.initialStop });
   const merged = mergeForward(ledger, trades, asOf), examined = trades.filter((t) => t.entryDate <= ledger.frozenOn);
   const years = [...new Set(examined.map((t) => t.entryDate.slice(0, 4)))].sort();
   const row = { id, department: departmentOf(id), key: rawKey, frozenOn: ledger.frozenOn, unresolved: trades.filter((t) => t.status === "unresolved").length,

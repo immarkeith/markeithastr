@@ -10,7 +10,7 @@ import type { IntradayBar, MarketSession } from "./types.js";
 
 /**
  * The whole market's fifteen-minute bars from the consolidated tape (SIP), kept as small compressed files in private file storage
- * and never in the database: a full-market week there would pass the storage warning by itself. SIP is the authoritative record
+ * and never in the database: a full-market week there would add roughly 160 MB and pass the storage warning. SIP is the authoritative record
  * and IEX the provisional live one; they are kept in separate places and never combined.
  *   sip/<session>/part-<HHMM>.csv.gz   one interval, fetched once the free plan allows it (while the market is open)
  *   sip/<session>/final.csv.gz         the whole session, pulled again after the close

@@ -88,7 +88,8 @@ export async function auditScreening(input: AuditInput) {
     for (const [ticker, hit] of sip) {
       keep.add(ticker); weekQualified.add(ticker);
       for (const g of hit.reasons) add(byGroup.get(g)!, hit.toClose, hit.best);
-      if (liveScored.has(ticker)) continue;
+      // A day whose live record is absent says nothing about what the live screen missed.
+      if (!live.size || liveScored.has(ticker)) continue;
       const scanned = input.scanned.has(ticker);
       add(scanned ? total.missedScanned : total.missedNotScanned, hit.toClose, hit.best);
       day.missed.push({ ticker, at: new Date(hit.time).toISOString(), reasons: hit.reasons, toClosePct: pct(hit.toClose), scanned });

@@ -21,4 +21,7 @@ it("separates confirmed, live-only and missed picks, judging each from its own t
   expect(report.missedOutsideLiveScan.count).toBe(1);
   expect([...keep].sort()).toEqual(["AUTO", "GOOD", "MISS", "OUTSIDE", "WRONG"]);
   expect(JSON.stringify(live)).toBe(before);
+  const unrecorded = await auditScreening({ sessions: [session], dates, live: [], scanned: new Set(["GOOD"]), bars: async () => all, daily: new Map([["SPY", daily(10)], ["GOOD", daily(11)]]) });
+  // No live record for the day: nothing may be called missed.
+  expect(unrecorded.report.missedWhileScanned.count).toBe(0);
 });

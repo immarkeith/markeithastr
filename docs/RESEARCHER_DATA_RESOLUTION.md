@@ -37,7 +37,7 @@ Owner decision, December 28, 2026. SIP combines trades from all U.S. exchanges; 
 
 - **Never combine the two.** No calculation mixes SIP and IEX, and their volumes are never added. Each file states its source.
 - **Live decisions stay as made.** The time and reasons each stock qualified on IEX are never rewritten by SIP; Saturday's audit compares them.
-- Measured December 28, 2026: a full-market SIP session is about 3 MB compressed, so a week is about 15 MB. In the database the same week would pass the 350 MB warning by itself, which is why it is kept as files.
+- Measured December 28, 2026: a full-market SIP session is about 3 MB compressed, so a week is about 15 MB. In the database the same week would add roughly 160 MB to the 222 MB already there and pass the 350 MB warning, which is why it is kept as files.
 - All prices are unadjusted. A trade held across a split is set aside, never counted as a gain or loss. Sports, which uses no absolute price level, runs on split-adjusted copies.
 - Hourly bars are built from saved 15-minute bars. Where those are missing, the fallback is daily.
 - A stock missing from 15-minute data after September 24, 2026 may simply not have been collected. Record it as not collected, not as no trading.
@@ -90,6 +90,13 @@ Starting plan, to be tested; not approved weights.
 | Formulas deciding entries and exits from 15-minute bars | Not built; needs new versions, starting with All-Market Intraday Profit |
 | Forecast before each entry | Not built |
 | Sports profit check scaled to holding time | Applied when grading the raw track; the formula's own check is still a flat +0.25% |
+
+### First run on raw SIP prices (through December 24, 2026)
+15,329 stocks, 1,755 sessions, all 13 saved versions unchanged. Full figures: `data/research/raw/latest.json`.
+- Only BYOB V1 (481 trades, +1.92% average) and BYOB V2 (480 trades, +1.75%) pass the profit check on all stocks. Their 15 stocks were chosen by the owner, so this is development evidence, not proof.
+- No whole-market version passes on the stocks it was never shaped on. Popular V1 and V2 pass on the 2,692 studied stocks (+0.72% and +1.10%) but lose on new ones (-1.03% and -0.74%). Short-Term Spike V2, which passed on the original file, loses on both (-0.71% and -1.05%).
+- Closest on new stocks: Long-Term V2 (+0.40%) and Day-2-Day V2 (+0.05%), both below what is required after costs and holding time.
+- All 13 stay Experimental. These results are what the next versions should learn from; they retire nothing.
 
 Build order: 15-minute entries and exits for All-Market Intraday Profit as a new version; forecasts and the Sports check as new versions.
 
