@@ -6,6 +6,8 @@ import type { ContinuousConfig } from "../src/sports-research/continuous/types";
 import type { DiscoveryEvidence } from "../src/sports-research/paired-replay";
 import type { Snapshot, SportsCategory } from "../src/sports-research/storage";
 import { isCalendarDate } from "../src/research/entity-history";
+import { AlpacaMarketDataClient } from "../src/market-data/alpaca";
+import { easternDate } from "../src/market-data/calendar";
 
 const arg = (name: string) => { const i = process.argv.indexOf("--" + name); return i >= 0 ? process.argv[i + 1] : undefined; };
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -65,19 +67,66 @@ async function main(){
   let start=arg("start"),end=arg("end");
   const out=arg("out");
   const auto=process.argv.includes("--auto");
+  let calendarEvents:{key:string;name:string;date:string;windowStart:string;windowEnd:string}[]=[];
+  let selectedRanges:{start:string;end:string}[]|null=null;
   if(auto){
     if(start||end)throw new Error("Automatic discovery chooses its own dates");
     const {SportsResearchStore}=await import("../src/sports-research/supabase-store");
-    const runs=await new SportsResearchStore().list("sourceRuns");
-    const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
-    const part=(type:string)=>parts.find(x=>x.type===type)?.value;
-    const today=part("year")+"-"+part("month")+"-"+part("day");
+    const store=new SportsResearchStore();
+    const [runs,storedEvents]=await Promise.all([store.list("sourceRuns"),store.list("events")]);
+    const today=easternDate(new Date());
     end=today;
-    const checkpoints=runs.filter(x=>x.payload["automatic"]===true&&x.payload["coverage_complete"]===true&&isCalendarDate(x.payload["end"])).map(x=>String(x.payload["end"])).sort();
-    const last=checkpoints.at(-1);
-    // Start prospectively, then catch up missed dates; overlap yesterday for late publications.
-    const initial=runs.filter(x=>x.payload["automatic"]===true&&isCalendarDate(x.payload["start"])).map(x=>String(x.payload["start"])).sort()[0];
-    start=last&&last<today?last:!last&&initial&&initial<today?initial:add(today,-1);
+    const calendar=JSON.parse(await readFile("data/sports/history-calendar-v2.json","utf8")) as {facts:{category:string;record_key:string;payload:Snapshot}[]};
+    // Use the existing cited calendar and stored events; never synthesize missing dates.
+    const available=new Map<string,{key:string;name:string;date:string}>();
+    for(const item of [...calendar.facts.filter(x=>x.category==="events"),...storedEvents]){
+      const date=item.payload["occurred_date"],name=item.payload["name"];
+      if(!isCalendarDate(date)||typeof name!=="string"||/cancelled|canceled|postponed/i.test(String(item.payload["status"]??"")))continue;
+      const identity=String(item.payload["league"]??"")+":"+name.toLowerCase()+":"+date;
+      available.set(identity,{key:item.record_key,name,date});
+    }
+    // Calendar events choose research dates. Past run history only identifies already-covered days.
+    const previous=runs.filter(x=>x.payload["calendar_driven"]===true&&isCalendarDate(x.payload["end"])).map(x=>String(x.payload["end"])).sort().at(-1);
+    const since=previous&&previous<today?previous:today;
+    const relevant=[...available.values()].filter(x=>x.date>=add(since,-35)&&x.date<=add(today,35));
+    const covered=new Set<string>();
+    for(const run of runs){
+      if(run.payload["calendar_driven"]!==true)continue;
+      const spans=run.payload["completed_ranges"];
+      if(!Array.isArray(spans))continue;
+      for(const span of spans){
+        if(!span||typeof span!=="object"||Array.isArray(span))continue;
+        const from=span["start"],to=span["end"];
+        if(!isCalendarDate(from)||!isCalendarDate(to)||from>to)continue;
+        for(let d=from;d<=to;d=add(d,1))covered.add(d);
+      }
+    }
+    const days=new Set<string>();
+    if(relevant.length){
+      if(!ak||!as)throw Error("Alpaca calendar credentials required for event windows");
+      const endpoint=process.env["ALPACA_LIVE_ENDPOINT"];
+      const client=new AlpacaMarketDataClient({keyId:ak,secretKey:as,...(endpoint?{tradingBaseUrl:endpoint.replace(/\\/v2\\/?$/,"").replace(/\\/$/,"")}:{})});
+      const sessions=(await client.getCalendar(add(since,-70),add(today,70))).map(x=>x.date).sort();
+      if(!sessions.length)throw Error("Exchange calendar unavailable");
+      for(const event of relevant){
+        const before=sessions.filter(x=>x<event.date).slice(-10);
+        const after=sessions.filter(x=>x>event.date).slice(0,10);
+        const windowStart=before[0],windowEnd=after.at(-1);
+        if(!windowStart||before.length<10||!windowEnd||after.length<10||windowStart>today||windowEnd<since)continue;
+        calendarEvents.push({...event,windowStart,windowEnd});
+        for(let d=windowStart;d<=windowEnd&&d<=today;d=add(d,1)){
+          if(!covered.has(d)||d>=add(today,-1))days.add(d);
+        }
+      }
+    }
+    selectedRanges=[];
+    for(const d of [...days].sort()){
+      const last=selectedRanges.at(-1);
+      if(last&&add(last.end,1)===d)last.end=d;
+      else selectedRanges.push({start:d,end:d});
+    }
+    start=selectedRanges[0]?.start??today;
+    // A day with no active events still lets the downstream study revisit unfinished leads.
   }
   if(!start||!end||!isCalendarDate(start)||!isCalendarDate(end)||start>end||!out)throw new Error("Requires valid inclusive --start YYYY-MM-DD --end YYYY-MM-DD --out directory");
   if(end>new Date().toISOString().slice(0,10))throw new Error("End date cannot be in the future");
@@ -90,11 +139,13 @@ async function main(){
   const issuerMatches=(s:string)=>profiles.filter(p=>p.company.length>=4&&normal(s).includes(normal(p.company))).map(p=>p.ticker);
   const rows:Article[]=[], coverage:Coverage[]=[];
   // Monthly slices preserve date coverage and prevent the first month from consuming the whole result window.
-  for(let from=start;from<=end;){
-    const next=add(from,27),to=next<end?next:end;
+  const ranges=selectedRanges??[{start,end}];
+  for(const range of ranges)for(let from=range.start;from<=range.end;){
+    const next=add(from,27),to=next<range.end?next:range.end;
     coverage.push(...await Promise.all([collect("newsapi",from,to,tickers,rows),collect("alpaca",from,to,tickers,rows)]));
     from=add(to,1);
   }
+  const completedRanges=coverage.filter(x=>x.status==="complete_response"&&coverage.filter(y=>y.start===x.start&&y.end===x.end&&y.status!=="credential_not_configured").every(y=>y.status==="complete_response")).map(x=>({start:x.start,end:x.end}));
   const unique=[...new Map(rows.map(a=>[hash(JSON.stringify(a)),a])).values()].sort((a,b)=>a.published.localeCompare(b.published));
   // Ask a second, generic ownership question about names the news itself supplies.
   // These results remain leads, not time-verified ownership facts.
@@ -149,10 +200,10 @@ async function main(){
     }
   }
   const {candidates:_c,events:_e,...method}=base;
-  const manifest={config:{...method,key:"sports-blind:"+start+":"+end,startDate:start,endDate:end,events},evidence,sourceCoverage:[...coverage.map(c=>JSON.stringify(c)),...ownershipCoverage.map(c=>JSON.stringify({provider:"newsapi_ownership",...c}))]};
+  const manifest={config:{...method,key:"sports-blind:"+start+":"+end,startDate:start,endDate:end,events},evidence,sourceCoverage:[...(auto?[JSON.stringify({provider:"astr_events_calendar",events:calendarEvents,ranges,reason:ranges.length?"event_windows":"no_active_or_uncovered_event_dates"})]:[]),...coverage.map(c=>JSON.stringify(c)),...ownershipCoverage.map(c=>JSON.stringify({provider:"newsapi_ownership",...c}))]};
   await mkdir(out,{recursive:true});
   await writeFile(join(out,"evidence.json"),JSON.stringify(manifest,null,2));
-  await writeFile(join(out,"discovery.json"),JSON.stringify({start,end,coverage,ownershipCoverage,leads,limitations:["Provider tags and text matches are unverified leads, not verified athlete/brand/parent links.","No historical article revision is assumed available from publication alone.","No full archive coverage is implied by an empty result."]},null,2));
+  await writeFile(join(out,"discovery.json"),JSON.stringify({start,end,calendarEvents,ranges,coverage,ownershipCoverage,leads,limitations:["Provider tags and text matches are unverified leads, not verified athlete/brand/parent links.","No historical article revision is assumed available from publication alone.","No full archive coverage is implied by an empty result."]},null,2));
   if(process.argv.includes("--write")){
     const {SportsResearchStore}=await import("../src/sports-research/supabase-store");
     const store=new SportsResearchStore(), budget=430000000;
@@ -164,10 +215,10 @@ async function main(){
       if(!await store.get("sourceEvidence",id))pending.push({category:"sourceEvidence",key:id,payload:{...payload,first_seen_at:new Date().toISOString()}});
     }
     const runKey="sports-auto-run:"+new Date().toISOString()+":"+hash(start+end);
-    pending.push({category:"sourceRuns",key:runKey,payload:{start,end,automatic:auto,coverage_complete:coverage.filter(c=>c.status!=="credential_not_configured").length>0&&coverage.filter(c=>c.status!=="credential_not_configured").every(c=>c.status==="complete_response"),coverage:coverage.map(c=>({...c})),leads:leads.length,candidates:evidence.length}});
+    pending.push({category:"sourceRuns",key:runKey,payload:{start,end,automatic:auto,calendar_driven:auto,calendar_events:calendarEvents,completed_ranges:completedRanges,coverage_complete:coverage.filter(c=>c.status!=="credential_not_configured").length>0&&coverage.filter(c=>c.status!=="credential_not_configured").every(c=>c.status==="complete_response"),coverage:coverage.map(c=>({...c})),leads:leads.length,candidates:evidence.length}});
     await store.appendBatch(pending,budget);
   }
-  console.log(JSON.stringify({start,end,coverage,leads:leads.length,candidates:evidence.length,verifiedCandidates:0},null,2));
-  if(!coverage.some(c=>c.pages>0))process.exitCode=1;
+  console.log(JSON.stringify({start,end,calendarEvents:calendarEvents.length,ranges,coverage,leads:leads.length,candidates:evidence.length,verifiedCandidates:0},null,2));
+  if(ranges.length&&!coverage.some(c=>c.pages>0))process.exitCode=1;
 }
 main().catch(e=>{console.error(e instanceof Error?e.message:"Sports discovery failed");process.exitCode=1;});
