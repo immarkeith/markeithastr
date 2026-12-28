@@ -76,13 +76,18 @@ async function main(){
     const checkpoints=runs.filter(x=>x.payload["automatic"]===true&&x.payload["coverage_complete"]===true&&isCalendarDate(x.payload["end"])).map(x=>String(x.payload["end"])).sort();
     const last=checkpoints.at(-1);
     // Start prospectively, then catch up missed dates; overlap yesterday for late publications.
-    start=last&&last<today?last:add(today,-1);
+    const initial=runs.filter(x=>x.payload["automatic"]===true&&isCalendarDate(x.payload["start"])).map(x=>String(x.payload["start"])).sort()[0];
+    start=last&&last<today?last:!last&&initial&&initial<today?initial:add(today,-1);
   }
   if(!start||!end||!isCalendarDate(start)||!isCalendarDate(end)||start>end||!out)throw new Error("Requires valid inclusive --start YYYY-MM-DD --end YYYY-MM-DD --out directory");
   if(end>new Date().toISOString().slice(0,10))throw new Error("End date cannot be in the future");
   const base=JSON.parse(await readFile("data/sports/backtest-v1.json","utf8")) as ReplayConfig;
   const continuous=JSON.parse(await readFile("data/sports/continuous-v1.json","utf8")) as ContinuousConfig;
   const tickers=[...new Set(continuous.universe.map(x=>x.ticker))];
+  // Only use public issuer names for ticker resolution, never the preselected event/relationship selectors.
+  const profiles=(JSON.parse(await readFile("data/sports/stock-event-candidates-v2.json","utf8")) as {profiles:{company:string;ticker:string}[]}).profiles;
+  const normal=(s:string)=>(" "+s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ");
+  const issuerMatches=(s:string)=>profiles.filter(p=>p.company.length>=4&&normal(s).includes(normal(p.company))).map(p=>p.ticker);
   const rows:Article[]=[], coverage:Coverage[]=[];
   // Monthly slices preserve date coverage and prevent the first month from consuming the whole result window.
   for(let from=start;from<=end;){
@@ -98,8 +103,8 @@ async function main(){
     const text=a.title+" "+a.excerpt, eventDate=day(a.published);
     const explicit=[...text.matchAll(/\b(?:NYSE|NASDAQ|AMEX)\s*:\s*([A-Z][A-Z0-9.-]{0,9})\b/g)].map(x=>x[1]!).filter(Boolean);
     // Provider tags and explicit exchange references are discovery leads, not proof of ownership or contracts.
-    const symbols=[...new Set([...a.symbols,...explicit])];
-    const related=link.test(text);
+    const symbols=[...new Set([...a.symbols,...explicit,...issuerMatches(text)])];
+    const related=link.test(text)||/\b(championship|playoffs|finals|opening day|tournament|season opener)\b/i.test(text);
     const available=a.revised!==null&&day(a.revised)===eventDate?eventDate:null;
     const eventKey="sports-news:"+hash(a.url+"|"+eventDate);
     leads.push({source_url:a.url,provider:a.provider,title:a.title,excerpt:a.excerpt,published_at:a.published,revised_at:a.revised,possible_tickers:symbols,possible_commercial_link:related,ownership_clue:/\b(owned by|subsidiary|parent company|acquired by)\b/i.test(text),historical_snapshot_status:available?"provider_same_day_revision":"unverified",relationship_status:"unverified"});
