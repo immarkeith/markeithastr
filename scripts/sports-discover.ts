@@ -62,7 +62,22 @@ async function collect(provider: "newsapi"|"alpaca", start: string, end: string,
   return c;
 }
 async function main(){
-  const start=arg("start"),end=arg("end"),out=arg("out");
+  let start=arg("start"),end=arg("end");
+  const out=arg("out");
+  const auto=process.argv.includes("--auto");
+  if(auto){
+    if(start||end)throw new Error("Automatic discovery chooses its own dates");
+    const {SportsResearchStore}=await import("../src/sports-research/supabase-store");
+    const runs=await new SportsResearchStore().list("sourceRuns");
+    const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    const part=(type:string)=>parts.find(x=>x.type===type)?.value;
+    const today=part("year")+"-"+part("month")+"-"+part("day");
+    end=today;
+    const checkpoints=runs.filter(x=>x.payload["automatic"]===true&&x.payload["coverage_complete"]===true&&isCalendarDate(x.payload["end"])).map(x=>String(x.payload["end"])).sort();
+    const last=checkpoints.at(-1);
+    // Start prospectively, then catch up missed dates; overlap yesterday for late publications.
+    start=last&&last<today?last:add(today,-1);
+  }
   if(!start||!end||!isCalendarDate(start)||!isCalendarDate(end)||start>end||!out)throw new Error("Requires valid inclusive --start YYYY-MM-DD --end YYYY-MM-DD --out directory");
   if(end>new Date().toISOString().slice(0,10))throw new Error("End date cannot be in the future");
   const base=JSON.parse(await readFile("data/sports/backtest-v1.json","utf8")) as ReplayConfig;
@@ -112,7 +127,7 @@ async function main(){
     const pending:{category:SportsCategory;key:string;payload:Snapshot}[]=[];
     for(const lead of leads){const id="sports-auto:"+hash(JSON.stringify(lead));if(!await store.get("sourceEvidence",id))pending.push({category:"sourceEvidence",key:id,payload:{...lead,first_seen_at:new Date().toISOString()}});}
     const runKey="sports-auto-run:"+new Date().toISOString()+":"+hash(start+end);
-    pending.push({category:"sourceRuns",key:runKey,payload:{start,end,coverage:coverage.map(c=>({...c})),leads:leads.length,candidates:evidence.length}});
+    pending.push({category:"sourceRuns",key:runKey,payload:{start,end,automatic:auto,coverage_complete:coverage.filter(c=>c.status!=="credential_not_configured").length>0&&coverage.filter(c=>c.status!=="credential_not_configured").every(c=>c.status==="complete_response"),coverage:coverage.map(c=>({...c})),leads:leads.length,candidates:evidence.length}});
     await store.appendBatch(pending,budget);
   }
   console.log(JSON.stringify({start,end,coverage,leads:leads.length,candidates:evidence.length,verifiedCandidates:0},null,2));
