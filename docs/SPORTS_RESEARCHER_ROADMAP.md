@@ -250,3 +250,14 @@ These rules are versioned with the evaluation methodology so scores remain compa
 **Storage isolation → historical graph/events → Version 0 and inheritance → small chronological replay → formula evolution → full historical development → continuous daily research → retention review → P&L graph later.**
 
 Each phase must pass its exit gate before the next begins.
+
+## Blind discovery and paired historical tests (new requirement; implementation pending)
+
+Extend the existing researcher, without replacing formulas or seeding the discovery test with known examples. Independently scan historical sports reporting, athlete agreements, sponsorships, apparel/equipment use, events and corporate disclosures. Resolve direct and indirect company relationships, historical ticker identity, evidence timestamps and validity intervals. Record discoveries even when no market edge exists.
+
+1. **Historical real-time simulation:** freeze the source universe and discovery procedure before each run; reveal only evidence verifiably public at each simulated cutoff. Record discoveries, unresolved links, decisions, executable paper entries/exits and actual subsequent outcomes. Unknown publication times cannot qualify.
+2. **Hindsight opportunity analysis:** only after freezing the first run, inspect later evidence and missed relationships/events. Distinguish information actually available at the original decision time from information only revealed later. Estimate counterfactual paper outcomes using authentic prices, realistic entry timing, costs and the same market controls; label hindsight-only opportunities separately from actionable misses.
+3. Compare both runs by event, relationship and ticker; classify missing source coverage, failed entity resolution, missed signal, incorrect interpretation and genuinely unknowable information. Preserve original results and keep hindsight P&L outside predictive accuracy and prospective rankings.
+4. Use findings to propose new formula versions; freeze candidates and evaluate on a separate unseen chronological period. No private test examples, fabricated facts or forced trades.
+
+Acceptance: independent discovery from approved sources, reproducible paired runs, no future-evidence leakage, immutable original results, explicit source coverage and separate counterfactual reporting. Do not mark implemented until executable code and tests pass.
