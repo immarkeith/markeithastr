@@ -28,7 +28,7 @@ export function lookupRelationships(reg:RelationshipRegister,content:string,date
       const endKnown=o.endDate!==null&&(o.endPublicDate??o.publicDate)<=date;
       return {subject:o.subject,type:o.type,publicDate:o.publicDate,startDate:o.startDate,endDate:endKnown?o.endDate:null,
         state:endKnown&&o.endDate!<=date?"ended_or_end_date":o.startDate&&o.startDate>date?"not_yet_effective":"documented_observation",
-        sources:o.sources,scope:o.scope,pointInTimeTradeEligible:false as const};
+        sources:o.endPublicDate&&o.endPublicDate>date?[]:o.sources,scope:o.endPublicDate&&o.endPublicDate>date?"Historical observation; later revision withheld.":o.scope,pointInTimeTradeEligible:false as const};
     });
     return terms.length||observations.length?[{ticker:p.ticker,terms,observations,scope:p.scope,mode:p.mode,pointInTimeTradeEligible:false as const}]:[];
   });
