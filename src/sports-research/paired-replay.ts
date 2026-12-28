@@ -1,6 +1,7 @@
 import type { DailyBar } from "../market-data/types";
 import type { ReplayConfig, ReplayCandidate } from "./backtest-types";
 import { runReplay } from "./replay";
+import { isCalendarDate } from "../research/entity-history";
 
 /** Evidence availability must be independently established, not inferred from occurrence. */
 export interface DiscoveryEvidence {
@@ -10,7 +11,7 @@ export interface DiscoveryEvidence {
   discoveredDate: string | null;
 }
 function known(date: string | null, cutoff: string): boolean {
-  return date !== null && /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= cutoff;
+  return date !== null && isCalendarDate(date) && date <= cutoff;
 }
 
 /** Separate paper-only reports; never writes hindsight into original scores or P&L. */
@@ -23,16 +24,26 @@ export function runPairedSportsReplay(
   const ordered = [...evidence].sort((a,b) =>
     (events.get(a.candidate.eventKey)?.occurredDate ?? "").localeCompare(events.get(b.candidate.eventKey)?.occurredDate ?? "") ||
     a.candidate.key.localeCompare(b.candidate.key));
-  const eligible = ordered.filter(({candidate, eventPublicDate, relationshipPublicDate, discoveredDate}) => {
+  if (new Set(ordered.map(x => x.candidate.key)).size !== ordered.length) throw new Error("Duplicate discovery candidate");
+  const verified = (x: DiscoveryEvidence) => {
+    const c = x.candidate;
+    const cutoff = events.get(c.eventKey)?.occurredDate;
+    return cutoff !== undefined && c.parentEvidenceStatus === "verified" && c.exposureEvidenceStatus === "verified" &&
+      known(c.relationshipAnnouncedDate, cutoff) && known(c.exposureValidFrom, cutoff) &&
+      (c.exposureValidTo === null || (isCalendarDate(c.exposureValidTo) && c.exposureValidTo > cutoff)) &&
+      known(x.eventPublicDate, cutoff) && known(x.relationshipPublicDate, cutoff);
+  };
+  const eligible = ordered.filter(x => {
+    const {candidate, discoveredDate} = x;
     const event = events.get(candidate.eventKey);
-    return event !== undefined && known(eventPublicDate, event.occurredDate) &&
-      known(relationshipPublicDate, event.occurredDate) && known(discoveredDate, event.occurredDate);
+    return event !== undefined && verified(x) && known(discoveredDate, event.occurredDate) &&
+      x.eventPublicDate !== null && x.relationshipPublicDate !== null && discoveredDate !== null &&
+      discoveredDate >= x.eventPublicDate && discoveredDate >= x.relationshipPublicDate;
   });
   const original = runReplay({...config, key: config.key + ":historical", candidates: eligible.map(x => x.candidate)}, bars);
   const originalKeys = new Set(eligible.map(x => x.candidate.key));
   const misses = ordered.filter(x => !originalKeys.has(x.candidate.key)).map(x => {
-    const cutoff = events.get(x.candidate.eventKey)?.occurredDate;
-    const actionable = cutoff !== undefined && known(x.eventPublicDate, cutoff) && known(x.relationshipPublicDate, cutoff);
+    const actionable = verified(x);
     return {candidateKey: x.candidate.key, eventKey: x.candidate.eventKey, ticker: x.candidate.ticker,
       classification: actionable ? "available_but_not_discovered" : "later_or_unverified_information",
       actionable};
