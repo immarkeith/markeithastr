@@ -3,6 +3,7 @@ import { addUtcDays } from "../market-data/calendar";
 import type { DailyBar } from "../market-data/types";
 import type { ReplayCandidate, ReplayConfig, ReplayEvent } from "./backtest-types";
 import { runReplay } from "./replay";
+import { runPairedSportsReplay, type DiscoveryEvidence } from "./paired-replay";
 
 interface Fixture {
   config: ReplayConfig;
@@ -150,5 +151,40 @@ describe("point-in-time sports replay", () => {
     const after = payload(runReplay(changed.config, changed.bars), "test-replay-v1:evaluation:candidate-AAA-3");
     expect(after["confidence"]).toBe(before["confidence"]);
     expect(after["components"]).toEqual(before["components"]);
+  });
+});
+
+describe("paired blind discovery replay", () => {
+  it("keeps missed actionable evidence and later information out of original scores", () => {
+    const { config, bars } = fixture();
+    const evidence: DiscoveryEvidence[] = config.candidates.map(candidate => {
+      const event = config.events.find(item => item.key === candidate.eventKey)!;
+      return { candidate, eventPublicDate: event.occurredDate, relationshipPublicDate: "2020-01-01", discoveredDate: event.occurredDate };
+    });
+    const missed = evidence[3]!;
+    missed.discoveredDate = addUtcDays(missed.eventPublicDate!, 1);
+    const result = runPairedSportsReplay(config, evidence, bars);
+    expect(result.original.counts).toMatchObject({ candidates: 3, executed: 0 });
+    expect(result.hindsight.counterfactual.counts).toMatchObject({ candidates: 4, executed: 1 });
+    expect(result.hindsight.misses).toEqual([{ candidateKey: missed.candidate.key, eventKey: missed.candidate.eventKey, ticker: missed.candidate.ticker, classification: "available_but_not_discovered", actionable: true }]);
+    expect(result.hindsight.predictiveAccuracyEligible).toBe(false);
+    const changed = evidence.map(row => row === missed ? { ...row, relationshipPublicDate: addUtcDays(row.eventPublicDate!, 1) } : row);
+    const later = runPairedSportsReplay(config, changed, bars);
+    expect(later.original).toEqual(result.original);
+    expect(later.hindsight.counterfactual.counts.executed).toBe(0);
+    expect(later.hindsight.misses[0]?.actionable).toBe(false);
+  });
+  it("does not learn from unverified relationships or backdated discovery", () => {
+    const { config, bars } = fixture();
+    const evidence: DiscoveryEvidence[] = config.candidates.map(candidate => {
+      const event = config.events.find(item => item.key === candidate.eventKey)!;
+      return { candidate, eventPublicDate: event.occurredDate, relationshipPublicDate: "2020-01-01", discoveredDate: event.occurredDate };
+    });
+    evidence[0]!.candidate.parentEvidenceStatus = "unverified_missing";
+    evidence[1]!.discoveredDate = "2020-01-01";
+    const result = runPairedSportsReplay(config, evidence, bars);
+    expect(result.original.counts.candidates).toBe(2);
+    expect(result.hindsight.counterfactual.counts.candidates).toBe(3);
+    expect(result.original.counts.executed).toBe(0);
   });
 });
