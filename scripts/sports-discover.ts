@@ -105,7 +105,9 @@ async function main(){
     if(relevant.length){
       if(!ak||!as)throw Error("Alpaca calendar credentials required for event windows");
       const endpoint=process.env["ALPACA_LIVE_ENDPOINT"];
-      const client=new AlpacaMarketDataClient({keyId:ak,secretKey:as,...(endpoint?{tradingBaseUrl:endpoint.replace(/\\/v2\\/?$/,"").replace(/\\/$/,"")}:{})});
+      const baseUrl=endpoint?.endsWith("/")?endpoint.slice(0,-1):endpoint;
+      const tradingBaseUrl=baseUrl?.endsWith("/v2")?baseUrl.slice(0,-3):baseUrl;
+      const client=new AlpacaMarketDataClient({keyId:ak,secretKey:as,...(tradingBaseUrl?{tradingBaseUrl}:{})});
       const sessions=(await client.getCalendar(add(since,-70),add(today,70))).map(x=>x.date).sort();
       if(!sessions.length)throw Error("Exchange calendar unavailable");
       for(const event of relevant){
