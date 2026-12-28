@@ -8,7 +8,7 @@ import type { Snapshot, SportsCategory } from "../src/sports-research/storage";
 import { isCalendarDate } from "../src/research/entity-history";
 import { AlpacaMarketDataClient } from "../src/market-data/alpaca";
 import { easternDate } from "../src/market-data/calendar";
-import { verifyDirectAnnouncement } from "../src/sports-research/source-verification";
+import { verifyDirectAnnouncement, verifyIndirectAnnouncement } from "../src/sports-research/source-verification";
 
 const arg = (name: string) => { const i = process.argv.indexOf("--" + name); return i >= 0 ? process.argv[i + 1] : undefined; };
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -33,7 +33,7 @@ function article(provider: string, row: any): Article | null {
   const published = provider === "alpaca" ? row.created_at : row.publishedAt;
   if (!timestamp(published) || !validUrl(row.url)) return null;
   const title = clean(row.headline ?? row.title), excerpt = clean(row.summary ?? row.description);
-  if (!title || !sport.test(title+" "+excerpt)) return null;
+  if (!title || (!sport.test(title+" "+excerpt)&&!/\b(owned by|subsidiary of|parent company)\b/i.test(title+" "+excerpt))) return null;
   return {provider,url:row.url,title,excerpt,published:new Date(published).toISOString(),
     revised:timestamp(row.updated_at)?new Date(row.updated_at).toISOString():null,
     symbols:Array.isArray(row.symbols)?row.symbols.filter((x: unknown): x is string=>typeof x==="string" && /^[A-Z][A-Z0-9.-]{0,9}$/.test(x)):[]};
@@ -153,7 +153,7 @@ async function main(){
   // Ask a second, generic ownership question about names the news itself supplies.
   // These results remain leads, not time-verified ownership facts.
   const ownership=new Map<string,{ticker:string;url:string;published:string}[]>();
-  const namesIn=(s:string)=>[...s.matchAll(/\b(?:wearing|wears|wore|signed with|signs with|deal with|partnered with|partnership with|sponsored by|endorsed by)\s+(?:the\s+)?([A-Z][A-Za-z0-9&'’-]*(?:\s+[A-Z][A-Za-z0-9&'’-]*){0,2})/g)].map(x=>x[1]!).filter(x=>x.length>=3);
+  const namesIn=(s:string)=>[...s.matchAll(/\b(?:wearing|wears|wore|signed with|signs with|deal with|partnered with|partnership with|endorsement with|endorsement deal with|sponsorship with|sponsorship deal with|sponsored by|endorsed by)\s+(?:the\s+)?([A-Z][A-Za-z0-9&'’-]*(?:\s+[A-Z][A-Za-z0-9&'’-]*){0,2})/g)].map(x=>x[1]!).filter(x=>x.length>=3);
   const names=[...new Set(unique.flatMap(a=>namesIn(a.title+" "+a.excerpt)))];
   const ownershipCoverage:{name:string;status:string}[]=[];
   for(const name of names.slice(0,20)){
@@ -176,7 +176,7 @@ async function main(){
     }catch(e){ownershipCoverage.push({name,status:e instanceof Error&&/^HTTP \d+$/.test(e.message)?e.message:"request_failed"});}
   }
   if(names.length>20)ownershipCoverage.push({name:"additional discovered names",status:"not_searched_this_run"});
-  const events:ReplayEvent[]=[], evidence:(DiscoveryEvidence & {eventSource:string;relationshipSource:string;verification?:ReturnType<typeof verifyDirectAnnouncement>})[]=[];
+  const events:ReplayEvent[]=[], evidence:(DiscoveryEvidence & {eventSource:string;relationshipSource:string;verification?:ReturnType<typeof verifyDirectAnnouncement>|ReturnType<typeof verifyIndirectAnnouncement>})[]=[];
   const leads:Snapshot[]=[];
   const seen=new Set<string>();
   for(const a of unique){
@@ -189,19 +189,21 @@ async function main(){
     const available=a.revised!==null&&day(a.revised)===eventDate?eventDate:null;
     const eventKey="sports-news:"+hash(a.url+"|"+eventDate);
     leads.push({source_url:a.url,provider:a.provider,title:a.title,excerpt:a.excerpt,published_at:a.published,revised_at:a.revised,possible_tickers:symbols,possible_parent_sources:indirect.map(x=>({...x})),possible_commercial_link:related,ownership_clue:/\b(owned by|subsidiary|parent company|acquired by)\b/i.test(text),historical_snapshot_status:available?"provider_same_day_revision":"unverified",relationship_status:"unverified"});
-    if(!related)continue;
+    if(!related||!sport.test(text))continue;
     for(const ticker of symbols){
       const member=continuous.universe.find(x=>x.ticker===ticker&&x.eligibleFrom<=eventDate&&(!x.eligibleTo||x.eligibleTo>eventDate));
       if(!member||member.role==="equipment"||member.role==="gaming")continue;
       const peers=continuous.universe.filter(x=>x.ticker!==ticker&&x.role===member.role&&x.eligibleFrom<=eventDate&&(!x.eligibleTo||x.eligibleTo>eventDate)).map(x=>x.ticker);
       if(!peers.length)continue;
-      const candidateKey=eventKey+":"+ticker;
-      if(seen.has(candidateKey))continue;seen.add(candidateKey);
-      if(!events.some(x=>x.key===eventKey))events.push({key:eventKey,name:a.title,league:"sports_news",stage:"news_publication",occurredDate:eventDate,announcedDate:available,availabilityStatus:available?"provider_same_day_revision":"unverified"});
       const company=profiles.find(p=>p.ticker===ticker)?.company;
-      const verification=company?verifyDirectAnnouncement({article:a,articles:unique,company,ticker,date:eventDate,observedDate:easternDate(new Date())}):null;
-      const candidate:ReplayCandidate={key:candidateKey,eventKey,ticker,role:member.role,relationshipKey:"lead:"+candidateKey,relationshipAnnouncedDate:eventDate,exposureValidFrom:eventDate,exposureValidTo:add(eventDate,1),parentEvidenceStatus:verification?"verified":"unverified_missing",exposureEvidenceStatus:verification?"verified":"unverified_missing",peers:[...new Set(peers)]};
-      evidence.push({candidate,eventPublicDate:available,relationshipPublicDate:verification?.publicDate??null,discoveredDate:verification?.observedDate??null,eventSource:a.url,relationshipSource:verification?.corroboratingSource??indirect.find(x=>x.ticker===ticker)?.url??a.url,...(verification?{verification}:{})});
+      const input=company?{article:a,articles:unique,company,ticker,date:eventDate,observedDate:easternDate(new Date())}:null;
+      const verification=input?(verifyDirectAnnouncement(input)??namesIn(text).map(brand=>verifyIndirectAnnouncement({...input,brand})).find(x=>x!==null)??null):null;
+      const canonicalKey=verification?"sports-announcement:"+hash([ticker,verification.subject.toLowerCase(),verification.kind,eventDate,"brand" in verification?verification.brand.toLowerCase():""].join("|")):eventKey;
+      const candidateKey=canonicalKey+":"+ticker;
+      if(seen.has(candidateKey))continue;seen.add(candidateKey);
+      if(!events.some(x=>x.key===canonicalKey))events.push({key:canonicalKey,name:a.title,league:"sports_news",stage:"news_publication",occurredDate:eventDate,announcedDate:available,availabilityStatus:available?"provider_same_day_revision":"unverified"});
+      const candidate:ReplayCandidate={key:candidateKey,eventKey:canonicalKey,ticker,role:member.role,relationshipKey:"lead:"+candidateKey,relationshipAnnouncedDate:eventDate,exposureValidFrom:eventDate,exposureValidTo:add(eventDate,1),parentEvidenceStatus:verification?"verified":"unverified_missing",exposureEvidenceStatus:verification?"verified":"unverified_missing",peers:[...new Set(peers)]};
+      evidence.push({candidate,eventPublicDate:available,relationshipPublicDate:verification?.publicDate??null,discoveredDate:verification?.observedDate??null,eventSource:a.url,relationshipSource:(verification&&"ownershipSource" in verification?verification.ownershipSource:verification?.corroboratingSource)??indirect.find(x=>x.ticker===ticker)?.url??a.url,...(verification?{verification}:{})});
     }
   }
   const {candidates:_c,events:_e,...method}=base;
