@@ -35,8 +35,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - name: Discover evidence without supplied examples
-        run: bun run scripts/sports-discover.ts --start "$START_DATE" --end "$END_DATE" --out /tmp/astr/sports-manual
+      - name: Research all stocks using prior relationship knowledge without supplied event answers
+        run: bun run scripts/sports-discover.ts --relationships --start "$START_DATE" --end "$END_DATE" --out /tmp/astr/sports-manual
       - name: Evaluate market reactions to discovered leads
         run: bun run scripts/sports-lead-study.ts --out /tmp/astr/sports-manual
       - name: Run separate historical and hindsight backtests
