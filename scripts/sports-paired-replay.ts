@@ -22,8 +22,8 @@ async function main() {
   const text = await readFile(file, "utf8");
   const manifest = JSON.parse(text) as Manifest;
   if (!manifest.config?.key || !Array.isArray(manifest.config.events) || !Array.isArray(manifest.evidence) ||
-      !manifest.evidence.length || !Array.isArray(manifest.sourceCoverage) || !manifest.sourceCoverage.length)
-    throw new Error("Nonempty independently collected evidence and explicit source coverage required");
+      !Array.isArray(manifest.sourceCoverage) || !manifest.sourceCoverage.length)
+    throw new Error("Independently collected evidence and explicit source coverage required");
   const seen = new Set<string>();
   for (const row of manifest.evidence) {
     if (!cited(row.eventSource) || !cited(row.relationshipSource) || seen.has(row.candidate.key))
