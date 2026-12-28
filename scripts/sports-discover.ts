@@ -189,6 +189,7 @@ async function main(){
   if(names.length>20)ownershipCoverage.push({name:"additional discovered names",status:"not_searched_this_run"});
   const events:ReplayEvent[]=[], evidence:(DiscoveryEvidence & {eventSource:string;relationshipSource:string;verification?:ReturnType<typeof verifyDirectAnnouncement>|ReturnType<typeof verifyIndirectAnnouncement>})[]=[];
   const leads:Snapshot[]=[];
+  const relationshipChanges:Snapshot[]=[];
   const seen=new Set<string>();
   for(const a of unique){
     const text=a.title+" "+a.excerpt, eventDate=day(a.published);
@@ -202,6 +203,11 @@ async function main(){
     const available=a.revised!==null&&day(a.revised)===eventDate?eventDate:null;
     const eventKey="sports-news:"+hash(a.url+"|"+eventDate);
     leads.push({source_url:a.url,provider:a.provider,title:a.title,excerpt:a.excerpt,published_at:a.published,revised_at:a.revised,possible_tickers:symbols,relationship_register_matches:JSON.parse(JSON.stringify(registryMatches)),possible_parent_sources:indirect.map(x=>({...x})),possible_commercial_link:related,company_news:companyNews,relationship_change_hint:/\b(terminat\w*|part(?:s|ed|ing)? ways|split(?:s|ting)?|end(?:s|ed|ing)?|renew\w*|sign(?:s|ed|ing)?)\b/i.test(text)&&/\b(contract|deal|endorsement|partnership|sponsor\w*)\b/i.test(text),ownership_clue:/\b(owned by|subsidiary|parent company|acquired by)\b/i.test(text),historical_snapshot_status:available?"provider_same_day_revision":"unverified",relationship_status:"unverified"});
+    const changeHint=/\b(terminat\w*|part(?:s|ed|ing)? ways|split(?:s|ting)?|end(?:s|ed|ing)?|renew\w*|sign(?:s|ed|ing)?)\b/i.test(text)&&/\b(contract|deal|endorsement|partnership|sponsor\w*)\b/i.test(text);
+    if(changeHint)for(const match of registryMatches){
+      // A matching headline is an observation for later corroboration, not an authoritative contract edit.
+      relationshipChanges.push({kind:"relationship_change_lead",ticker:match.ticker,publication_date:eventDate,source_url:a.url,headline:a.title,excerpt:a.excerpt,prior_matches:JSON.parse(JSON.stringify(match)),status:"pending_corroboration",historical_contract_retained:true});
+    }
     if(!related||(!companyNews&&!sport.test(text)&&!registryMatches.some(x=>x.observations.length||x.terms.length>=2)))continue;
     for(const ticker of symbols){
       const member=continuous.universe.find(x=>x.ticker===ticker&&x.eligibleFrom<=eventDate&&(!x.eligibleTo||x.eligibleTo>eventDate));
@@ -223,11 +229,12 @@ async function main(){
   const manifest={config:{...method,key:(registry?"sports-homework:":"sports-blind:")+start+":"+end,startDate:start,endDate:end,events},evidence,sourceCoverage:[...(registry?[JSON.stringify({provider:"relationship_register",version:registry.version,profiles:registry.profiles.length,observations:registry.observations.length,tradeEligibility:"not_granted_by_register"})]:[]),...(auto?[JSON.stringify({provider:"astr_events_calendar",events:calendarEvents,ranges,reason:ranges.length?"event_windows":"no_active_or_uncovered_event_dates"})]:[]),...coverage.map(c=>JSON.stringify(c)),...ownershipCoverage.map(c=>JSON.stringify({provider:"newsapi_ownership",...c}))]};
   await mkdir(out,{recursive:true});
   await writeFile(join(out,"evidence.json"),JSON.stringify(manifest,null,2));
-  await writeFile(join(out,"discovery.json"),JSON.stringify({start,end,calendarEvents,ranges,coverage,ownershipCoverage,relationshipRegister:registry?{version:registry.version,profiles:registry.profiles.length,observations:registry.observations.length}:null,stockCoverage:tickers.map(ticker=>({ticker,newsLeads:leads.filter(l=>Array.isArray(l["possible_tickers"])&&l["possible_tickers"].includes(ticker)).length,candidates:evidence.filter(e=>e.candidate.ticker===ticker).length})),leads,limitations:["Provider tags and text matches are unverified leads, not verified athlete/brand/parent links.","No historical article revision is assumed available from publication alone.","No full archive coverage is implied by an empty result."]},null,2));
+  await writeFile(join(out,"discovery.json"),JSON.stringify({start,end,calendarEvents,ranges,coverage,ownershipCoverage,relationshipRegister:registry?{version:registry.version,profiles:registry.profiles.length,observations:registry.observations.length}:null,relationshipChanges,stockCoverage:tickers.map(ticker=>({ticker,newsLeads:leads.filter(l=>Array.isArray(l["possible_tickers"])&&l["possible_tickers"].includes(ticker)).length,candidates:evidence.filter(e=>e.candidate.ticker===ticker).length})),leads,limitations:["Provider tags and text matches are unverified leads, not verified athlete/brand/parent links.","No historical article revision is assumed available from publication alone.","No full archive coverage is implied by an empty result."]},null,2));
   if(process.argv.includes("--write")){
     const {SportsResearchStore}=await import("../src/sports-research/supabase-store");
     const store=new SportsResearchStore(), budget=430000000;
     const pending:{category:SportsCategory;key:string;payload:Snapshot}[]=[];
+    for(const change of relationshipChanges){const id="sports-relationship-change:"+hash(JSON.stringify(change));if(!await store.get("sourceEvidence",id))pending.push({category:"sourceEvidence",key:id,payload:{...change,first_seen_at:new Date().toISOString()}});}
     for(const lead of leads){const id="sports-auto:"+hash(JSON.stringify(lead));if(!await store.get("sourceEvidence",id))pending.push({category:"sourceEvidence",key:id,payload:{...lead,first_seen_at:new Date().toISOString()}});}
     for(const row of evidence){
       const payload=JSON.parse(JSON.stringify({kind:"automatic_research_candidate",event:events.find(e=>e.key===row.candidate.eventKey),row})) as Snapshot;
