@@ -9,6 +9,7 @@ import { isCalendarDate } from "../src/research/entity-history";
 import { AlpacaMarketDataClient } from "../src/market-data/alpaca";
 import { easternDate } from "../src/market-data/calendar";
 import { verifyDirectAnnouncement, verifyIndirectAnnouncement } from "../src/sports-research/source-verification";
+import { lookupRelationships, validateRegister, type RelationshipRegister } from "../src/sports-research/relationship-register";
 
 const arg = (name: string) => { const i = process.argv.indexOf("--" + name); return i >= 0 ? process.argv[i + 1] : undefined; };
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -29,16 +30,16 @@ async function request(url: URL, headers: Record<string,string>) {
   if (!response.ok) throw new Error("HTTP "+response.status);
   return await response.json();
 }
-function article(provider: string, row: any): Article | null {
+function article(provider: string, row: any, registry?: RelationshipRegister): Article | null {
   const published = provider === "alpaca" ? row.created_at : row.publishedAt;
   if (!timestamp(published) || !validUrl(row.url)) return null;
   const title = clean(row.headline ?? row.title), excerpt = clean(row.summary ?? row.description);
-  if (!title || (!sport.test(title+" "+excerpt)&&!/\b(owned by|subsidiary of|parent company)\b/i.test(title+" "+excerpt))) return null;
+  if (!title || (!sport.test(title+" "+excerpt)&&!/\b(owned by|subsidiary of|parent company)\b/i.test(title+" "+excerpt)&&!(registry&&link.test(title+" "+excerpt)&&lookupRelationships(registry,title+" "+excerpt,day(new Date(published).toISOString())).some(x=>x.observations.length||x.terms.length>=2)))) return null;
   return {provider,url:row.url,title,excerpt,published:new Date(published).toISOString(),
     revised:timestamp(row.updated_at)?new Date(row.updated_at).toISOString():null,
     symbols:Array.isArray(row.symbols)?row.symbols.filter((x: unknown): x is string=>typeof x==="string" && /^[A-Z][A-Z0-9.-]{0,9}$/.test(x)):[]};
 }
-async function collect(provider: "newsapi"|"alpaca", start: string, end: string, tickers: string[], rows: Article[]): Promise<Coverage> {
+async function collect(provider: "newsapi"|"alpaca", start: string, end: string, tickers: string[], rows: Article[], registry?: RelationshipRegister): Promise<Coverage> {
   const c: Coverage = {provider,start,end,status:"complete_response",pages:0,received:0};
   if (provider==="newsapi" ? !key : !ak || !as) { c.status="credential_not_configured"; return c; }
   let token = "";
@@ -56,7 +57,7 @@ async function collect(provider: "newsapi"|"alpaca", start: string, end: string,
       const items=provider==="newsapi"?body.articles:body.news;
       if(!Array.isArray(items)) throw new Error("Invalid provider response");
       c.pages++; c.received+=items.length;
-      for(const item of items){const a=article(provider,item);if(a && day(a.published)>=start && day(a.published)<=end)rows.push(a);}
+      for(const item of items){const a=article(provider,item,registry);if(a && day(a.published)>=start && day(a.published)<=end)rows.push(a);}
       if(provider==="newsapi"){if(c.received>=Number(body.totalResults)||!items.length)return c;}
       else {const next=body.next_page_token;if(!next)return c;if(next===token)throw new Error("Repeated page token");token=next;}
     }
@@ -136,6 +137,8 @@ async function main(){
   const base=JSON.parse(await readFile("data/sports/backtest-v1.json","utf8")) as ReplayConfig;
   const continuous=JSON.parse(await readFile("data/sports/continuous-v1.json","utf8")) as ContinuousConfig;
   const tickers=[...new Set(continuous.universe.map(x=>x.ticker))];
+  const registry=auto||process.argv.includes("--relationships")?JSON.parse(await readFile("data/sports/relationship-register-v1.json","utf8")) as RelationshipRegister:undefined;
+  if(registry)validateRegister(registry,tickers);
   // Only use public issuer names for ticker resolution, never the preselected event/relationship selectors.
   const profiles=(JSON.parse(await readFile("data/sports/stock-event-candidates-v2.json","utf8")) as {profiles:{company:string;ticker:string}[]}).profiles;
   const normal=(s:string)=>(" "+s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ");
@@ -145,7 +148,7 @@ async function main(){
   const ranges=selectedRanges??[{start,end}];
   for(const range of ranges)for(let from=range.start;from<=range.end;){
     const next=add(from,27),to=next<range.end?next:range.end;
-    coverage.push(...await Promise.all([collect("newsapi",from,to,tickers,rows),collect("alpaca",from,to,tickers,rows)]));
+    coverage.push(...await Promise.all([collect("newsapi",from,to,tickers,rows,registry),collect("alpaca",from,to,tickers,rows,registry)]));
     from=add(to,1);
   }
   const completedRanges=coverage.filter(x=>x.status==="complete_response"&&coverage.filter(y=>y.start===x.start&&y.end===x.end&&y.status!=="credential_not_configured").every(y=>y.status==="complete_response")).map(x=>({start:x.start,end:x.end}));
@@ -184,12 +187,13 @@ async function main(){
     const explicit=[...text.matchAll(/\b(?:NYSE|NASDAQ|AMEX)\s*:\s*([A-Z][A-Z0-9.-]{0,9})\b/g)].map(x=>x[1]!).filter(Boolean);
     // Provider tags and explicit exchange references are discovery leads, not proof of ownership or contracts.
     const indirect=namesIn(text).flatMap(name=>ownership.get(name)??[]);
-    const symbols=[...new Set([...a.symbols,...explicit,...issuerMatches(text),...indirect.map(x=>x.ticker)])];
+    const registryMatches=registry?lookupRelationships(registry,text,eventDate):[];
+    const symbols=[...new Set([...a.symbols,...explicit,...issuerMatches(text),...indirect.map(x=>x.ticker),...registryMatches.map(x=>x.ticker)])];
     const related=link.test(text)||/\b(championship|playoffs|finals|opening day|tournament|season opener)\b/i.test(text);
     const available=a.revised!==null&&day(a.revised)===eventDate?eventDate:null;
     const eventKey="sports-news:"+hash(a.url+"|"+eventDate);
-    leads.push({source_url:a.url,provider:a.provider,title:a.title,excerpt:a.excerpt,published_at:a.published,revised_at:a.revised,possible_tickers:symbols,possible_parent_sources:indirect.map(x=>({...x})),possible_commercial_link:related,ownership_clue:/\b(owned by|subsidiary|parent company|acquired by)\b/i.test(text),historical_snapshot_status:available?"provider_same_day_revision":"unverified",relationship_status:"unverified"});
-    if(!related||!sport.test(text))continue;
+    leads.push({source_url:a.url,provider:a.provider,title:a.title,excerpt:a.excerpt,published_at:a.published,revised_at:a.revised,possible_tickers:symbols,relationship_register_matches:JSON.parse(JSON.stringify(registryMatches)),possible_parent_sources:indirect.map(x=>({...x})),possible_commercial_link:related,ownership_clue:/\b(owned by|subsidiary|parent company|acquired by)\b/i.test(text),historical_snapshot_status:available?"provider_same_day_revision":"unverified",relationship_status:"unverified"});
+    if(!related||(!sport.test(text)&&!registryMatches.some(x=>x.observations.length||x.terms.length>=2)))continue;
     for(const ticker of symbols){
       const member=continuous.universe.find(x=>x.ticker===ticker&&x.eligibleFrom<=eventDate&&(!x.eligibleTo||x.eligibleTo>eventDate));
       if(!member||member.role==="equipment"||member.role==="gaming")continue;
@@ -207,10 +211,10 @@ async function main(){
     }
   }
   const {candidates:_c,events:_e,...method}=base;
-  const manifest={config:{...method,key:"sports-blind:"+start+":"+end,startDate:start,endDate:end,events},evidence,sourceCoverage:[...(auto?[JSON.stringify({provider:"astr_events_calendar",events:calendarEvents,ranges,reason:ranges.length?"event_windows":"no_active_or_uncovered_event_dates"})]:[]),...coverage.map(c=>JSON.stringify(c)),...ownershipCoverage.map(c=>JSON.stringify({provider:"newsapi_ownership",...c}))]};
+  const manifest={config:{...method,key:"sports-blind:"+start+":"+end,startDate:start,endDate:end,events},evidence,sourceCoverage:[...(registry?[JSON.stringify({provider:"relationship_register",version:registry.version,profiles:registry.profiles.length,observations:registry.observations.length,tradeEligibility:"not_granted_by_register"})]:[]),...(auto?[JSON.stringify({provider:"astr_events_calendar",events:calendarEvents,ranges,reason:ranges.length?"event_windows":"no_active_or_uncovered_event_dates"})]:[]),...coverage.map(c=>JSON.stringify(c)),...ownershipCoverage.map(c=>JSON.stringify({provider:"newsapi_ownership",...c}))]};
   await mkdir(out,{recursive:true});
   await writeFile(join(out,"evidence.json"),JSON.stringify(manifest,null,2));
-  await writeFile(join(out,"discovery.json"),JSON.stringify({start,end,calendarEvents,ranges,coverage,ownershipCoverage,leads,limitations:["Provider tags and text matches are unverified leads, not verified athlete/brand/parent links.","No historical article revision is assumed available from publication alone.","No full archive coverage is implied by an empty result."]},null,2));
+  await writeFile(join(out,"discovery.json"),JSON.stringify({start,end,calendarEvents,ranges,coverage,ownershipCoverage,relationshipRegister:registry?{version:registry.version,profiles:registry.profiles.length,observations:registry.observations.length}:null,leads,limitations:["Provider tags and text matches are unverified leads, not verified athlete/brand/parent links.","No historical article revision is assumed available from publication alone.","No full archive coverage is implied by an empty result."]},null,2));
   if(process.argv.includes("--write")){
     const {SportsResearchStore}=await import("../src/sports-research/supabase-store");
     const store=new SportsResearchStore(), budget=430000000;
@@ -227,7 +231,7 @@ async function main(){
     pending.push({category:"sourceRuns",key:runKey,payload:{start,end,automatic:auto,calendar_driven:auto,calendar_events:calendarEvents,completed_ranges:completedRanges,coverage_complete:coverage.filter(c=>c.status!=="credential_not_configured").length>0&&coverage.filter(c=>c.status!=="credential_not_configured").every(c=>c.status==="complete_response"),coverage:coverage.map(c=>({...c})),leads:leads.length,candidates:evidence.length}});
     await store.appendBatch(pending,budget);
   }
-  console.log(JSON.stringify({start,end,calendarEvents:calendarEvents.length,ranges,coverage,leads:leads.length,candidates:evidence.length,verifiedCandidates:evidence.filter(x=>x.candidate.parentEvidenceStatus==="verified"&&x.candidate.exposureEvidenceStatus==="verified").length},null,2));
+  console.log(JSON.stringify({start,end,calendarEvents:calendarEvents.length,ranges,coverage,leads:leads.length,candidates:evidence.length,relationshipRegisterProfiles:registry?.profiles.length??0,relationshipRegisterMatches:leads.filter(l=>Array.isArray(l["relationship_register_matches"])&&l["relationship_register_matches"].length>0).length,verifiedCandidates:evidence.filter(x=>x.candidate.parentEvidenceStatus==="verified"&&x.candidate.exposureEvidenceStatus==="verified").length},null,2));
   if(ranges.length&&!coverage.some(c=>c.pages>0))process.exitCode=1;
 }
 main().catch(e=>{console.error(e instanceof Error?e.message:"Sports discovery failed");process.exitCode=1;});
