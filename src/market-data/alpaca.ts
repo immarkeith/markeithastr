@@ -18,6 +18,8 @@ interface BarsPage {
 
 /** "iex" is the single exchange ASTR collects live; "sip" is the consolidated tape, free for anything older than fifteen minutes. */
 export type PriceFeed = "iex" | "sip";
+/** One request may name many symbols; the provider pages by bars, not by symbols. Verified live with 2,000 symbols (December 2026). */
+export const MAX_SYMBOLS = 2000;
 export interface AlpacaAsset { id: string; symbol: string; name: string; exchange: string; status: string; tradable: boolean }
 export interface CorporateAction { type: string; record: Record<string, unknown> }
 
@@ -142,7 +144,8 @@ export class AlpacaMarketDataClient {
     feed: PriceFeed = "iex",
   ): Promise<IntradayBar[]> {
     if (tickers.length === 0) return [];
-    if (tickers.length > 100) throw new Error("Alpaca symbol batches cannot exceed 100");
+    if (tickers.length > MAX_SYMBOLS) throw new Error(`Alpaca symbol batches cannot exceed ${MAX_SYMBOLS}`);
+    const byProvider = new Map(tickers.map((t) => [providerTicker(t), t]));
     if (Number.isNaN(Date.parse(start)) || Number.isNaN(Date.parse(endExclusive)) || Date.parse(endExclusive) <= Date.parse(start)) {
       throw new Error("Intraday bars require a valid increasing UTC interval");
     }
@@ -156,7 +159,7 @@ export class AlpacaMarketDataClient {
       if (pageToken) params.set("page_token", pageToken);
       const page = await this.request<BarsPage>(this.dataBaseUrl, "/v2/stocks/bars", params);
       for (const [rawTicker, bars] of Object.entries(page.bars ?? {})) {
-        const ticker = tickers.find((t) => providerTicker(t) === rawTicker.toUpperCase()) ?? rawTicker.toUpperCase();
+        const ticker = byProvider.get(rawTicker.toUpperCase()) ?? rawTicker.toUpperCase();
         for (const bar of bars ?? []) {
           if (!bar.t || Number.isNaN(Date.parse(bar.t)) || ![bar.o, bar.h, bar.l, bar.c, bar.v].every(isFiniteNumber) || bar.o <= 0 || bar.h <= 0 || bar.l <= 0 || bar.c <= 0 || bar.v < 0) {
             if (onInvalid) { onInvalid(ticker); continue; }
@@ -180,7 +183,8 @@ export class AlpacaMarketDataClient {
     feed: PriceFeed = "iex",
   ): Promise<DailyBar[]> {
     if (tickers.length === 0) return [];
-    if (tickers.length > 100) throw new Error("Alpaca symbol batches cannot exceed 100");
+    if (tickers.length > MAX_SYMBOLS) throw new Error(`Alpaca symbol batches cannot exceed ${MAX_SYMBOLS}`);
+    const byProvider = new Map(tickers.map((t) => [providerTicker(t), t]));
     assertDateString(start, "bar start");
     assertDateString(endExclusive, "exclusive bar end");
 
@@ -200,7 +204,7 @@ export class AlpacaMarketDataClient {
       if (pageToken) params.set("page_token", pageToken);
       const page = await this.request<BarsPage>(this.dataBaseUrl, "/v2/stocks/bars", params);
       for (const [rawTicker, bars] of Object.entries(page.bars ?? {})) {
-        const ticker = tickers.find((t) => providerTicker(t) === rawTicker.toUpperCase()) ?? rawTicker.toUpperCase();
+        const ticker = byProvider.get(rawTicker.toUpperCase()) ?? rawTicker.toUpperCase();
         for (const bar of bars ?? []) {
           if (
             !bar.t ||

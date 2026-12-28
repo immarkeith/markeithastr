@@ -27,9 +27,13 @@
     "data:attempts": "tsx scripts/collection-attempts.ts",
     "data:archive-intraday": "tsx scripts/intraday-archive.ts",
     "data:weekly-backup": "tsx scripts/weekly-backup.ts",
+    "data:screen-audit": "tsx scripts/screening-audit.ts",
+    "data:sip": "tsx scripts/sip-market.ts",
     "data:recover-history": "tsx scripts/historical-recovery.ts",
     "research:review": "tsx scripts/researcher-review.ts",
     "research:daily": "tsx scripts/researcher-daily.ts",
+    "research:session": "tsx scripts/researcher-session.ts",
+    "research:raw": "tsx scripts/researcher-raw.ts",
     "research:weekly": "tsx scripts/researcher-weekly.ts"
   },
   "dependencies": {

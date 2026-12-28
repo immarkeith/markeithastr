@@ -1,0 +1,62 @@
+name: SIP close reconciliation
+# 4:30 PM Eastern: pulls the whole finished session again from the consolidated tape (SIP), checks every interval, saves it for the
+# latest week, and adds the day to the raw daily files in Google Drive. Then all seven departments run on the raw daily history.
+# Two UTC times cover daylight saving. Neither is skipped by season: each does whatever is still missing, so a late or dropped start
+# is made up by the other one or by the next day, and a finished day is never pulled twice. On a winter day the first one starts
+# before the close and only makes up earlier days. Paper only: no database rows are changed and no orders are placed.
+on:
+  schedule:
+    - cron: "30 20 * * 1-5"
+    - cron: "30 21 * * 1-5"
+  workflow_dispatch:
+# One at a time: a second start waits for the first.
+concurrency: { group: sip-close, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Reconcile the session on SIP and update the raw daily files
+        id: sip
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          ASTR_TRIGGER: ${{ github.event_name }}
+        run: bun run data:sip -- --mode close --write
+      # The yearly raw files never change, so they are kept between runs instead of downloading about 240 MB from Drive each day.
+      - name: Reuse verified raw price files
+        if: steps.sip.outputs.research == 'yes'
+        uses: actions/cache@v4
+        with:
+          path: /tmp/astr/raw-research
+          key: astr-raw-research-${{ steps.sip.outputs.month }}
+          restore-keys: astr-raw-research-
+      - name: Run all seven departments on the raw SIP daily history
+        if: steps.sip.outputs.research == 'yes'
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: bun run research:raw -- --write
+      - name: Save the raw-price results
+        if: steps.sip.outputs.research == 'yes'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/research/raw
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit -m "Raw-price research $(date -u +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

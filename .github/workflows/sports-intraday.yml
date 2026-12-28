@@ -48,3 +48,27 @@ jobs:
           ARGS="--write --budget-bytes 430000000 --holdings /tmp/astr/holdings.json"
           if [ "${{ inputs.backfill }}" = "true" ]; then ARGS="$ARGS --backfill"; else ARGS="$ARGS --forward-only"; fi
           bun run data:intraday -- $ARGS
+      # SIP serves an interval once it is fifteen minutes old, so each run saves the interval before the one IEX just collected.
+      # Whole market, private file storage, no database rows. A missed interval is made up by the next run; problems only warn.
+      - name: Save the previous interval from the consolidated tape (SIP)
+        if: ${{ !cancelled() && !inputs.backfill }}
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+          ASTR_TRIGGER: ${{ github.event_name }}
+        run: bun run data:sip -- --mode delayed --write
+      # All seven departments look at the day so far. Skips itself when no new interval arrived; paper only.
+      - name: Update the researchers with the new prices
+        if: ${{ !cancelled() && !inputs.backfill }}
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+        run: bun run research:session -- --write

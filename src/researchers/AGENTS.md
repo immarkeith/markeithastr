@@ -11,3 +11,5 @@
 - Every replay accepts a listen-only `observe` and must give identical results with or without it; Sports decisions come from its saved evaluation records (`continuous/decisions.ts`).
 - Forward results (`data/research/forward/`) are append-only: `mergeForward` never rewrites a finished trade. `scripts/researcher-daily.ts` writes repository files only, never database rows.
 - Discovery (`universal/discovery.ts`) decides what is investigated, never what is bought: a learned per-stock floor may only go below its department's starting floor, because learning must widen research, not narrow it. Moves are found at the close they show, from earlier prices only.
+- The raw-price track (`scripts/researcher-raw.ts`, `data/research/raw/`) runs frozen versions on raw SIP daily history under keys ending `:raw-sip`; it never blends with results on the original file. Stocks outside `studied-stocks.json` are reported apart, because the rules were shaped on the others.
+- `session-update.ts` watches after each fifteen-minute pull and keeps first-seen times only; no formula may read its record as a decision input without a new version.

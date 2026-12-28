@@ -206,5 +206,11 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [ ] Each researcher's own strategies and thresholds, then the five-year chronological training on the raw-price history.
 
 ### Pending Saturday collection and retention revision (December 27, 2026)
-- [ ] Before deleting any temporary weekly data, compare the expected full-market stock/session coverage with the data actually collected. Identify missed stocks or incomplete coverage; evaluate missed stocks against the qualification criteria of every applicable researcher using available evidence. Recover missing 15-minute data for stocks qualifying for at least one researcher; do not repull confirmed nonqualifiers. An unresolved qualification is not a confirmed nonqualification. Then retain and migrate qualifying data under the Saturday plan. This is a pending change, not current workflow behavior.
+- [x] (Built December 28 as the Saturday screening audit on SIP file storage.) Before deleting any temporary weekly data, compare the expected full-market stock/session coverage with the data actually collected. Identify missed stocks or incomplete coverage; evaluate missed stocks against the qualification criteria of every applicable researcher using available evidence. Recover missing 15-minute data for stocks qualifying for at least one researcher; do not repull confirmed nonqualifiers. An unresolved qualification is not a confirmed nonqualification. Then retain and migrate qualifying data under the Saturday plan.
 
+### SIP and IEX hybrid, raw-price research (December 28, 2026)
+- [x] Rules in the researcher document; one full-market SIP week measured (about 15 MB as files); delayed SIP, 4:30 PM reconciliation, raw daily updates and the Saturday audit built and tested.
+- [x] All seven departments run on raw SIP daily history; update after each 15-minute pull (watching only).
+- [ ] Owner: confirm the first SIP close reconciliation run in GitHub (needs the run summary).
+- [ ] All-Market Intraday Profit version that decides entries and exits from 15-minute bars.
+- [ ] Explicit forecasts, and the scaled Sports check, as new versions.

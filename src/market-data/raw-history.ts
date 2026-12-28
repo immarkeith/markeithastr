@@ -38,6 +38,10 @@ export interface RawManifest {
   version: 1; priceBasis: "raw"; daily: Record<string, RawDailyEntry>;
   corporateActions: (RawFile & { start: string; end: string; counts: Record<string, number> }) | null;
   universe: (RawFile & { asOf: string; symbols: number }) | null;
+  /** Month files that continue the yearly ones day by day, keyed feed-YYYY-MM. Only sessions after the yearly file ends are in them. */
+  recent?: Record<string, RawDailyEntry>;
+  /** Splits, dividends and the rest since the main corporate-action file ends. */
+  recentActions?: (RawFile & { start: string; end: string; counts: Record<string, number> }) | null;
   /** Files replaced by a newer build. They stay in Drive; nothing is deleted. */
   retired: Array<{ fileName: string; fileId: string; retiredAt: string }>;
 }
@@ -45,11 +49,21 @@ export const emptyManifest = (): RawManifest => ({ version: 1, priceBasis: "raw"
 export function parseManifest(text: string): RawManifest {
   const m = JSON.parse(text) as Partial<RawManifest> | null;
   if (!m || m.version !== 1 || m.priceBasis !== "raw" || !m.daily || typeof m.daily !== "object" || !Array.isArray(m.retired)) throw new Error("The raw-history index is not readable; nothing was changed");
-  return { version: 1, priceBasis: "raw", daily: m.daily, corporateActions: m.corporateActions ?? null, universe: m.universe ?? null, retired: m.retired };
+  return { version: 1, priceBasis: "raw", daily: m.daily, corporateActions: m.corporateActions ?? null, universe: m.universe ?? null, retired: m.retired,
+    ...(m.recent ? { recent: m.recent } : {}), ...(m.recentActions ? { recentActions: m.recentActions } : {}) };
 }
-/** Raw daily files of one feed as archive registrations. They carry their basis and feed, so the history reader refuses to mix them with anything else. */
-export const rawArchiveSpecs = (m: RawManifest, feed: PriceFeed): ArchiveSpec[] => Object.values(m.daily).filter((e) => e.feed === feed).sort((a, b) => a.year.localeCompare(b.year)).map((e) => ({
-  priceBasis: "raw", feed, id: `daily-raw-${feed}-${e.year}`, driveFileId: e.fileId, zipSha256: e.zipSha256, csvName: e.csvName, csvSha256: e.csvSha256, rowCount: e.rows, tickerCount: e.stocks, firstDate: e.firstDate, lastDate: e.lastDate }));
+/**
+ * Raw daily files of one feed as archive registrations: the yearly files, then the month files that continue them. They carry
+ * their basis and feed, so the history reader refuses to mix them with anything else. A month file whose sessions a rebuilt
+ * yearly file now covers is left out, so no session is ever read twice.
+ */
+export function rawArchiveSpecs(m: RawManifest, feed: PriceFeed): ArchiveSpec[] {
+  const years = Object.values(m.daily).filter((e) => e.feed === feed), covered = years.map((e) => e.rangeEnd).sort().at(-1) ?? "";
+  const months = Object.values(m.recent ?? {}).filter((e) => e.feed === feed && e.rangeEnd > covered);
+  for (const e of months) if (e.rangeStart <= covered) throw new Error(`Raw daily month file ${e.year} overlaps the yearly file; run the daily raw update once to rebuild it`);
+  return [...years, ...months].sort((a, b) => a.rangeStart < b.rangeStart ? -1 : 1).map((e) => ({
+    priceBasis: "raw", feed, id: `daily-raw-${feed}-${e.year}`, driveFileId: e.fileId, zipSha256: e.zipSha256, csvName: e.csvName, csvSha256: e.csvSha256, rowCount: e.rows, tickerCount: e.stocks, firstDate: e.firstDate, lastDate: e.lastDate }));
+}
 
 export interface ManifestStore { load(): Promise<RawManifest>; save(m: RawManifest): Promise<void> }
 export function localManifest(path: string): ManifestStore {
@@ -119,7 +133,7 @@ export interface RawDailyBuild {
  * list of which stocks traded in which month. No qualification rule is applied. A request that fails stops the build, so a
  * finished file never hides a collection failure: a stock absent from it is one the provider answered for with no bar.
  */
-export async function buildRawDaily(o: { client: RawDailyClient; feed: PriceFeed; year: string; sessions: string[]; tickers: string[]; dir: string; concurrency?: number }): Promise<RawDailyBuild> {
+export async function buildRawDaily(o: { client: RawDailyClient; feed: PriceFeed; year: string; sessions: string[]; tickers: string[]; dir: string; concurrency?: number; batchSize?: number }): Promise<RawDailyBuild> {
   const sessions = [...new Set(o.sessions)].sort(), wanted = new Set(sessions), start = sessions[0], end = sessions.at(-1);
   if (!start || !end) throw new Error(`No trading sessions to collect for ${o.year}`);
   const tickers = [...new Set(o.tickers)].filter((t) => REQUESTABLE.test(t)).sort();
@@ -162,7 +176,7 @@ export async function buildRawDaily(o: { client: RawDailyClient; feed: PriceFeed
   };
   // Stocks are fetched in sorted groups and written in that order, so the same bars always produce the same file.
   const csvSha256 = await writeLines(csvPath, BAR_HEADER, (async function* () {
-    for (const group of chunks(chunks(tickers, 100), o.concurrency ?? 4)) for (const text of await Promise.all(group.map(one))) yield text;
+    for (const group of chunks(chunks(tickers, o.batchSize ?? 100), o.concurrency ?? 4)) for (const text of await Promise.all(group.map(one))) yield text;
   })());
   await writeFile(activityPath, `${ACTIVITY_HEADER}\n${activity.join("")}`);
   const fileName = `astr-daily-raw-${o.feed}-${o.year}-${rows ? `${first}_${last}` : "empty"}-${csvSha256.slice(0, 12)}.zip`, zipPath = join(o.dir, fileName);
@@ -172,16 +186,16 @@ export async function buildRawDaily(o: { client: RawDailyClient; feed: PriceFeed
     missingSessions: sessions.filter((s) => !perSession.has(s)), stocksRequested: tickers.length, stocksWithoutBars: tickers.length - stocks - refused.length, rejected, refusedSymbols: refused.length };
 }
 /** The CSV inside a ZIP must carry the expected fingerprint. */
-async function checkCsv(zipPath: string, csvName: string, csvSha256: string): Promise<void> {
+export async function checkCsv(zipPath: string, csvName: string, csvSha256: string): Promise<void> {
   const scratch = `${zipPath}.check`;
   await rm(scratch, { force: true });
   try { await extractCsv(zipPath, scratch, csvName); if (await sha256File(scratch) !== csvSha256) throw new Error("Raw daily file contents do not match what was built"); }
   finally { await rm(scratch, { force: true }); }
 }
 
-type Drive = Pick<OwnerDrive, "find" | "upload" | "download" | "freeBytes">;
+export type Drive = Pick<OwnerDrive, "find" | "upload" | "download" | "freeBytes">;
 /** Uploads a built file (or finds the identical one from an interrupted run), downloads it again and checks it before it counts. */
-async function store(drive: Drive, zipPath: string, fileName: string, zipSha256: string, check: (path: string) => Promise<void>): Promise<{ fileId: string; zipSha256: string; reused: boolean }> {
+export async function storeVerified(drive: Drive, zipPath: string, fileName: string, zipSha256: string, check: (path: string) => Promise<void>): Promise<{ fileId: string; zipSha256: string; reused: boolean }> {
   const found = await drive.find(fileName), fileId = found ?? await drive.upload(fileName, zipPath), back = `${zipPath}.back`;
   await rm(back, { force: true });
   try {
@@ -247,7 +261,7 @@ export async function runRawHistory(o: RawRunOptions): Promise<RawRunReport> {
       const summary = { key: w.key, rows: built.rows, stocks: built.stocks, megabytes: megabytes(built.zipBytes), firstDate: built.firstDate, lastDate: built.lastDate, sessionsExpected: w.expected.length,
         missingSessions: built.missingSessions, stocksRequested: built.stocksRequested, stocksWithoutBars: built.stocksWithoutBars, rejected: built.rejected, refusedSymbols: built.refusedSymbols };
       if (!built.rows) { report.files.push({ ...summary, action: "empty" }); report.remaining--; failuresInARow = 0; await rm(join(o.cacheDir, `build-${w.key}`), { recursive: true, force: true }); continue; }
-      const saved = live ? await store(o.drive!, built.zipPath, built.fileName, built.zipSha256, (path) => checkCsv(path, built.csvName, built.csvSha256)) : { fileId: "local", zipSha256: built.zipSha256, reused: false };
+      const saved = live ? await storeVerified(o.drive!, built.zipPath, built.fileName, built.zipSha256, (path) => checkCsv(path, built.csvName, built.csvSha256)) : { fileId: "local", zipSha256: built.zipSha256, reused: false };
       // The checked copy is kept for this run, so the stock list and the fifteen-minute step need no second download.
       const kept = join(o.cacheDir, built.fileName);
       await rm(kept, { force: true });
@@ -284,8 +298,8 @@ export async function runRawHistory(o: RawRunOptions): Promise<RawRunReport> {
     }
     const universe = await buildUniverse({ assets: o.assets, renames: actions.renames, spans, asOf: latest, dir });
     const stamp = new Date().toISOString(), none = async () => {};
-    const a = live ? await store(o.drive!, actions.zipPath, actions.fileName, actions.zipSha256, none) : { fileId: "local", zipSha256: actions.zipSha256 };
-    const u = live ? await store(o.drive!, universe.zipPath, universe.fileName, universe.zipSha256, none) : { fileId: "local", zipSha256: universe.zipSha256 };
+    const a = live ? await storeVerified(o.drive!, actions.zipPath, actions.fileName, actions.zipSha256, none) : { fileId: "local", zipSha256: actions.zipSha256 };
+    const u = live ? await storeVerified(o.drive!, universe.zipPath, universe.fileName, universe.zipSha256, none) : { fileId: "local", zipSha256: universe.zipSha256 };
     for (const old of [manifest.corporateActions, manifest.universe]) if (old && old.fileId !== "local" && old.fileId !== a.fileId && old.fileId !== u.fileId) manifest.retired.push({ fileName: old.fileName, fileId: old.fileId, retiredAt: stamp });
     manifest.corporateActions = { fileId: a.fileId, fileName: actions.fileName, zipSha256: a.zipSha256, zipBytes: actions.zipBytes, verifiedAt: stamp, start, end: latest, counts: actions.counts };
     manifest.universe = { fileId: u.fileId, fileName: universe.fileName, zipSha256: u.zipSha256, zipBytes: universe.zipBytes, verifiedAt: stamp, asOf: latest, symbols: universe.symbols };

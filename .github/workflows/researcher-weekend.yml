@@ -28,6 +28,24 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      # Saturday only: what the live screen got right, should not have picked and missed, judged on verified SIP prices. Then the week's
+      # fifteen-minute SIP bars of every stock that qualified go to Google Drive. Live records and thresholds are not changed.
+      - name: Screening hindsight audit
+        if: ${{ github.event.schedule == '0 18 * * 6' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'deep') }}
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          SAVE: ${{ github.event_name == 'schedule' || inputs.save }}
+        run: |
+          if [[ "$SAVE" == "true" ]]; then bun run data:screen-audit -- --write; else bun run data:screen-audit; fi
       - name: Run the weekend review for all seven departments
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

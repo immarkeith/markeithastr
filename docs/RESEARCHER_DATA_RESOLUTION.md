@@ -14,19 +14,38 @@ Applies to **all seven active departments**: Day-2-Day (All-Market Intraday Prof
 - Give finer-resolution evidence greater influence when it supports a more precise inference, especially for intraday entry and exit timing. Weight evidence according to each researcher's objective and horizon; daily history remains valuable for longer-term behavior.
 - Actual historical 15-minute coverage must be measured, not assumed to be 90 days or one year. Chart display aggregation is not a research-input retention limit.
 
-## Price sources: keep them separate
-| Data | Source | Coverage saved |
+## Price sources: SIP is the record, IEX is live
+Owner decision, December 28, 2026. SIP combines trades from all U.S. exchanges; IEX is one exchange. SIP is the authoritative history. IEX is provisional: it is what ASTR can see immediately at $0.
+
+| When (Eastern) | Source | What happens |
 | --- | --- | --- |
-| Raw daily, primary | SIP (all exchanges) | From July 27, 2020 |
-| Raw daily, cross-check | IEX (single exchange) | From July 27, 2020 |
-| 15-minute history | IEX (single exchange) | July 27, 2020 – September 24, 2026; every stock with an IEX daily bar that month |
-| 15-minute, ongoing | IEX (single exchange) | From September 25, 2026; only stocks on the qualification-led list, so narrower than the history |
-| Splits, dividends, mergers, name changes | Separate corporate-action records | Never written into prices |
+| Every 15 minutes, market hours | IEX | The interval that just closed is collected and screened at once |
+| Same run | SIP | The interval before it is saved for the whole market; the free plan serves SIP once it is 15 minutes old |
+| 4:30 PM, weekdays | SIP | The full session is pulled again, every interval checked, and the raw daily files are extended |
+| Saturday | SIP | Hindsight audit, then the week's qualified stocks move to Google Drive |
+
+| Data | Source | Where it is kept |
+| --- | --- | --- |
+| Raw daily history, primary | SIP | Google Drive, from January 2, 2020, extended after each close |
+| Raw daily history, cross-check | IEX | Google Drive, from July 27, 2020, extended after each close |
+| 15-minute history | IEX | Google Drive, July 27, 2020 – September 24, 2026; every stock with an IEX daily bar that month |
+| 15-minute, ongoing | IEX | Database, qualification-led list, 30 days, then Google Drive |
+| 15-minute, latest five sessions, whole market | SIP | Private file storage in ASTR's backend, not the database |
+| 15-minute, older weeks | SIP | Google Drive, stocks that qualified live or in hindsight |
+| Splits, dividends, mergers, name changes | Corporate-action records | Google Drive, extended after each close; never written into prices |
 | Original archive | Mixed adjusted and unadjusted | 2,692 stocks; preserved, not used for new training |
 
-- Never mix SIP and IEX inside one calculation. SIP counts all exchanges and IEX counts one, so their volumes are not comparable and their highs and lows can differ. Where 15-minute and daily bars are combined (for example relative volume or gaps), use IEX daily bars; use SIP daily for daily-only work.
-- All these prices are unadjusted. Apply corporate actions when calculating returns across a split, using only actions effective by the decision date.
+- **Never combine the two.** No calculation mixes SIP and IEX, and their volumes are never added. Each file states its source.
+- **Live decisions stay as made.** The time and reasons each stock qualified on IEX are never rewritten by SIP; Saturday's audit compares them.
+- Measured December 28, 2026: a full-market SIP session is about 3 MB compressed, so a week is about 15 MB. In the database the same week would pass the 350 MB warning by itself, which is why it is kept as files.
+- All prices are unadjusted. A trade held across a split is set aside, never counted as a gain or loss. Sports, which uses no absolute price level, runs on split-adjusted copies.
+- Hourly bars are built from saved 15-minute bars. Where those are missing, the fallback is daily.
 - A stock missing from 15-minute data after September 24, 2026 may simply not have been collected. Record it as not collected, not as no trading.
+
+## Saturday hindsight audit
+- Replays the week's screening on verified SIP prices at the same 15-minute steps, then reports picks confirmed, picks that should not have been made, stocks missed, and stocks missed because the live screen was not looking at them.
+- Shows what followed each kind of pick, and what looser or stricter scores would have done.
+- It improves future screening only. No threshold changes by itself: a change is a new, reviewed rules version, and one week is a small sample.
 
 ## How each department uses the data
 Starting plan, to be tested; not approved weights.
@@ -58,20 +77,21 @@ Starting plan, to be tested; not approved weights.
 - Reuse stored market data and verified archives rather than duplicate provider requests. Do not disrupt collection or recovery.
 - Keep existing formulas and results immutable; introduce versioned implementations and validate separately. Paper research only.
 
-## Status on December 27, 2026
+## Status on December 28, 2026
 | Item | State |
 | --- | --- |
 | Raw daily archives, corporate actions, 15-minute history | Saved and verified |
-| Daily review of all seven departments, after the close | Running, on the original mixed archive and daily bars |
-| Raw daily archives kept current automatically | Not built; they grow only when historical recovery is started by hand |
-| Departments reading raw daily prices | Not built |
-| Departments reading 15-minute bars | Not built |
-| Researcher update after each successful pull | Not built |
+| Raw daily files extended after each close | Built; first automatic run December 28, 4:30 PM |
+| Delayed SIP beside each IEX pull; 4:30 PM reconciliation | Built; first automatic run December 28 |
+| All seven departments on raw SIP daily prices, every listed stock | Built and run once through December 24, 2026; then after each close. Results in `data/research/raw/` |
+| Researcher update after each 15-minute pull | Built, watching only: records moves worth investigating and stops reached |
+| Saturday hindsight audit | Built; first automatic run January 2, 2027 |
+| Daily review on the original mixed archive | Still running beside the raw track; the two are never blended |
+| Formulas deciding entries and exits from 15-minute bars | Not built; needs new versions, starting with All-Market Intraday Profit |
 | Forecast before each entry | Not built |
-| Sports profit check scaled to holding time | Not built; still a flat +0.25% |
+| Sports profit check scaled to holding time | Applied when grading the raw track; the formula's own check is still a flat +0.25% |
 
-Build order: raw daily reader with corporate actions; 15-minute reader, starting with All-Market Intraday Profit; update after each pull; forecasts and the Sports profit check as new versions.
-
+Build order: 15-minute entries and exits for All-Market Intraday Profit as a new version; forecasts and the Sports check as new versions.
 
 # Existing researcher logic — consolidated review reference
 
@@ -763,13 +783,14 @@ Continuous SETUP_PARAMS_V1:
 - Empirical Bayes SHRINKAGE_K=2 global→role→ticker; percentile curve grade; dual gate expectedNet >0.0025, PF >1, grade ≥80 (to be replaced in a new version; see Resolved decision 3).
 
 ## 4. Automated Researcher Schedules
-- Planned, not built: each successful 15-minute or daily pull starts an update for every applicable researcher, without blocking collection or waiting for historical backfills.
+- After each 15-minute pull, every department looks at the day so far (watching only). It cannot fail or delay collection.
+- sip-close.yml: weekdays 20:30 and 21:30 UTC, so 4:30 PM Eastern all year; the other start only makes up what is missing. SIP reconciliation, raw daily files, then all seven departments on raw prices.
 - daily-bars.yml: weekdays 22:30 UTC, the later daily price sync.
 - weekly-archive.yml: Saturday 7:00 AM Eastern all year, Google Drive backup.
 - historical-recovery.yml: started by hand, separate from every live schedule.
 - sports-intraday.yml: weekdays 2,17,32,47 13–21 UTC plus hourly checkpoint 7 14–21 UTC; working DB budget 430 MB.
 - researcher-review.yml: after Daily bars backup sync; bun run research:daily -- --write; frozen versions, decisions, append forward trades data/research/forward/, data/research/reviews/<date>.json, public/data/departments.json; no DB rows or orders.
-- researcher-weekend.yml: Saturday 18:00 UTC deep --mode deep --write (whole history discovery, stock floors, one/two month audits, version comparisons); Sunday 14:00 UTC prep --mode prep --write (catch-up and week-ahead summary).
+- researcher-weekend.yml: Saturday 18:00 UTC screening hindsight audit, then deep --mode deep --write (whole history discovery, stock floors, one/two month audits, version comparisons); Sunday 14:00 UTC prep --mode prep --write (catch-up and week-ahead summary).
 
 ## 5. Additional Reference Files
 - docs/ASTR_UNIVERSAL_RESEARCHER_RULES.md (universal-v3)
