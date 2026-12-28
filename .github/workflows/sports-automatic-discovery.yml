@@ -1,0 +1,33 @@
+name: Sports Researcher automatic discovery
+on:
+  schedule:
+    # Daily including weekends, after regular market close.
+    - cron: "15 1 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: sports-automatic-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+      ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+      NEWS_KEY: ${{ secrets.NEWS_KEY || secrets.NEWS_API_KEY || secrets.NEWSAPI_KEY }}
+      GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+      GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+      GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+      GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Independently discover new events and corporate relationship leads
+        run: bun run scripts/sports-discover.ts --auto --write --out /tmp/astr/sports-auto
+      - name: Test new or unfinished leads when market results become available
+        if: ${{ !cancelled() }}
+        run: bun run scripts/sports-lead-study.ts --auto --out /tmp/astr/sports-auto
