@@ -33,14 +33,27 @@ function setLab(open){labLinks.hidden=!open;labToggle.setAttribute('aria-expande
 labToggle.addEventListener('click',()=>setLab(labLinks.hidden));
 menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();toggle.focus();}});document.addEventListener('click',e=>{if(!e.target.closest('.site-shell'))closeMenu();});
 const back=document.getElementById('back-top');window.addEventListener('scroll',()=>{back.hidden=window.scrollY<350;},{passive:true});back.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
-const notes={home:'Live trading has not started.',analyze:'To be decided.',settings:'To be decided.'};
+const notes={home:'Live trading has not started.',analyze:'To be decided.',settings:''};
+const settingsPanel=document.createElement('section');
+settingsPanel.id='settings-panel';settingsPanel.hidden=true;settingsPanel.setAttribute('aria-label','Settings');
+settingsPanel.innerHTML=`
+<section class="researcher-card"><h2>Notifications</h2><p>Choose which phone alerts you want to receive.</p><fieldset><legend>Alert preferences on this device</legend><label><input type="checkbox" data-pref="enabled"> Enable phone alerts</label><br><label><input type="checkbox" data-pref="warnings"> System warnings and recommendations</label><br><label><input type="checkbox" data-pref="audit"> Audit and repair results</label><br><label><input type="checkbox" data-pref="action"> Action required</label></fieldset><p><button type="button" disabled>Send test phone alert</button></p><p class="muted" role="status" id="settings-pref-status">Phone delivery is not connected. Preferences are local only.</p></section>
+<section class="researcher-card"><h2>System Warnings and Recommendations</h2><p>Storage, missing data, security and recurring problems, with suggested improvements.</p><p class="muted">Live warning status is not connected; no system health conclusion is available.</p></section>
+<section class="researcher-card"><h2>Self-Audit and Self-Healing</h2><p>Routine fixes may happen automatically when supported by the system.</p><dl><dt>Last check</dt><dd>Not available</dd><dt>Issues found</dt><dd>Not available</dd><dt>Issues fixed</dt><dd>Not available</dd><dt>Issues not fixed</dt><dd>Not available</dd></dl><p class="muted">Audit and repair reporting is not connected.</p></section>
+<section class="researcher-card"><h2>Action Required</h2><p>Issues ASTR cannot resolve, their urgency, and the steps you need to take.</p><p class="muted">Action status is not connected; unresolved issues cannot be assessed here.</p></section>`;
+document.getElementById('top').append(settingsPanel);
+for(const input of settingsPanel.querySelectorAll('[data-pref]')){
+  const key='astr.settings.notifications.'+input.dataset.pref;
+  try{input.checked=localStorage.getItem(key)==='true';}catch{}
+  input.addEventListener('change',()=>{try{localStorage.setItem(key,String(input.checked));}catch{document.getElementById('settings-pref-status').textContent='Preferences could not be saved on this device. Phone delivery is not connected.';}});
+}
 const saved=new Map(),cached=path=>{if(!saved.has(path))saved.set(path,load(path).catch(e=>{saved.delete(path);throw e;}));return saved.get(path);};
 let shown=0;
 async function show(){
   const route=parseRoute(location.hash),turn=++shown,lab=route.page==='lab',box=document.getElementById('researchers'),loading=document.getElementById('loading');
   document.title=`ASTR · ${lab?`Research Lab · ${route.title}`:route.title}`;
   document.getElementById('page-title').textContent=route.title;document.getElementById('page-section').hidden=!lab;
-  document.getElementById('page-note').textContent=notes[route.page]??'';document.getElementById('lab').hidden=!lab;document.getElementById('events-calendar').hidden=route.page!=='events-calendar';
+  document.getElementById('page-note').textContent=notes[route.page]??'';document.getElementById('lab').hidden=!lab;document.getElementById('events-calendar').hidden=route.page!=='events-calendar';settingsPanel.hidden=route.page!=='settings';
   menu.querySelectorAll('a').forEach(a=>{const on=a.getAttribute('href')===`#/${lab?`lab/${route.view}`:route.page}`;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   setLab(lab);box.replaceChildren();window.scrollTo(0,0);
   if(!lab)return;
