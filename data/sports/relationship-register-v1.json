@@ -1,0 +1,1724 @@
+{
+  "version": "sports-relationship-register-v1",
+  "reviewedOn": "2026-12-28",
+  "policy": "Search aliases and source-backed observations are not verified active contracts, event exposures or historical availability. Dates are observation/announcement dates unless expressly described; null end means unknown, not perpetual. No automatic trade eligibility. Manual blind mode must not read this file.",
+  "profiles": [
+    {
+      "ticker": "DKNG",
+      "company": "DraftKings",
+      "mode": "slate",
+      "scope": "DraftKings sportsbook offered NBA WNBA MLB NFL NCAA games; Super Bowl and March Madness",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "DraftKings"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "FLUT",
+      "company": "Flutter",
+      "mode": "slate",
+      "scope": "FanDuel sportsbook offered games; FanDuel TV and NBA partnerships",
+      "priceEligibleFrom": "2024-01-30",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "FanDuel",
+        "Betfair",
+        "Flutter Entertainment"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "PENN",
+      "company": "PENN Entertainment",
+      "mode": "slate",
+      "scope": "Barstool Sportsbook then ESPN BET then successor brand; offered games by date",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "ESPN BET",
+        "Barstool Sportsbook",
+        "PENN Entertainment"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "CZR",
+      "company": "Caesars",
+      "mode": "slate",
+      "scope": "Caesars Sportsbook offered games; Caesars Superdome NFL home games",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Caesars Sportsbook",
+        "Caesars Superdome"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "MGM",
+      "company": "MGM Resorts",
+      "mode": "slate",
+      "scope": "BetMGM offered games; MGM Resorts NBA Summer League historical title sponsorship",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "BetMGM",
+        "MGM Resorts"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "WYNN",
+      "company": "Wynn Resorts",
+      "mode": "slate",
+      "scope": "WynnBET offered games only during operating dates; no blanket future pull",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "WynnBET"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "RSI",
+      "company": "Rush Street Interactive",
+      "mode": "slate",
+      "scope": "BetRivers and PlaySugarHouse offered games",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "BetRivers",
+        "PlaySugarHouse"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "BALY",
+      "company": "Bally's",
+      "mode": "slate",
+      "scope": "Bally Bet offered games; distinguish Bally Sports naming license from ownership",
+      "priceEligibleFrom": "2020-11-09",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Bally Bet",
+        "Bally's"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "ACEL",
+      "company": "Accel Entertainment",
+      "mode": "none",
+      "scope": "No established core league game selector; gaming venue announcements only",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Accel Entertainment"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "LNW",
+      "company": "Light & Wonder",
+      "mode": "news",
+      "scope": "Sports betting technology contracts if documented; distinguish divested OpenBet",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": "2025-11-12",
+      "searchTerms": [
+        "Light & Wonder",
+        "OpenBet"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "GENI",
+      "company": "Genius Sports",
+      "mode": "slate",
+      "scope": "NFL official data; NCAA LiveStats participating games; NBA and MLB technology contracts",
+      "priceEligibleFrom": "2020-10-16",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Genius Sports",
+        "Second Spectrum",
+        "NCAA LiveStats"
+      ],
+      "sourceLeads": [
+        "https://investors.geniussports.com/home/default.aspx"
+      ],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "SRAD",
+      "company": "Sportradar",
+      "mode": "slate",
+      "scope": "NBA WNBA MLB official data rights and covered games by contract",
+      "priceEligibleFrom": "2021-09-14",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Sportradar"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "LVS",
+      "company": "Las Vegas Sands",
+      "mode": "none",
+      "scope": "No direct core league game selector; do not attribute Mavericks ownership of shareholders to company",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Las Vegas Sands"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "MCRI",
+      "company": "Monarch Casino",
+      "mode": "slate",
+      "scope": "BetMonarch offered games in Colorado where documented",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "BetMonarch",
+        "Monarch Casino"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "RRR",
+      "company": "Red Rock Resorts",
+      "mode": "slate",
+      "scope": "STN Sports offered games in Nevada",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "STN Sports",
+        "Red Rock Resorts"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "NKE",
+      "company": "Nike",
+      "mode": "league",
+      "scope": "NBA WNBA MLB NFL uniform contracts; LeBron James Kevin Durant Caitlin Clark A'ja Wilson; Duke Kentucky Oregon basketball",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Nike",
+        "Converse",
+        "Jordan Brand",
+        "Kevin Durant",
+        "LeBron James",
+        "Caitlin Clark",
+        "A'ja Wilson",
+        "KD sneakers"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "UAA",
+      "company": "Under Armour Class A",
+      "mode": "athlete",
+      "scope": "Maryland Auburn historical Notre Dame basketball; Stephen Curry and Curry Brand only during contract; MLB historical footwear",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Under Armour",
+        "Stephen Curry",
+        "Curry Brand"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "UA",
+      "company": "Under Armour Class C",
+      "mode": "athlete",
+      "scope": "Same commercial selectors as UAA",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Under Armour",
+        "Stephen Curry",
+        "Curry Brand"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "LULU",
+      "company": "Lululemon",
+      "mode": "athlete",
+      "scope": "Jordan Clarkson historical ambassador; licensed Fanatics NFL apparel launch if verified; no blanket games",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Lululemon",
+        "Jordan Clarkson"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "DECK",
+      "company": "Deckers",
+      "mode": "none",
+      "scope": "HOKA athlete events primarily running outside core scope; no core game selector established",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "HOKA",
+        "Deckers"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "ONON",
+      "company": "On Holding",
+      "mode": "none",
+      "scope": "No core game selector established; tennis and running outside scope",
+      "priceEligibleFrom": "2021-09-15",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "On Holding",
+        "On Running"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "SKX",
+      "company": "Skechers",
+      "mode": "athlete",
+      "scope": "Joel Embiid Julius Randle Terance Mann basketball endorsement windows",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": "2025-09-11",
+      "searchTerms": [
+        "Skechers",
+        "Joel Embiid",
+        "Julius Randle",
+        "Terance Mann"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "COLM",
+      "company": "Columbia Sportswear",
+      "mode": "none",
+      "scope": "No core game selector established; outdoor sports not equivalent to basketball",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Columbia Sportswear"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "FL",
+      "company": "Foot Locker",
+      "mode": "milestone",
+      "scope": "NBA All-Star retail activations; NBA partnership and sneaker launches",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": "2025-09-05",
+      "searchTerms": [
+        "Foot Locker"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "DKS",
+      "company": "Dick's Sporting Goods",
+      "mode": "milestone",
+      "scope": "WNBA official sporting goods retail partnership; NCAA tournament merchandise; Little League outside core",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Dick's Sporting Goods",
+        "GameChanger"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "HIBB",
+      "company": "Hibbett",
+      "mode": "news",
+      "scope": "Basketball sneaker launches and documented athlete activations; historical only if acquired",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": "2024-07-24",
+      "searchTerms": [
+        "Hibbett"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "BGFV",
+      "company": "Big 5 Sporting Goods",
+      "mode": "milestone",
+      "scope": "Seasonal baseball and basketball equipment sales; no specific game relationship established",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": "2025-10-01",
+      "searchTerms": [
+        "Big 5 Sporting Goods"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "VFC",
+      "company": "VF Corp",
+      "mode": "none",
+      "scope": "Vans and North Face primarily outside core; historical licensed sports apparel only if owned at date",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Vans",
+        "The North Face",
+        "VF Corporation"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "RL",
+      "company": "Ralph Lauren",
+      "mode": "milestone",
+      "scope": "MLB licensed collections including Yankees Dodgers Cubs Cardinals; launches and postseason for licensed teams",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Ralph Lauren",
+        "Polo Ralph Lauren"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "LEVI",
+      "company": "Levi Strauss",
+      "mode": "venue",
+      "scope": "San Francisco 49ers home games at Levi's Stadium; Super Bowl LX 2026",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Levi's Stadium",
+        "Levi Strauss"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "WWW",
+      "company": "Wolverine World Wide",
+      "mode": "none",
+      "scope": "No core game selector established; Saucony running outside scope",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Wolverine World Wide",
+        "Saucony"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "SHOO",
+      "company": "Steven Madden",
+      "mode": "none",
+      "scope": "No established core game selector; verified athlete collaborations only",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Steve Madden",
+        "Steven Madden"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "AEO",
+      "company": "American Eagle",
+      "mode": "news",
+      "scope": "College NIL campaigns and licensed collegiate apparel launches; participating athletes only",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "American Eagle"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "URBN",
+      "company": "Urban Outfitters",
+      "mode": "news",
+      "scope": "Licensed team apparel drops if documented; no blanket games",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Urban Outfitters"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "DIS",
+      "company": "Disney",
+      "mode": "broadcast",
+      "scope": "ABC ESPN ESPN2 Disney+ actual sports broadcasts; Orlando Magic jersey sponsorship; NBA Christmas and Finals; women's NCAA tournament",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Disney",
+        "ESPN",
+        "ESPN2",
+        "Disney+",
+        "ABC Sports",
+        "Orlando Magic jersey"
+      ],
+      "sourceLeads": [
+        "https://www.nba.com/news/every-nba-game-on-abc-espn-in-2026-27",
+        "https://www.wnba.com/news/broadcast-schedule-release-2026"
+      ],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "CMCSA",
+      "company": "Comcast",
+      "mode": "broadcast",
+      "scope": "NBC Peacock NBA from 2025-26 and WNBA from 2026; NFL Sunday Night Football; Big Ten basketball; distinguish spun-off networks",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Comcast",
+        "NBCUniversal",
+        "Peacock",
+        "NBC Sports",
+        "Sunday Night Football"
+      ],
+      "sourceLeads": [
+        "https://www.nbcuniversal.com/article/nba-and-wnba-return-nbcuniversal-11-year-agreement-regular-season-and-playoff-basketball-nbc-peacock"
+      ],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "FOXA",
+      "company": "Fox Class A",
+      "mode": "broadcast",
+      "scope": "FOX FS1 FS2 actual MLB NFL Big East Big Ten basketball broadcasts; World Series; Super Bowl only assigned years",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Fox Sports",
+        "FS1",
+        "FS2",
+        "FOX broadcast"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "FOX",
+      "company": "Fox Class B",
+      "mode": "broadcast",
+      "scope": "Same commercial selectors as FOXA",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Fox Sports",
+        "FS1",
+        "FS2",
+        "FOX broadcast"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "WBD",
+      "company": "Warner Bros Discovery",
+      "mode": "broadcast",
+      "scope": "TNT TBS truTV NBA through 2024-25 US rights; NCAA men's tournament; MLB postseason TBS; ownership dates",
+      "priceEligibleFrom": "2022-04-11",
+      "priceEligibleTo": "2026-10-05",
+      "searchTerms": [
+        "Warner Bros Discovery",
+        "TNT Sports",
+        "TBS Sports",
+        "truTV"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "PARA",
+      "company": "Paramount Global",
+      "mode": "broadcast",
+      "scope": "CBS Paramount+ NFL NCAA men's tournament and WNBA games during ownership dates",
+      "priceEligibleFrom": "2021-02-12",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Paramount Global",
+        "CBS Sports",
+        "Paramount+"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "PSKY",
+      "company": "Paramount Skydance",
+      "mode": "broadcast",
+      "scope": "CBS Paramount+ NFL NCAA men's tournament WNBA games after merger effective date",
+      "priceEligibleFrom": "2025-08-07",
+      "priceEligibleTo": "2026-10-05",
+      "searchTerms": [
+        "Paramount Skydance",
+        "CBS Sports",
+        "Paramount+"
+      ],
+      "sourceLeads": [
+        "https://www.wnba.com/news/broadcast-schedule-release-2026"
+      ],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "ROKU",
+      "company": "Roku",
+      "mode": "broadcast",
+      "scope": "MLB Sunday Leadoff games from 2024; Roku Sports Channel rights by date",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": "2026-11-06",
+      "searchTerms": [
+        "Roku",
+        "Sunday Leadoff"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "FUBO",
+      "company": "Fubo",
+      "mode": "broadcast",
+      "scope": "Games actually distributed on subscribed channels by market; carriage changes; distinguish distributor from rights owner",
+      "priceEligibleFrom": "2020-10-08",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Fubo"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "AMZN",
+      "company": "Amazon",
+      "mode": "broadcast",
+      "scope": "Prime Video NFL Thursday Night Football; WNBA from 2021; NBA from 2025-26 including Cup and Play-In",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Amazon",
+        "Prime Video",
+        "Thursday Night Football"
+      ],
+      "sourceLeads": [
+        "https://www.wnba.com/news/media-rights-deal-disney-prime-nbc"
+      ],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "AAPL",
+      "company": "Apple",
+      "mode": "broadcast",
+      "scope": "Friday Night Baseball from 2022; Apple Music Super Bowl halftime sponsorship from 2023",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Apple Music",
+        "Friday Night Baseball",
+        "Apple TV"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "GOOGL",
+      "company": "Alphabet",
+      "mode": "broadcast",
+      "scope": "YouTube NFL Sunday Ticket from 2023; Google Pixel WNBA ESPN coverage sponsorship",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Google Pixel",
+        "YouTube",
+        "Sunday Ticket",
+        "Alphabet"
+      ],
+      "sourceLeads": [
+        "https://espnpressroom.com/press-release/espns-wnba-coverage-returns-for-landmark-30th-season-with-expanded-studio-presence-and-industry-leading-commentator-team/"
+      ],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "NFLX",
+      "company": "Netflix",
+      "mode": "broadcast",
+      "scope": "NFL Christmas games from 2024; MLB opening event only if rights verified",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Netflix"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "SONY",
+      "company": "Sony",
+      "mode": "milestone",
+      "scope": "MLB The Show launches cover athlete announcements and licensed MLB milestones",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Sony",
+        "MLB The Show"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "SPOT",
+      "company": "Spotify",
+      "mode": "news",
+      "scope": "No core game selector; sports podcast deals and sports audio campaigns only",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Spotify"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "NWSA",
+      "company": "News Corp",
+      "mode": "broadcast",
+      "scope": "Foxtel/Kayo Australian sports carriage during ownership; not Fox US broadcast rights",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "News Corp",
+        "Foxtel",
+        "Kayo Sports"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "SIRI",
+      "company": "SiriusXM",
+      "mode": "broadcast",
+      "scope": "NBA WNBA MLB NFL NCAA basketball radio broadcasts actually carried",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "SiriusXM"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "WMG",
+      "company": "Warner Music Group",
+      "mode": "news",
+      "scope": "Halftime artist appearances only where label rights and artist association documented",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Warner Music Group"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "IMAX",
+      "company": "IMAX",
+      "mode": "broadcast",
+      "scope": "Specific live sports cinema screenings; NBA Finals screenings if documented",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "IMAX"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "CALY",
+      "company": "Callaway identity requires verification",
+      "mode": "none",
+      "scope": "Golf equipment tournaments outside core; verify ticker succession before assigning",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Callaway Golf",
+        "Topgolf Callaway"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "GOLF",
+      "company": "Acushnet",
+      "mode": "none",
+      "scope": "Titleist FootJoy golf events outside core",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Acushnet",
+        "Titleist",
+        "FootJoy"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "PTON",
+      "company": "Peloton",
+      "mode": "news",
+      "scope": "NBA WNBA fitness content partnership announcements and licensed content releases",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Peloton"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "BOWL",
+      "company": "Bowlero historical",
+      "mode": "none",
+      "scope": "Professional Bowlers Association outside core; verify name and ticker changes",
+      "priceEligibleFrom": "2021-12-16",
+      "priceEligibleTo": "2024-12-11",
+      "searchTerms": [
+        "Bowlero",
+        "Lucky Strike Entertainment",
+        "Professional Bowlers Association"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "XPOF",
+      "company": "Xponential Fitness",
+      "mode": "none",
+      "scope": "No established core game selector",
+      "priceEligibleFrom": "2021-07-23",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Xponential Fitness"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "LTH",
+      "company": "Life Time",
+      "mode": "none",
+      "scope": "No established core game selector; owned endurance events outside core",
+      "priceEligibleFrom": "2021-10-07",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Life Time Fitness",
+        "Life Time Group"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "PLNT",
+      "company": "Planet Fitness",
+      "mode": "news",
+      "scope": "Team sponsorship campaigns if documented; no blanket games",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Planet Fitness"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "VSTO",
+      "company": "Vista Outdoor historical",
+      "mode": "none",
+      "scope": "Outdoor equipment; no established core game selector",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": "2024-11-26",
+      "searchTerms": [
+        "Vista Outdoor"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "SWBI",
+      "company": "Smith & Wesson",
+      "mode": "none",
+      "scope": "Shooting sports outside core; no established core game selector",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Smith & Wesson"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "HOG",
+      "company": "Harley-Davidson",
+      "mode": "team",
+      "scope": "Milwaukee Bucks historical jersey sponsorship 2017-2020; games only within verified term",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Harley-Davidson"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "THO",
+      "company": "THOR Industries",
+      "mode": "news",
+      "scope": "RV and tailgating promotions only if specific contract documented",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "THOR Industries"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "WGO",
+      "company": "Winnebago Industries",
+      "mode": "news",
+      "scope": "RV and tailgating promotions only if specific contract documented",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Winnebago"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "MSGS",
+      "company": "Madison Square Garden Sports",
+      "mode": "team",
+      "scope": "New York Knicks all games; Rangers outside core; ownership dates",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": "2026-10-26",
+      "searchTerms": [
+        "Madison Square Garden Sports",
+        "New York Knicks",
+        "New York Rangers"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "MSGE",
+      "company": "Madison Square Garden Entertainment",
+      "mode": "venue",
+      "scope": "Knicks home games at MSG; Big East tournament; other college basketball at MSG",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Madison Square Garden Entertainment",
+        "Madison Square Garden",
+        "MSG venue"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "BATRA",
+      "company": "Atlanta Braves Holdings Class A",
+      "mode": "team",
+      "scope": "Atlanta Braves all games; Truist Park events; historical tracking-stock corporate lineage",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Atlanta Braves",
+        "Truist Park"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "BATRK",
+      "company": "Atlanta Braves Holdings Class C",
+      "mode": "team",
+      "scope": "Same commercial selectors as BATRA",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Atlanta Braves",
+        "Truist Park"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "MANU",
+      "company": "Manchester United",
+      "mode": "none",
+      "scope": "Soccer fixtures outside core; no automatic core game pulls",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Manchester United"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "TKO",
+      "company": "TKO Group",
+      "mode": "none",
+      "scope": "UFC WWE outside core; no automatic core game pulls",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "TKO Group",
+        "UFC",
+        "WWE"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "LYV",
+      "company": "Live Nation",
+      "mode": "venue",
+      "scope": "Ticketmaster ticketed NBA WNBA MLB NFL NCAA events by venue and contract; ticket on-sale dates",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Live Nation",
+        "Ticketmaster"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "EDR",
+      "company": "Endeavor historical",
+      "mode": "milestone",
+      "scope": "On Location NFL Super Bowl hospitality and NCAA events during ownership; verify divestiture",
+      "priceEligibleFrom": "2021-04-29",
+      "priceEligibleTo": "2025-03-21",
+      "searchTerms": [
+        "Endeavor",
+        "On Location hospitality"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "FWONA",
+      "company": "Liberty Formula One Class A",
+      "mode": "none",
+      "scope": "Formula One outside core",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Formula One",
+        "Formula 1",
+        "Liberty Media"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "FWONK",
+      "company": "Liberty Formula One Class C",
+      "mode": "none",
+      "scope": "Formula One outside core",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Formula One",
+        "Formula 1",
+        "Liberty Media"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "FUN",
+      "company": "Six Flags",
+      "mode": "none",
+      "scope": "No established core game selector; theme parks not sports venues",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Six Flags"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "CHDN",
+      "company": "Churchill Downs",
+      "mode": "slate",
+      "scope": "TwinSpires historical sportsbook offered games during operating dates; horse racing outside core",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Churchill Downs",
+        "TwinSpires"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "PEP",
+      "company": "PepsiCo",
+      "mode": "league",
+      "scope": "Gatorade NBA WNBA MLB NFL partnerships; Pepsi Super Bowl halftime through 2022; G League naming partnership",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "PepsiCo",
+        "Gatorade",
+        "Pepsi",
+        "G League"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "KO",
+      "company": "Coca-Cola",
+      "mode": "milestone",
+      "scope": "NCAA March Madness sponsorship; MLB and NBA team beverage contracts by venue; Powerade athlete ties",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Coca-Cola",
+        "Powerade"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "STZ",
+      "company": "Constellation Brands",
+      "mode": "news",
+      "scope": "Modelo college football outside core; Corona MLB team partnerships where documented",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Constellation Brands",
+        "Modelo",
+        "Corona"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "TAP",
+      "company": "Molson Coors",
+      "mode": "venue",
+      "scope": "Miller Lite Coors Light team and venue sponsorships; Coors Field Rockies home games",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Molson Coors",
+        "Miller Lite",
+        "Coors Light",
+        "Coors Field"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "MNST",
+      "company": "Monster Beverage",
+      "mode": "news",
+      "scope": "Documented athlete or team sponsorships only; action sports outside core",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Monster Energy",
+        "Monster Beverage"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "CELH",
+      "company": "Celsius Holdings",
+      "mode": "athlete",
+      "scope": "MLS outside core; documented NBA athlete endorsements and team deals only",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Celsius Holdings",
+        "Celsius energy drink"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "F",
+      "company": "Ford",
+      "mode": "venue",
+      "scope": "Detroit Lions home games at Ford Field; Ford sponsorship events by contract",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Ford Field",
+        "Ford Motor"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "GM",
+      "company": "General Motors",
+      "mode": "milestone",
+      "scope": "Chevrolet MLB sponsorship and All-Star MVP vehicle award historical; NCAA campaigns",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "General Motors",
+        "Chevrolet"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "TM",
+      "company": "Toyota",
+      "mode": "venue",
+      "scope": "Houston Rockets home games at Toyota Center; NFL automotive partnership from 2023",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Toyota Center",
+        "Toyota"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "HMC",
+      "company": "Honda",
+      "mode": "venue",
+      "scope": "Anaheim Honda Center primarily NHL outside core; NCAA basketball games there when scheduled",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Honda Center",
+        "Honda"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "CCEP",
+      "company": "Coca-Cola Europacific Partners",
+      "mode": "news",
+      "scope": "Local bottling territory sponsorships only; do not inherit US Coca-Cola rights automatically",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Coca-Cola Europacific Partners"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "DEO",
+      "company": "Diageo",
+      "mode": "milestone",
+      "scope": "NFL spirits sponsorship from 2021; Crown Royal and Captain Morgan campaign events",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Diageo",
+        "Crown Royal",
+        "Captain Morgan"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "T",
+      "company": "AT&T",
+      "mode": "venue",
+      "scope": "WNBA All-Star title sponsorship; NCAA March Madness sponsorship; Dallas Cowboys AT&T Stadium home games",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "AT&T Stadium",
+        "AT&T"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "VZ",
+      "company": "Verizon",
+      "mode": "milestone",
+      "scope": "NFL official network sponsorship; NBA historical partnerships and arena connectivity announcements",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Verizon"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "CHTR",
+      "company": "Charter Communications",
+      "mode": "broadcast",
+      "scope": "Spectrum SportsNet Lakers games; SportsNet LA Dodgers games; distribution territory",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Charter Communications",
+        "Spectrum SportsNet",
+        "SportsNet LA"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "BWA",
+      "company": "BorgWarner",
+      "mode": "none",
+      "scope": "Indianapolis 500 trophy outside core; no core game selector",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "BorgWarner"
+      ],
+      "sourceLeads": [],
+      "status": "no_core_relationship_established"
+    },
+    {
+      "ticker": "TPR",
+      "company": "Tapestry",
+      "mode": "news",
+      "scope": "Coach athlete fashion campaigns if documented; no established game selector",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Tapestry",
+        "Coach brand"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "TTWO",
+      "company": "Take-Two",
+      "mode": "milestone",
+      "scope": "NBA 2K releases cover athletes NBA 2K League; NBA licensing; WWE outside core",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Take-Two",
+        "NBA 2K",
+        "2K Sports"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "HAS",
+      "company": "Hasbro",
+      "mode": "news",
+      "scope": "Starting Lineup sports figures and licensed athlete product launches if applicable",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Hasbro",
+        "Starting Lineup figures"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "GME",
+      "company": "GameStop",
+      "mode": "milestone",
+      "scope": "NBA 2K Madden MLB The Show releases and sports game retail promotions; not individual games",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "GameStop"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "EA",
+      "company": "Electronic Arts",
+      "mode": "milestone",
+      "scope": "Madden NFL and College Football releases; NFL draft cover athletes Super Bowl promotions; college football outside core",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": "2026-08-04",
+      "searchTerms": [
+        "Electronic Arts",
+        "EA Sports",
+        "Madden NFL",
+        "College Football game"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "MAT",
+      "company": "Mattel",
+      "mode": "news",
+      "scope": "Licensed sports-themed products and athlete collaborations if documented",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "Mattel"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    },
+    {
+      "ticker": "EBAY",
+      "company": "eBay",
+      "mode": "milestone",
+      "scope": "Sports trading card releases and auctions; NBA MLB NFL rookie debuts and milestones only where collectible link documented",
+      "priceEligibleFrom": "2020-07-27",
+      "priceEligibleTo": null,
+      "searchTerms": [
+        "eBay"
+      ],
+      "sourceLeads": [],
+      "status": "unverified_research_lead"
+    }
+  ],
+  "observations": [
+    {
+      "ticker": "NKE",
+      "subject": "Kevin Durant",
+      "type": "endorsement",
+      "publicDate": "2023-04-28",
+      "startDate": "2023-04-28",
+      "endDate": "2026-12-21",
+      "endPublicDate": "2026-12-21",
+      "scope": "Documented lifetime-deal phase; earlier relationship reported since 2007, exact first contract date not supplied. End date is reported termination, not resolution of legal dispute.",
+      "sources": [
+        "https://boardroom.tv/kevin-durant-nike-contract-lifetime/",
+        "https://www.reuters.com/business/retail-consumer/nike-ends-lifetime-contract-with-nba-star-kevin-durant-2026-12-21/"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "NKE",
+      "subject": "Converse",
+      "type": "ownership",
+      "publicDate": "2026-07-15",
+      "startDate": "2026-05-31",
+      "endDate": null,
+      "scope": "SEC subsidiary list as of fiscal year end, not proof of acquisition date or uninterrupted future ownership.",
+      "sources": [
+        "https://investors.nike.com/sec-filings/all-sec-filings/content/0000320187-26-000088/nke-5312026exhibit21.htm",
+        "https://about.nike.com/en/newsroom/releases/nike-acquires-rtfkt"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "NKE",
+      "subject": "NBA",
+      "type": "licensing",
+      "publicDate": "2024-10-21",
+      "startDate": null,
+      "endDate": null,
+      "scope": "Announced 12-season uniform and merchandise extension through 2037; actual event scope and operative dates require evidence.",
+      "sources": [
+        "https://www.nba.com/news/nike-signs-12-year-partnership-extension-nba-wnba-g-league",
+        "https://about.nike.com/en/newsroom/releases/nike-nba-wnba-g-league-partnership-extension"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "NKE",
+      "subject": "WNBA",
+      "type": "licensing",
+      "publicDate": "2024-10-21",
+      "startDate": null,
+      "endDate": null,
+      "scope": "Same announcement, WNBA outfitting rights.",
+      "sources": [
+        "https://www.nba.com/news/nike-signs-12-year-partnership-extension-nba-wnba-g-league"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "DKNG",
+      "subject": "NBA",
+      "type": "commercial_partnership",
+      "publicDate": "2021-11-04",
+      "startDate": null,
+      "endDate": null,
+      "scope": "Co-official sports betting partnership announcement; not all game availability.",
+      "sources": [
+        "https://www.nba.com/news/draftkings-and-fanduel-become-co-official-sports-betting-partners-of-the-nba"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "FLUT",
+      "subject": "FanDuel",
+      "type": "commercial_partnership",
+      "publicDate": "2021-11-04",
+      "startDate": null,
+      "endDate": null,
+      "scope": "FanDuel NBA partnership announcement; Flutter ownership and listing interval require separate confirmation.",
+      "sources": [
+        "https://www.nba.com/news/draftkings-and-fanduel-become-co-official-sports-betting-partners-of-the-nba"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "SRAD",
+      "subject": "NBA",
+      "type": "commercial_partnership",
+      "publicDate": "2021-11-17",
+      "startDate": null,
+      "endDate": null,
+      "scope": "Multiyear NBA/WNBA/G League data partnership announcement.",
+      "sources": [
+        "https://pr.nba.com/nba-sportradar-global-partnership/"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "GENI",
+      "subject": "NFL",
+      "type": "commercial_partnership",
+      "publicDate": "2023-07-06",
+      "startDate": null,
+      "endDate": null,
+      "scope": "Extension of exclusive NFL data distribution partnership; precise term and event scope separate.",
+      "sources": [
+        "https://www.nfl.com/_amp/nfl-extends-strategic-partnership-with-genius-sports"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "DKS",
+      "subject": "WNBA",
+      "type": "commercial_partnership",
+      "publicDate": "2021-09-21",
+      "startDate": null,
+      "endDate": null,
+      "scope": "Official sporting goods retail partnership announcement; exact effective end date unestablished.",
+      "sources": [
+        "https://www.wnba.com/webview/news/dicks-sporting-goods-becomes-official-sporting-goods-retail-partner-of-the-wnba"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "ROKU",
+      "subject": "MLB Sunday Leadoff",
+      "type": "broadcasting",
+      "publicDate": "2024-05-13",
+      "startDate": "2024-05-19",
+      "endDate": null,
+      "scope": "Announcement of Sunday Leadoff package starting May 19, 2024; no assumption all games or future rights.",
+      "sources": [
+        "https://www.mlb.com/press-release/press-release-roku-lands-exclusive-rights-to-major-league-baseball-sunday-leadoff"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "DIS",
+      "subject": "league:nba",
+      "type": "broadcasting",
+      "publicDate": "2024-07-24",
+      "startDate": null,
+      "endDate": null,
+      "scope": "ABC/ESPN; NBA Finals, Christmas Day and specified regular-season packages; observed announcement only, not a daily operative rights interval; ticker attribution remains a lead unless contemporaneous ownership established.",
+      "sources": [
+        "https://pr.nba.com/nba-walt-disney-company-nbcuniversal-amazon-prime-video-media-agreements/"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "CMCSA",
+      "subject": "league:nba",
+      "type": "broadcasting",
+      "publicDate": "2024-07-24",
+      "startDate": null,
+      "endDate": null,
+      "scope": "NBC/Peacock; opening night, All-Star and specified regular-season packages; observed announcement only, not a daily operative rights interval; ticker attribution remains a lead unless contemporaneous ownership established.",
+      "sources": [
+        "https://pr.nba.com/nba-walt-disney-company-nbcuniversal-amazon-prime-video-media-agreements/"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "AMZN",
+      "subject": "league:nba",
+      "type": "broadcasting",
+      "publicDate": "2024-07-24",
+      "startDate": null,
+      "endDate": null,
+      "scope": "Prime Video; NBA Cup, Play-In and specified regular-season packages; observed announcement only, not a daily operative rights interval; ticker attribution remains a lead unless contemporaneous ownership established.",
+      "sources": [
+        "https://pr.nba.com/nba-walt-disney-company-nbcuniversal-amazon-prime-video-media-agreements/"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "DIS",
+      "subject": "league:mlb",
+      "type": "broadcasting",
+      "publicDate": "2021-05-13",
+      "startDate": null,
+      "endDate": null,
+      "scope": "Specified TV, radio, Spanish-language and streaming packages; World Series radio rights are not World Series TV rights; observed announcement only, not a daily operative rights interval; ticker attribution remains a lead unless contemporaneous ownership established.",
+      "sources": [
+        "https://www.mlb.com/press-release/press-release-walt-disney-company-espn-mlb-rights-extension"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "CMCSA",
+      "subject": "organization:ioc",
+      "type": "broadcasting",
+      "publicDate": "2025-03-13",
+      "startDate": null,
+      "endDate": null,
+      "scope": "US Olympic media rights extension for the 2033–2036 cycle; separate strategic partnership begins in 2025; observed announcement only, not a daily operative rights interval; ticker attribution remains a lead unless contemporaneous ownership established.",
+      "sources": [
+        "https://corporate.comcast.com/press/releases/ioc-comcast-nbcuniversal-groundbreaking-partnership-olympic-media-rights-agreement-until-2036"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "PARA",
+      "subject": "organization:ncaa",
+      "type": "broadcasting",
+      "publicDate": "2016-04-12",
+      "startDate": null,
+      "endDate": null,
+      "scope": "Division I Men’s Basketball Championship; not all NCAA sports or women’s March Madness; observed announcement only, not a daily operative rights interval; ticker attribution remains a lead unless contemporaneous ownership established.",
+      "sources": [
+        "https://www.ncaa.org/news/2016/4/12/turner-cbs-and-the-ncaa-reach-long-term-multimedia-rights-extension-for-ncaa-division-i-men-s-basketball-championship.aspx?print=true"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "PSKY",
+      "subject": "organization:ncaa",
+      "type": "broadcasting",
+      "publicDate": "2016-04-12",
+      "startDate": null,
+      "endDate": null,
+      "scope": "Division I Men’s Basketball Championship; not all NCAA sports or women’s March Madness; observed announcement only, not a daily operative rights interval; ticker attribution remains a lead unless contemporaneous ownership established.",
+      "sources": [
+        "https://www.ncaa.org/news/2016/4/12/turner-cbs-and-the-ncaa-reach-long-term-multimedia-rights-extension-for-ncaa-division-i-men-s-basketball-championship.aspx?print=true"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "WBD",
+      "subject": "organization:ncaa",
+      "type": "broadcasting",
+      "publicDate": "2016-04-12",
+      "startDate": null,
+      "endDate": null,
+      "scope": "Division I Men’s Basketball Championship; source names Time Warner in 2016, not WBD; observed announcement only, not a daily operative rights interval; ticker attribution remains a lead unless contemporaneous ownership established.",
+      "sources": [
+        "https://www.ncaa.org/news/2016/4/12/turner-cbs-and-the-ncaa-reach-long-term-multimedia-rights-extension-for-ncaa-division-i-men-s-basketball-championship.aspx?print=true"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "PSKY",
+      "subject": "organization:ufc",
+      "type": "broadcasting",
+      "publicDate": "2025-08-11",
+      "startDate": null,
+      "endDate": null,
+      "scope": "US UFC events via Paramount+ with selected CBS simulcasts; TKO is the named contractual counterparty; observed announcement only, not a daily operative rights interval; ticker attribution remains a lead unless contemporaneous ownership established.",
+      "sources": [
+        "https://www.ufc.com/news/paramount-and-tko-announce-historic-ufc-media-rights-agreement"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    },
+    {
+      "ticker": "TKO",
+      "subject": "organization:ufc",
+      "type": "broadcasting",
+      "publicDate": "2025-08-11",
+      "startDate": null,
+      "endDate": null,
+      "scope": "US UFC events via Paramount+ with selected CBS simulcasts; TKO is the named contractual counterparty; observed announcement only, not a daily operative rights interval; ticker attribution remains a lead unless contemporaneous ownership established.",
+      "sources": [
+        "https://www.ufc.com/news/paramount-and-tko-announce-historic-ufc-media-rights-agreement"
+      ],
+      "status": "source_backed_observation",
+      "pointInTimeTradeEligible": false
+    }
+  ]
+}
