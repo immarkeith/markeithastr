@@ -33,3 +33,18 @@ export function verifyDirectAnnouncement(input:{article:SourceArticle;articles:S
   if(!other)return null;
   return {subject,kind:"direct_issuer_announcement" as const,publicDate:date,observedDate,source:article.url,corroboratingSource:other.url,excerpt:first,corroboratingExcerpt:clause(other,company,ticker,subject)!};
 }
+
+/** Event-scoped ownership plus explicit participation; no brand mapping or perpetual ownership inference. */
+export function verifyIndirectAnnouncement(input:{article:SourceArticle;articles:SourceArticle[];company:string;ticker:string;date:string;observedDate:string;brand:string}){
+  const {article,articles,company,ticker,date,observedDate,brand}=input;
+  if(!company||!brand||!isCalendarDate(date)||!isCalendarDate(observedDate)||observedDate<date||!snapshot(article,date))return null;
+  const b=escape(brand);
+  const participant=clean(text(article)).match(new RegExp("\\b([A-Z][A-Za-z'’-]+(?:\\s+[A-Z][A-Za-z'’-]+){1,3})\\s+(?:signs|signed)\\s+(?:a\\s+)?(?:sponsorship|endorsement)(?:\\s+(?:deal|agreement))?\\s+with\\s+"+b+"\\b"));
+  if(!participant?.[1]||caution.test(participant[0]))return null;
+  const subject=participant[1];
+  const exposure=new RegExp("\\b"+escape(subject)+"\\s+(?:signs|signed)\\s+(?:a\\s+)?(?:sponsorship|endorsement)(?:\\s+(?:deal|agreement))?\\s+with\\s+"+b+"\\b","i");
+  const corroboration=articles.find(a=>host(a)&&host(a)!==host(article)&&snapshot(a,date)&&(primary(a)||primary(article))&&clean(text(a)).split(/(?<=[.!?])\s+|[;\n]/).some(s=>!caution.test(s)&&exposure.test(s)));
+  const ownership=articles.find(a=>snapshot(a,date)&&primary(a)&&clause(a,company,ticker,brand,true));
+  if(!corroboration||!ownership)return null;
+  return {subject,brand,kind:"indirect_issuer_announcement" as const,publicDate:date,observedDate,source:article.url,corroboratingSource:corroboration.url,ownershipSource:ownership.url,excerpt:participant[0],ownershipExcerpt:clause(ownership,company,ticker,brand,true)!};
+}
