@@ -34,7 +34,8 @@
     "research:daily": "tsx scripts/researcher-daily.ts",
     "research:session": "tsx scripts/researcher-session.ts",
     "research:raw": "tsx scripts/researcher-raw.ts",
-    "research:weekly": "tsx scripts/researcher-weekly.ts"
+    "research:weekly": "tsx scripts/researcher-weekly.ts",
+    "sports:paired": "tsx scripts/sports-paired-replay.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
