@@ -11,6 +11,14 @@ import { barsByTicker, computeStudy } from "../src/sports-research/event-study";
 import { resolveContext } from "../src/sports-research/formula-v0";
 
 type Row=DiscoveryEvidence & {eventSource:string;relationshipSource:string};
+function reaction(series:ReturnType<typeof barsByTicker>,ticker:string,date:string,market:string){
+  const sessions=(series.get(market)??[]).map(b=>b.bar_date);
+  const observed=sessions.find(d=>d>=date),previous=observed?sessions.filter(d=>d<observed).at(-1):undefined;
+  const next=observed?sessions.find(d=>d>observed):undefined;
+  const ret=(symbol:string,from:string|undefined,to:string|undefined)=>{const s=series.get(symbol)??[];const a=s.find(b=>b.bar_date===from),b=s.find(b=>b.bar_date===to);return a&&b&&a.close>0?b.close/a.close-1:null;};
+  const stock=ret(ticker,previous,observed),benchmark=ret(market,previous,observed);
+  return {publicationDate:date,previousSession:previous??null,firstSessionOnOrAfterPublication:observed??null,nextSession:next??null,stockCloseToCloseReturn:stock,marketCloseToCloseReturn:benchmark,marketAdjustedReturn:stock!==null&&benchmark!==null?stock-benchmark:null,nextSessionReturn:ret(ticker,observed,next),note:"Date-level reaction, not proof of causation or an executable trade. News after close may affect the next session."};
+}
 type Manifest={config:Omit<ReplayConfig,"candidates">;evidence:Row[];sourceCoverage:string[]};
 const arg=(name:string)=>{const i=process.argv.indexOf("--"+name);return i>=0?process.argv[i+1]:undefined;};
 const hash=(value:unknown)=>createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -56,7 +64,7 @@ async function main(){
     const c=row.candidate,entry=sessions.find(d=>d>event.occurredDate);
     const study=entry?computeStudy({...manifest.config,candidates:[]},c,entry,resolveContext(c.role).horizon_sessions,series,entryDates):null;
     const status=study?.status==="resolved"?"resolved":"pending_or_missing";
-    const payload=JSON.parse(JSON.stringify({kind:"automatic_sports_lead_study",candidate_key:c.key,event_key:event.key,ticker:c.ticker,event_date:event.occurredDate,entry_date:entry??null,status,source_url:row.eventSource,relationship_status:"unverified",predictive_accuracy_eligible:false,price_feed:raw.feed,study})) as Snapshot;
+    const payload=JSON.parse(JSON.stringify({kind:"automatic_sports_lead_study",candidate_key:c.key,event_key:event.key,ticker:c.ticker,event_date:event.occurredDate,entry_date:entry??null,status,source_url:row.eventSource,headline:event.name,relationship_status:c.parentEvidenceStatus==="verified"&&c.exposureEvidenceStatus==="verified"?"verified_announcement":"unverified",predictive_accuracy_eligible:false,price_feed:raw.feed,publicationReaction:reaction(series,c.ticker,event.occurredDate,manifest.config.marketTicker),study})) as Snapshot;
     studies.push(payload);
     if(store&&status==="resolved")records.push({category:"evaluations",key:"sports-lead-study:"+hash(payload),payload});
   }
