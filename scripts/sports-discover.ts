@@ -8,6 +8,7 @@ import type { Snapshot, SportsCategory } from "../src/sports-research/storage";
 import { isCalendarDate } from "../src/research/entity-history";
 import { AlpacaMarketDataClient } from "../src/market-data/alpaca";
 import { easternDate } from "../src/market-data/calendar";
+import { verifyDirectAnnouncement } from "../src/sports-research/source-verification";
 
 const arg = (name: string) => { const i = process.argv.indexOf("--" + name); return i >= 0 ? process.argv[i + 1] : undefined; };
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -175,7 +176,7 @@ async function main(){
     }catch(e){ownershipCoverage.push({name,status:e instanceof Error&&/^HTTP \d+$/.test(e.message)?e.message:"request_failed"});}
   }
   if(names.length>20)ownershipCoverage.push({name:"additional discovered names",status:"not_searched_this_run"});
-  const events:ReplayEvent[]=[], evidence:(DiscoveryEvidence & {eventSource:string;relationshipSource:string})[]=[];
+  const events:ReplayEvent[]=[], evidence:(DiscoveryEvidence & {eventSource:string;relationshipSource:string;verification?:ReturnType<typeof verifyDirectAnnouncement>})[]=[];
   const leads:Snapshot[]=[];
   const seen=new Set<string>();
   for(const a of unique){
@@ -197,8 +198,10 @@ async function main(){
       const candidateKey=eventKey+":"+ticker;
       if(seen.has(candidateKey))continue;seen.add(candidateKey);
       if(!events.some(x=>x.key===eventKey))events.push({key:eventKey,name:a.title,league:"sports_news",stage:"news_publication",occurredDate:eventDate,announcedDate:available,availabilityStatus:available?"provider_same_day_revision":"unverified"});
-      const candidate:ReplayCandidate={key:candidateKey,eventKey,ticker,role:member.role,relationshipKey:"lead:"+candidateKey,relationshipAnnouncedDate:eventDate,exposureValidFrom:eventDate,exposureValidTo:add(eventDate,1),parentEvidenceStatus:"unverified_missing",exposureEvidenceStatus:"unverified_missing",peers:[...new Set(peers)]};
-      evidence.push({candidate,eventPublicDate:available,relationshipPublicDate:null,discoveredDate:null,eventSource:a.url,relationshipSource:indirect.find(x=>x.ticker===ticker)?.url??a.url});
+      const company=profiles.find(p=>p.ticker===ticker)?.company;
+      const verification=company?verifyDirectAnnouncement({article:a,articles:unique,company,ticker,date:eventDate,observedDate:easternDate(new Date())}):null;
+      const candidate:ReplayCandidate={key:candidateKey,eventKey,ticker,role:member.role,relationshipKey:"lead:"+candidateKey,relationshipAnnouncedDate:eventDate,exposureValidFrom:eventDate,exposureValidTo:add(eventDate,1),parentEvidenceStatus:verification?"verified":"unverified_missing",exposureEvidenceStatus:verification?"verified":"unverified_missing",peers:[...new Set(peers)]};
+      evidence.push({candidate,eventPublicDate:available,relationshipPublicDate:verification?.publicDate??null,discoveredDate:verification?.observedDate??null,eventSource:a.url,relationshipSource:verification?.corroboratingSource??indirect.find(x=>x.ticker===ticker)?.url??a.url,...(verification?{verification}:{})});
     }
   }
   const {candidates:_c,events:_e,...method}=base;
@@ -213,14 +216,16 @@ async function main(){
     for(const lead of leads){const id="sports-auto:"+hash(JSON.stringify(lead));if(!await store.get("sourceEvidence",id))pending.push({category:"sourceEvidence",key:id,payload:{...lead,first_seen_at:new Date().toISOString()}});}
     for(const row of evidence){
       const payload=JSON.parse(JSON.stringify({kind:"automatic_research_candidate",event:events.find(e=>e.key===row.candidate.eventKey),row})) as Snapshot;
-      const id="sports-auto-candidate:"+hash(JSON.stringify(payload));
+      const stable=JSON.parse(JSON.stringify(payload));
+      if(stable.row){delete stable.row.discoveredDate;if(stable.row.verification)delete stable.row.verification.observedDate;}
+      const id="sports-auto-candidate:"+hash(JSON.stringify(stable));
       if(!await store.get("sourceEvidence",id))pending.push({category:"sourceEvidence",key:id,payload:{...payload,first_seen_at:new Date().toISOString()}});
     }
     const runKey="sports-auto-run:"+new Date().toISOString()+":"+hash(start+end);
     pending.push({category:"sourceRuns",key:runKey,payload:{start,end,automatic:auto,calendar_driven:auto,calendar_events:calendarEvents,completed_ranges:completedRanges,coverage_complete:coverage.filter(c=>c.status!=="credential_not_configured").length>0&&coverage.filter(c=>c.status!=="credential_not_configured").every(c=>c.status==="complete_response"),coverage:coverage.map(c=>({...c})),leads:leads.length,candidates:evidence.length}});
     await store.appendBatch(pending,budget);
   }
-  console.log(JSON.stringify({start,end,calendarEvents:calendarEvents.length,ranges,coverage,leads:leads.length,candidates:evidence.length,verifiedCandidates:0},null,2));
+  console.log(JSON.stringify({start,end,calendarEvents:calendarEvents.length,ranges,coverage,leads:leads.length,candidates:evidence.length,verifiedCandidates:evidence.filter(x=>x.candidate.parentEvidenceStatus==="verified"&&x.candidate.exposureEvidenceStatus==="verified").length},null,2));
   if(ranges.length&&!coverage.some(c=>c.pages>0))process.exitCode=1;
 }
 main().catch(e=>{console.error(e instanceof Error?e.message:"Sports discovery failed");process.exitCode=1;});
