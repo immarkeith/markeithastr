@@ -3,11 +3,11 @@ import {holdLabel} from './researcher-display.js';
 import {parseRoute,cardsFor,standingFor,departmentOf} from './lab-model.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=n=>n==null?'—':`${Number(n)>0?'+':''}${Number(n).toFixed(2)}%`;
-async function load(path){const r=await fetch(path);if(!r.ok)throw Error('Saved results unavailable');return r.json();}
+async function load(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('Saved results unavailable');return r.json();}
 function mount(who,data,root,standing){
   let range='All',start='',finish='',points=[],geometry;
   const $=name=>root.querySelector(`[data-field="${name}"]`), m=data.metrics, hold=holdLabel(who,data);
-  root.innerHTML=`<header><h2>${esc(who.name)}</h2><button data-field="info" aria-label="${esc(who.name)} information">ⓘ</button></header>${who.topOf?`<span class="experimental top">${who.topOf>1?`Best of ${who.topOf} saved versions`:'Only saved version'}</span> `:''}${who.id.endsWith('-v2')?'<span class="experimental">Experimental · V2 candidate</span>':''}<div class="performance"><strong data-field="return"></strong><span data-field="dates"></span></div><div class="chart-wrap"><svg data-field="chart" role="img" aria-label="${esc(who.name)} net P&L"></svg><div data-field="tooltip" class="tooltip" hidden></div></div><div class="ranges" role="group" aria-label="${esc(who.name)} date range">${['Today','1W','1M','3M','YTD','1Y','All'].map(r=>`<button data-range="${r}" aria-pressed="${r===range}">${r==='Today'?'1D':r==='All'?'ALL':r}</button>`).join('')}</div><details class="custom-range"><summary>Custom</summary><div class="custom-body"><div class="shortcuts">${['3 Days','2 Weeks','6 Months','9 Months','5 Years'].map(r=>`<button data-shortcut="${r}">${r}</button>`).join('')}</div><div class="date-inputs"><label>Start date<input data-field="start" type="date" min="${esc(data.points[0]?.date)}" max="${esc(data.asOf)}"></label><label>End date<input data-field="end" type="date" min="${esc(data.points[0]?.date)}" max="${esc(data.asOf)}"></label></div><p data-field="range-error" role="status" class="muted"></p></div></details><dialog data-field="dialog" aria-label="${esc(who.name)} information"><div class="dialog-heading"><h2>${esc(who.name)}</h2><button data-field="close" aria-label="Close information">✕</button></div><p class="muted">${esc(who.notes[0])}</p><div class="detail-row"><span>Suggested Hold Time</span><strong>${esc(hold.text)}</strong></div><p class="muted">${esc(hold.note)}</p><div class="detail-row"><span>Average Win</span><strong class="positive">${pct(m.average_win_pct)}</strong></div><div class="detail-row"><span>Average Loss</span><strong class="negative">${pct(m.average_loss_pct)}</strong></div><div class="detail-row"><span>Formula Version</span><strong>${esc(data.methodology)}<br>${who.savedVersions} saved version${who.savedVersions===1?'':'s'}</strong></div>${standing?`<div class="detail-row"><span>Standing</span><strong>${esc(standing.label)}</strong></div>${standing.rows.map(r=>`<div class="detail-row"><span>${esc(r[0])}</span><strong>${esc(r[1])}</strong></div>`).join('')}<p class="muted">${esc(standing.detail)}</p>`:''}<div class="detail-row"><span>Stocks Monitored</span><strong>Not recorded</strong></div><div class="detail-row"><span>Stocks Monitoring</span><strong>Not recorded</strong></div><p class="muted">Saved results through ${esc(data.asOf)}. Historical trades do not establish all-time scan coverage or current monitoring.</p>${who.notes.slice(1).map(n=>`<p class="muted">${esc(n)}</p>`).join('')}</dialog>`;
+  root.innerHTML=`<header><h2>${esc(who.name)}</h2><button data-field="info" aria-label="${esc(who.name)} information">ⓘ</button></header>${who.topOf?`<span class="experimental top">${who.topOf>1?`Department lead · ${who.topOf} co-researchers`:'Department lead · 1 co-researcher'}</span> `:''}${who.id.endsWith('-v2')?'<span class="experimental">Experimental · V2 candidate</span>':''}<div class="performance"><strong data-field="return"></strong><span data-field="dates"></span></div><div class="chart-wrap"><svg data-field="chart" role="img" aria-label="${esc(who.name)} net P&L"></svg><div data-field="tooltip" class="tooltip" hidden></div></div><div class="ranges" role="group" aria-label="${esc(who.name)} date range">${['Today','1W','1M','3M','YTD','1Y','All'].map(r=>`<button data-range="${r}" aria-pressed="${r===range}">${r==='Today'?'1D':r==='All'?'ALL':r}</button>`).join('')}</div><details class="custom-range"><summary>Custom</summary><div class="custom-body"><div class="shortcuts">${['3 Days','2 Weeks','6 Months','9 Months','5 Years'].map(r=>`<button data-shortcut="${r}">${r}</button>`).join('')}</div><div class="date-inputs"><label>Start date<input data-field="start" type="date" min="${esc(data.points[0]?.date)}" max="${esc(data.asOf)}"></label><label>End date<input data-field="end" type="date" min="${esc(data.points[0]?.date)}" max="${esc(data.asOf)}"></label></div><p data-field="range-error" role="status" class="muted"></p></div></details><dialog data-field="dialog" aria-label="${esc(who.name)} information"><div class="dialog-heading"><h2>${esc(who.name)}</h2><button data-field="close" aria-label="Close information">✕</button></div><p class="muted">${esc(who.notes[0])}</p><div class="detail-row"><span>Suggested Hold Time</span><strong>${esc(hold.text)}</strong></div><p class="muted">${esc(hold.note)}</p><div class="detail-row"><span>Average Win</span><strong class="positive">${pct(m.average_win_pct)}</strong></div><div class="detail-row"><span>Average Loss</span><strong class="negative">${pct(m.average_loss_pct)}</strong></div><div class="detail-row"><span>Formula Version</span><strong>${esc(data.methodology)}<br>${who.savedVersions} saved version${who.savedVersions===1?'':'s'}</strong></div><div data-field="standing">${standing?`<div class="detail-row"><span>Standing</span><strong>${esc(standing.label)}</strong></div>${standing.rows.map(r=>`<div class="detail-row"><span>${esc(r[0])}</span><strong>${esc(r[1])}</strong></div>`).join('')}<p class="muted">${esc(standing.detail)}</p>`:''}</div><div class="detail-row"><span>Stocks Monitored</span><strong>Not recorded</strong></div><div class="detail-row"><span>Stocks Monitoring</span><strong>Not recorded</strong></div><p class="muted">Saved results through ${esc(data.asOf)}. Historical trades do not establish all-time scan coverage or current monitoring.</p>${who.notes.slice(1).map(n=>`<p class="muted">${esc(n)}</p>`).join('')}</dialog>`;
   function draw(){
     const svg=$('chart'),w=Math.max(280,svg.clientWidth),h=svg.clientHeight;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);if(!points.length){svg.innerHTML='';return;}
     const l=48,r=w-12,t=15,b=h-20;let low=Math.floor(Math.min(-5,...points.map(p=>p.periodPct))/10)*10,high=Math.ceil(Math.max(5,...points.map(p=>p.periodPct))/10)*10;
@@ -17,13 +17,14 @@ function mount(who,data,root,standing){
     html+=`<path class="line" d="${points.map((p,i)=>`${i?'L':'M'}${x(i)},${y(p.periodPct)}`).join(' ')}"/>`;
     if(points.length===1)html+=`<circle cx="${x(0)}" cy="${y(points[0].periodPct)}" r="4" fill="var(--curve)"/>`;svg.innerHTML=html;
   }
-  function update(){points=periodSeries(data.points,selectRange(data.points,range==='All'?'ALL':range,start,finish));const end=points.at(-1);$('return').textContent=pct(end?.periodPct);$('return').className=end?.periodPct>=0?'positive':'negative';root.style.setProperty('--curve',end?.periodPct>=0?'#38c879':'#f07883');$('dates').textContent=points.length?`(${range==='Today'?'Latest saved session · ':''}${points[0].date}${points[0].date===end.date?'':` – ${end.date}`})`:'(No saved sessions)';root.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.range===range)));$('tooltip').hidden=true;draw();}
+  function update(){points=periodSeries(data.points,selectRange(data.points,range==='All'?'ALL':range,start,finish));const end=points.at(-1);$('return').textContent=pct(end?.periodPct);$('return').className=end?.periodPct>=0?'positive':'negative';root.style.setProperty('--curve',end?.periodPct>=0?'var(--positive)':'var(--negative)');$('dates').textContent=points.length?`(${range==='Today'?'Latest saved session · ':''}${points[0].date}${points[0].date===end.date?'':` – ${end.date}`})`:'(No saved sessions)';root.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.range===range)));$('tooltip').hidden=true;draw();}
   root.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{range=b.dataset.range;update();}));
   function applyDates(){start=$('start').value;finish=$('end').value;if(start&&finish&&start>finish){$('range-error').textContent='Start date must be on or before end date.';return;}$('range-error').textContent='';range='CUSTOM';update();}
   $('start').addEventListener('change',applyDates);$('end').addEventListener('change',applyDates);
   root.querySelectorAll('[data-shortcut]').forEach(b=>b.addEventListener('click',()=>{const d=new Date(data.asOf+'T12:00:00Z'),label=b.dataset.shortcut;if(label==='3 Days'||label==='2 Weeks')d.setUTCDate(d.getUTCDate()-(label==='3 Days'?2:13));else d.setUTCMonth(d.getUTCMonth()-({'6 Months':6,'9 Months':9,'5 Years':60}[label]));$('start').value=d.toISOString().slice(0,10);$('end').value=data.asOf;applyDates();}));
   $('info').addEventListener('click',()=>{$('dialog').showModal();});$('close').addEventListener('click',()=>{$('dialog').close();});
-  $('chart').addEventListener('pointermove',e=>{if(!geometry)return;const i=Math.max(0,Math.min(points.length-1,Math.round((e.clientX-$('chart').getBoundingClientRect().left-geometry.l)/(geometry.r-geometry.l)*(points.length-1)))),p=points[i];if(p){$('tooltip').textContent=`${p.date} · ${pct(p.periodPct)}`;$('tooltip').hidden=false;}});$('chart').addEventListener('pointerleave',()=>{$('tooltip').hidden=true;});new ResizeObserver(draw).observe($('chart'));update();
+  $('chart').addEventListener('pointermove',e=>{if(!geometry)return;const i=Math.max(0,Math.min(points.length-1,Math.round((e.clientX-$('chart').getBoundingClientRect().left-geometry.l)/(geometry.r-geometry.l)*(points.length-1)))),p=points[i];if(p){$('tooltip').textContent=`${p.date} · ${pct(p.periodPct)}`;$('tooltip').hidden=false;}});$('chart').addEventListener('pointerleave',()=>{$('tooltip').hidden=true;});const observer=new ResizeObserver(draw);observer.observe($('chart'));update();
+  return {dispose:()=>observer.disconnect(),evidence:s=>{$('standing').innerHTML=s?`<div class="detail-row"><span>Standing</span><strong>${esc(s.label)}</strong></div>${s.rows.map(r=>`<div class="detail-row"><span>${esc(r[0])}</span><strong>${esc(r[1])}</strong></div>`).join('')}<p class="muted">${esc(s.detail)}</p>`:'';}};
 }
 const menu=document.getElementById('site-menu'),toggle=document.getElementById('menu-toggle');
 function closeMenu(){menu.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open navigation');}
@@ -33,7 +34,7 @@ function setLab(open){labLinks.hidden=!open;labToggle.setAttribute('aria-expande
 labToggle.addEventListener('click',()=>setLab(labLinks.hidden));
 menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();toggle.focus();}});document.addEventListener('click',e=>{if(!e.target.closest('.site-shell'))closeMenu();});
 const back=document.getElementById('back-top');window.addEventListener('scroll',()=>{back.hidden=window.scrollY<350;},{passive:true});back.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
-const notes={home:'Live trading has not started.',analyze:'To be decided.',settings:''};
+const notes={};
 const settingsPanel=document.createElement('section');
 settingsPanel.id='settings-panel';settingsPanel.hidden=true;settingsPanel.setAttribute('aria-label','Settings');
 settingsPanel.innerHTML=`
@@ -48,27 +49,62 @@ for(const input of settingsPanel.querySelectorAll('[data-pref]')){
   input.addEventListener('change',()=>{try{localStorage.setItem(key,String(input.checked));}catch{document.getElementById('settings-pref-status').textContent='Preferences could not be saved on this device. Phone delivery is not connected.';}});
 }
 const saved=new Map(),cached=path=>{if(!saved.has(path))saved.set(path,load(path).catch(e=>{saved.delete(path);throw e;}));return saved.get(path);};
-let shown=0;
+let shown=0, currentList=[], fingerprint='', refreshing=false;
+const mounted=new Map();
+function clearCards(){for(const v of mounted.values())v.dispose();mounted.clear();}
 async function show(){
   const route=parseRoute(location.hash),turn=++shown,lab=route.page==='lab',box=document.getElementById('researchers'),loading=document.getElementById('loading');
   document.title=`ASTR · ${lab?`Research Lab · ${route.title}`:route.title}`;
   document.getElementById('page-title').textContent=route.title;document.getElementById('page-section').hidden=!lab;
   document.getElementById('page-note').textContent=notes[route.page]??'';document.getElementById('lab').hidden=!lab;document.getElementById('events-calendar').hidden=route.page!=='events-calendar';settingsPanel.hidden=route.page!=='settings';
   menu.querySelectorAll('a').forEach(a=>{const on=a.getAttribute('href')===`#/${lab?`lab/${route.view}`:route.page}`;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  setLab(lab);box.replaceChildren();window.scrollTo(0,0);
+  setLab(lab);clearCards();box.replaceChildren();window.scrollTo(0,0);
   if(!lab)return;
   loading.hidden=false;loading.textContent='Loading saved results…';
   try{
-    const list=await cached('/data/researchers.json'),standings=await cached('/data/departments.json').catch(()=>null);
+    const list=await cached('/data/researchers.json'),standings=await load('/data/departments.json').catch(()=>null);
     if(turn!==shown)return;
+    currentList=list;fingerprint=JSON.stringify(standings);
     const cards=cardsFor(route,list,standings);
+    const summary=document.getElementById('version-summary');summary.hidden=route.view==='top';summary.textContent=`${cards.length} formula version${cards.length===1?'':'s'} · Co-researchers`;
+    document.getElementById('evaluation-status').textContent=standings?'Latest published evaluations · Checks for new results every 5 seconds':'Evaluation evidence unavailable · All saved versions remain visible';
     await Promise.all(cards.map(async who=>{
       const root=document.createElement('section');root.className='researcher-card';root.id=who.id;root.setAttribute('aria-label',who.name);box.append(root);
       const card={...who,savedVersions:list.filter(v=>departmentOf(v.id)===departmentOf(who.id)).length};
-      try{const data=await cached(who.baseline);if(turn===shown)mount(card,data,root,standingFor(who.id,standings));}catch{root.innerHTML=`<h2>${esc(who.name)}</h2><p role="alert">Saved results unavailable. Reload to try again.</p>`;}
+      try{const data=await cached(who.baseline);if(turn===shown)mounted.set(who.id,mount(card,data,root,standingFor(who.id,standings)));}catch{root.innerHTML=`<h2>${esc(who.name)}</h2><p role="alert">Saved results unavailable. Reload to try again.</p>`;}
     }));
     if(turn===shown)loading.hidden=true;
   }catch{if(turn===shown)loading.textContent='Saved results unavailable. Reload to try again.';}
 }
+
+// Reorder existing cards, not their graph controls. Published snapshots are read without a browser cache.
+async function refreshEvaluations(){
+  if(refreshing||document.hidden||parseRoute(location.hash).page!=='lab')return;
+  refreshing=true;const turn=shown;
+  try{
+    const next=await load('/data/departments.json'),text=JSON.stringify(next);
+    if(turn!==shown||text===fingerprint)return;
+    const route=parseRoute(location.hash),box=document.getElementById('researchers');
+    const cards=cardsFor(route,currentList,next),wanted=new Set(cards.map(c=>c.id));
+    for(const [id,controller] of mounted)if(!wanted.has(id)){controller.dispose();document.getElementById(id)?.remove();mounted.delete(id);}
+    for(const who of cards){
+      let root=document.getElementById(who.id);
+      if(!root){
+        const data=await cached(who.baseline);if(turn!==shown)return;
+        root=document.createElement('section');root.className='researcher-card';root.id=who.id;root.setAttribute('aria-label',who.name);
+        mounted.set(who.id,mount({...who,savedVersions:currentList.filter(v=>departmentOf(v.id)===departmentOf(who.id)).length},data,root,standingFor(who.id,next)));
+      }else mounted.get(who.id)?.evidence(standingFor(who.id,next));
+      box.append(root);
+    }
+    fingerprint=text;
+    document.getElementById('evaluation-status').textContent='New published evaluation received · Co-researcher order updated';
+  }catch{document.getElementById('evaluation-status').textContent='New evaluations unavailable · Keeping the last received results';}
+  finally{refreshing=false;}
+}
+window.addEventListener('astr:evaluation-completed',refreshEvaluations);
+window.addEventListener('focus',refreshEvaluations);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshEvaluations();});
+setInterval(refreshEvaluations,5000);
+
 window.addEventListener('hashchange',show);show();
 try{const logo=await load('/astr-wordmark.png.asset.json');document.getElementById('astr-logo').src=new URL(logo.url,'https://markeithastr.lovable.app').href;}catch{}

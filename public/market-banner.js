@@ -1,5 +1,6 @@
 import {marketSchedule,collectionMetrics,formatET,statusFromRows,liveRequest} from './market-model.js';
 const ticker=document.getElementById('market-track'), motionControl=document.getElementById('banner-motion');
+const pauseButton=document.getElementById('ticker-pause');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let paused=reduced.matches, feed={collections:[],sessions:[]}, source='unavailable';
 const number=v=>Number.isSafeInteger(v)&&v>=0?v.toLocaleString('en-US'):'Not recorded';
@@ -25,7 +26,8 @@ function render() {
     group.children[0]?.classList.toggle('is-open',schedule.status==='Market open');
   });
 }
-function motion(){ ticker.classList.toggle('is-paused',paused);motionControl.checked=!paused; }
+function motion(){ ticker.classList.toggle('is-paused',paused);motionControl.checked=!paused;pauseButton.textContent=paused?'▶':'Ⅱ';pauseButton.setAttribute('aria-label',paused?'Play market ticker':'Pause market ticker'); }
+pauseButton.addEventListener('click',()=>{paused=!paused;motion();});
 motionControl.addEventListener('change',()=>{paused=!motionControl.checked;motion();});
 reduced.addEventListener('change',()=>{paused=reduced.matches;motion();});
 const usable=data=>Array.isArray(data?.collections)&&Array.isArray(data?.sessions);

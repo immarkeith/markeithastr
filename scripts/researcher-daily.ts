@@ -1,4 +1,4 @@
-import { appendFile, mkdir, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, rename, writeFile } from "node:fs/promises";
 import type { Decision } from "../src/researchers/universal/audits";
 import { UNIVERSAL_RULES } from "../src/researchers/universal/rules";
 import { dailyReview } from "../src/researchers/universal/review";
@@ -33,6 +33,7 @@ for (const department of new Set(versions.map((v) => v.department))) {
 }
 
 let decisionsSeen = 0, decisionsKept = 0, bytesWritten = 0;
+if (write) await mkdir("data/research/forward", { recursive: true });
 const reviews: unknown[] = [], updated: typeof versions = [], files: Array<[string, string]> = [];
 for (const version of versions) {
   const window = REVIEW_WINDOWS[version.department]!;
@@ -60,6 +61,13 @@ for (const version of versions) {
   files.push([forwardPath(version.id), JSON.stringify(merged.ledger)]);
   updated.push({ ...version, unseenCurveReturn: merged.ledger.curveReturnPct === null ? null : Number(merged.ledger.curveReturnPct) / 100,
     outcomes: [...version.outcomes.filter((o) => o.entryDate <= version.frozenOn), ...forwardOutcomes(merged.ledger)] });
+  // Publish each completed evaluation immediately; versions still being evaluated keep their previous evidence.
+  if (write) {
+    await writeFile(forwardPath(version.id), JSON.stringify(merged.ledger));
+    const current = versions.map(v => updated.find(u => u.id === v.id) ?? v);
+    await writeFile("public/data/departments.json.pending", JSON.stringify(siteStandings({ versions: current, reports: gradeAll(current, moods), savedThrough, reviewedThrough: asOf }), null, 1));
+    await rename("public/data/departments.json.pending", "public/data/departments.json");
+  }
 }
 
 const reports = gradeAll(updated, moods);

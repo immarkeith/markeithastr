@@ -214,3 +214,11 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [ ] Owner: confirm the first SIP close reconciliation run in GitHub (needs the run summary).
 - [ ] All-Market Intraday Profit version that decides entries and exits from 15-minute bars.
 - [ ] Explicit forecasts, and the scaled Sports check, as new versions.
+
+### Navy-and-gold laboratory restoration (December 29, 2026)
+- [x] Restore theme and navigation; leave requested pages empty and preserve Events Calendar behavior.
+- [x] Order all co-researchers using checked accuracy, evidence size and available consistency; preserve graph controls.
+- [x] Refresh published evaluations without waiting for a scheduled review; preserve current graph selection.
+- [x] Verify desktop/mobile, graph controls, calendar and changing evaluation evidence.
+
+- [ ] Owner deployment: deliver each newly written evaluation snapshot to the serving site during the job, not only after its final commit. Static hosting cannot show unpublished files; needs the owner’s deployment access.

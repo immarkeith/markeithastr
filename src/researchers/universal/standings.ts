@@ -2,6 +2,8 @@ import { UNIVERSAL_RULES, type UniversalRules } from "./rules";
 import type { DepartmentReport, VersionInput } from "./department";
 import type { ForecastAccuracy } from "./forecast";
 import type { ProfitCheck, TradeSummary } from "./grading";
+import { summarize } from './grading';
+import { monthlyConsistency } from './consistency';
 
 export const departmentOf = (id: string) => id.replace(/-v\d+$/, "");
 export const versionOf = (id: string) => `V${/-v(\d+)$/.exec(id)?.[1] ?? "1"}`;
@@ -40,6 +42,10 @@ export function siteStandings(input: {
         return {
           id: v.id, version: versionOf(v.id), frozenOn: source.frozenOn, verdict: v.grade.verdict, status: v.coverage.status, coverageNote: v.coverage.note,
           ...measures(v.grade.summary, v.grade.history), curveReturnPct: pct(source.curveReturn), peerLetter: v.grade.peer.letter, peerTopPct: pct(v.grade.peer.topShare),
+          // Current display evidence includes newly finished forward results, without regrading saved history in place.
+          ...(() => { const s = summarize(source.outcomes); return { closedTrades: s.closed, winRatePct: pct(s.winRate), winRateLowPct: pct(s.winRange?.low), winRateHighPct: pct(s.winRange?.high),
+            averageTradePct: pct(s.averageNet), profitFactor: round(s.profitFactor, 4) }; })(),
+          consistency: monthlyConsistency(source.outcomes, input.reviewedThrough ?? input.savedThrough),
           unseen: { ...measures(v.grade.unseenSummary, v.grade.unseen), openTrades: source.outcomes.filter((o) => o.entryDate > source.frozenOn && o.status === "open").length, curveReturnPct: pct(source.unseenCurveReturn) },
           predictiveAccuracy: accuracy && accuracy.stated > 0 ? { forecasts: accuracy.stated, scored: accuracy.scored, pending: accuracy.pending, evidence: accuracy.evidence,
             directionPct: pct(accuracy.directionRate), directionLowPct: pct(accuracy.directionRange?.low), directionHighPct: pct(accuracy.directionRange?.high),

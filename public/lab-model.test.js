@@ -6,7 +6,7 @@ describe('Research Lab menu views',()=>{
  it('routes Research Lab to Top Performers or one department',()=>{expect(parseRoute('#/lab')).toMatchObject({page:'lab',view:'top'});expect(parseRoute('#/lab/sports')).toMatchObject({page:'lab',view:'sports',title:'Sports'});expect(parseRoute('#/analyze').page).toBe('analyze');expect(parseRoute('#/settings').page).toBe('settings');});
  it('shows every saved version of one department only',()=>{expect(cardsFor(parseRoute('#/lab/byob'),list,null).map(w=>w.id)).toEqual(['byob','byob-v2']);expect(cardsFor(parseRoute('#/lab/sports'),list,null).map(w=>w.id)).toEqual(['sports']);});
  it('shows one best version per department on Top Performers',()=>{
-  const cards=cardsFor(parseRoute('#/lab/top'),list,{departments:[{id:'byob',top:'byob-v2'}]});
+  const cards=cardsFor(parseRoute('#/lab/top'),list,{departments:[{id:'byob',top:'byob-v2',versions:[{id:'byob',averageTradePct:1},{id:'byob-v2',averageTradePct:2}]}]});
   expect(cards.map(w=>w.id)).toEqual(['sports','byob-v2','popular']);expect(cards[1].topOf).toBe(2);
   expect(cardsFor(parseRoute('#/lab/top'),list,null).map(w=>w.id)).toEqual(['sports','byob','popular']);
  });
@@ -29,5 +29,28 @@ describe('Research Lab menu views',()=>{
   expect(make({closedTrades:0},{stage:'early',verdict:'fails_profit_check'}).label).toContain('Early results');
   expect(make({closedTrades:0},{predictiveAccuracy:{forecasts:40,scored:32,ratePct:62.5,lowPct:45.3,highPct:77.1,directionPct:75,averageErrorPp:3.25}}).rows.find(r=>r[0]==='Predictive accuracy')[1]).toBe('Target reached in 62.5% of 32 checked forecasts (likely range 45.3% to 77.1%); direction right in 75.0%; off by 3.3 points on average');
   expect(parseRoute('#/lab/day-2-day').title).toBe('Day-2-Day (All-Market Intraday Profit)');
+ });
+});
+
+describe('evaluation-driven co-researcher ordering',()=>{
+ const route=parseRoute('#/lab/byob');
+ const order=versions=>cardsFor(route,list,{departments:[{id:'byob',versions}]}).map(v=>v.id);
+ const scored=(id,ratePct,scored,consistency=50)=>({id,predictiveAccuracy:{ratePct,scored},consistency:{ratePct:consistency}});
+ it('moves 54 percent above 53 percent as soon as evidence changes',()=>{
+  expect(order([scored('byob',53,100),scored('byob-v2',54,100)])).toEqual(['byob-v2','byob']);
+  expect(order([scored('byob',55,100),scored('byob-v2',54,100)])).toEqual(['byob','byob-v2']);
+ });
+ it('breaks equal accuracy using the larger checked evidence count before consistency',()=>{
+  expect(order([scored('byob',90,100000,40),scored('byob-v2',90,10000,90)])).toEqual(['byob','byob-v2']);
+ });
+ it('uses consistency only after equal accuracy and evidence',()=>{
+  expect(order([scored('byob',90,100,40),scored('byob-v2',90,100,90)])).toEqual(['byob-v2','byob']);
+ });
+ it('keeps unmeasured versions visible and never uses win rate as forecast accuracy',()=>{
+  expect(order([{id:'byob',winRatePct:100,closedTrades:10000},scored('byob-v2',54,10)])).toEqual(['byob-v2','byob']);
+ });
+ it('picks the same top version as its department, ignoring stale top identifiers',()=>{
+  const standings={departments:[{id:'byob',top:'byob',versions:[scored('byob',53,100),scored('byob-v2',54,100)]}]};
+  expect(cardsFor(parseRoute('#/lab/top'),list,standings).find(v=>v.id.startsWith('byob')).id).toBe('byob-v2');
  });
 });

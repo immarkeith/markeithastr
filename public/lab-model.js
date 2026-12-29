@@ -10,17 +10,29 @@ export function parseRoute(hash){
     return found?{page:'lab',view,title:found[1]}:{page:'home',title:'Home'};
   }
   if(page==='events-calendar')return {page,title:'Events Calendar'};
-  if(page==='analyze')return {page,title:'Analyze'};
+  const pages={analyze:'Analyze Strategy',scoreboard:'Scoreboard','trade-log':'Trade Log','ai-engineer':'AI Engineer',alerts:'Alerts'};
+  if(pages[page])return {page,title:pages[page]};
   if(page==='settings')return {page,title:'Settings'};
   return {page:'home',title:'Home'};
 }
-/** Top Performers: one version per department, the one the saved standings name, else its first saved version. A department view: every saved version. */
+export const evidenceFor=(id,standings)=>standings?.departments?.find(d=>d.id===departmentOf(id))?.versions?.find(v=>v.id===id);
+const value=n=>typeof n==='number'&&!Number.isNaN(n)?n:-Infinity;
+/** Display order only: checked forecasts, evidence size, consistency; unmeasured versions use separate profitability measures. */
+export function compareVersions(a,b){
+  const accuracy=v=>v?.predictiveAccuracy?.scored>0?value(v.predictiveAccuracy.ratePct):-Infinity;
+  const cmp=(x,y)=>x===y?0:x>y?-1:1;
+  const aa=accuracy(a),ba=accuracy(b);
+  return cmp(aa,ba)||(aa!==-Infinity?cmp(value(a.predictiveAccuracy.scored),value(b.predictiveAccuracy.scored)):0)
+    ||cmp(value(a?.consistency?.ratePct),value(b?.consistency?.ratePct))
+    ||cmp(value(a?.profitFactor),value(b?.profitFactor))||cmp(value(a?.winRatePct),value(b?.winRatePct))||cmp(value(a?.averageTradePct),value(b?.averageTradePct))
+    ||(aa===-Infinity?cmp(value(a?.closedTrades),value(b?.closedTrades)):0);
+}
+/** Every version stays visible. The main view uses the very same ordering as each department. */
 export function cardsFor(route,list,standings){
-  const versions=id=>list.filter(w=>departmentOf(w.id)===id).sort((a,b)=>versionNumber(a.id)-versionNumber(b.id));
+  const versions=id=>list.filter(w=>departmentOf(w.id)===id).sort((a,b)=>compareVersions(evidenceFor(a.id,standings),evidenceFor(b.id,standings))||versionNumber(a.id)-versionNumber(b.id));
   if(route.view!=='top')return versions(route.view);
   return DEPARTMENTS.flatMap(([id])=>{
-    const saved=versions(id),top=standings?.departments?.find(d=>d.id===id)?.top;
-    const pick=saved.find(w=>w.id===top)??saved[0];
+    const saved=versions(id),pick=saved[0];
     return pick?[{...pick,topOf:saved.length}]:[];
   });
 }
@@ -39,6 +51,7 @@ export function standingFor(id,standings){
   const label=early?'Early results: too few finished trades for a preliminary grade':({fails_profit_check:'Does not pass the profit check',profitable_not_top_of_peers:'Passes the profit check; not in the top fifth of formulas',passes_history_awaiting_unseen:'Passes both checks on saved history; awaiting unseen results',passes_on_unseen_provisional:'Passes on unseen results so far (provisional, not proof)'}[v.verdict]??'Not graded');
   const why={not_enough_trades:'there are too few finished trades for a preliminary grade',net_return_not_positive:'the average trade lost money',below_holding_period_hurdle:'the average trade did not clear the starting minimum for its holding time',profit_factor_not_above_one:'losses outweighed gains',pl_curve_not_positive:'the combined P&L lost money'};
   const rows=[['Win rate',winRate(v)??'No finished trades yet']];
+  rows.push(['Consistency',v.consistency?.periods?`${share(v.consistency.ratePct)} of ${count(v.consistency.periods,'completed month')} had positive average finished-trade returns. Not predictive accuracy.`:'Not measured: no completed monthly evaluation periods']);
   if(v.averageTradePct!=null&&v.hurdlePct!=null)rows.push(['Average trade',`${signed(v.averageTradePct)} over ${Number(v.averageSessions).toFixed(1)} sessions (starting minimum ${signed(v.hurdlePct)})`]);
   const a=v.predictiveAccuracy;
   rows.push(['Predictive accuracy',a?.scored?`Target reached in ${share(a.ratePct)} of ${count(a.scored,'checked forecast')} (likely range ${share(a.lowPct)} to ${share(a.highPct)})${a.directionPct==null?'':`; direction right in ${share(a.directionPct)}`}${a.averageErrorPp==null?'':`; off by ${Number(a.averageErrorPp).toFixed(1)} points on average`}`:a?`${count(a.forecasts,'forecast')} stated; none checked yet`:'Not measured: this version states no forecast target yet']);
