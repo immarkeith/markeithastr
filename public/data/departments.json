@@ -1,7 +1,7 @@
 {
  "rules": "universal-v3",
  "savedThrough": "2026-12-08",
- "reviewedThrough": "2026-12-24",
+ "reviewedThrough": "2026-12-28",
  "startingBenchmarks": {
   "yearlyRatePct": 10,
   "tradesForPreliminaryGrade": 30,
@@ -11,7 +11,7 @@
   "sessionsQualifyingBeforeFormalAudit": 42,
   "separateQualificationsBeforeAudit": 3
  },
- "unseenTrades": 197,
+ "unseenTrades": 213,
  "departments": [
   {
    "id": "sports",
@@ -208,7 +208,7 @@
   {
    "id": "short-term-spike",
    "top": "short-term-spike-v2",
-   "stocks": 871,
+   "stocks": 870,
    "versions": [
     {
      "id": "short-term-spike",
@@ -217,17 +217,17 @@
      "verdict": "profitable_not_top_of_peers",
      "status": "active",
      "coverageNote": "keeps_stocks",
-     "closedTrades": 10430,
+     "closedTrades": 10446,
      "stage": "preliminary",
      "failed": [],
-     "winRatePct": 39.9041,
-     "winRateLowPct": 38.9682,
-     "winRateHighPct": 40.8475,
-     "averageTradePct": 0.248,
+     "winRatePct": 39.8526,
+     "winRateLowPct": 38.9176,
+     "winRateHighPct": 40.795,
+     "averageTradePct": 0.2417,
      "averageWinPct": 7.631,
      "averageLossPct": -4.6517,
      "worstLossPct": -69.3695,
-     "profitFactor": 1.0888,
+     "profitFactor": 1.0865,
      "averageSessions": 4.98,
      "hurdlePct": 0.1887,
      "curveReturnPct": 136.4425,
@@ -240,29 +240,29 @@
       "definition": "Fully elapsed calendar months with positive average finished-trade returns; months without finished trades omitted"
      },
      "unseen": {
-      "closedTrades": 75,
+      "closedTrades": 91,
       "stage": "preliminary",
       "failed": [
        "net_return_not_positive",
        "profit_factor_not_above_one",
        "pl_curve_not_positive"
       ],
-      "winRatePct": 21.3333,
-      "winRateLowPct": 13.5801,
-      "winRateHighPct": 31.8802,
-      "averageTradePct": -2.255,
-      "averageWinPct": 4.8951,
-      "averageLossPct": -4.194,
+      "winRatePct": 18.6813,
+      "winRateLowPct": 12.0037,
+      "winRateHighPct": 27.8961,
+      "averageTradePct": -2.5427,
+      "averageWinPct": 4.672,
+      "averageLossPct": -4.2001,
       "worstLossPct": -20.6854,
-      "profitFactor": 0.3165,
-      "averageSessions": 3.65,
-      "hurdlePct": 0.1383,
-      "openTrades": 50,
-      "curveReturnPct": -1.1591
+      "profitFactor": 0.2555,
+      "averageSessions": 3.88,
+      "hurdlePct": 0.1468,
+      "openTrades": 34,
+      "curveReturnPct": -1.5917
      },
      "predictiveAccuracy": null,
-     "stocksKept": 672,
-     "stocksLed": 567,
+     "stocksKept": 670,
+     "stocksLed": 566,
      "preliminaryStocks": 0,
      "strongerStocks": 0
     },
@@ -315,7 +315,7 @@
       "averageSessions": 4.53,
       "hurdlePct": 0.1715,
       "openTrades": 24,
-      "curveReturnPct": -0.6232
+      "curveReturnPct": -0.2061
      },
      "predictiveAccuracy": null,
      "stocksKept": 358,
@@ -383,7 +383,7 @@
       "averageSessions": 5.64,
       "hurdlePct": 0.2134,
       "openTrades": 7,
-      "curveReturnPct": -1.3535
+      "curveReturnPct": -2.0812
      },
      "predictiveAccuracy": null,
      "stocksKept": 24,
@@ -506,7 +506,7 @@
       "averageSessions": 4.5,
       "hurdlePct": 0.1703,
       "openTrades": 13,
-      "curveReturnPct": -4.3403
+      "curveReturnPct": -4.9769
      },
      "predictiveAccuracy": null,
      "stocksKept": 480,
@@ -563,7 +563,7 @@
       "averageSessions": 8,
       "hurdlePct": 0.303,
       "openTrades": 4,
-      "curveReturnPct": -0.5105
+      "curveReturnPct": -1.7519
      },
      "predictiveAccuracy": null,
      "stocksKept": 370,
@@ -628,8 +628,8 @@
       "profitFactor": 0,
       "averageSessions": 4.33,
       "hurdlePct": 0.164,
-      "openTrades": 8,
-      "curveReturnPct": -5.8976
+      "openTrades": 11,
+      "curveReturnPct": -6.1175
      },
      "predictiveAccuracy": null,
      "stocksKept": 243,
@@ -684,8 +684,8 @@
       "profitFactor": null,
       "averageSessions": null,
       "hurdlePct": null,
-      "openTrades": 0,
-      "curveReturnPct": null
+      "openTrades": 8,
+      "curveReturnPct": -0.2177
      },
      "predictiveAccuracy": null,
      "stocksKept": 234,
@@ -746,7 +746,7 @@
       "averageSessions": null,
       "hurdlePct": null,
       "openTrades": 1,
-      "curveReturnPct": 7.2732
+      "curveReturnPct": 7.3258
      },
      "predictiveAccuracy": null,
      "stocksKept": 5,
@@ -800,7 +800,7 @@
       "averageSessions": null,
       "hurdlePct": null,
       "openTrades": 2,
-      "curveReturnPct": 6.9085
+      "curveReturnPct": 7.1145
      },
      "predictiveAccuracy": null,
      "stocksKept": 9,
