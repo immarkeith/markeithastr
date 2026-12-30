@@ -107,4 +107,4 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshEva
 setInterval(refreshEvaluations,5000);
 
 window.addEventListener('hashchange',show);show();
-try{const logo=await load('/astr-wordmark.png.asset.json');document.getElementById('astr-logo').src=new URL(logo.url,'https://markeithastr.lovable.app').href;}catch{}
+// The historical ASTR banner is a local static asset, bound in index.html.
