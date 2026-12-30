@@ -1,15 +1,15 @@
 {
- "reviewedThrough": "2026-12-28",
+ "reviewedThrough": "2026-12-29",
  "rules": "universal-v3",
  "prices": {
   "feed": "sip",
   "basis": "raw",
   "resolution": "daily",
-  "sessions": 1756,
+  "sessions": 1757,
   "firstSession": "2020-01-02",
-  "stocks": 15331,
-  "corporateActionsThrough": "2026-12-28",
-  "unusualSplitDaysSetAside": 1678
+  "stocks": 15343,
+  "corporateActionsThrough": "2026-12-29",
+  "unusualSplitDaysSetAside": 1685
  },
  "note": "The rules were shaped on the studied stocks over these same years, so only the never-studied stocks and the forward results are new evidence; the never-studied stocks still share the same market years. Every version stays Experimental.",
  "versions": [
@@ -20,21 +20,21 @@
    "frozenOn": "2026-12-24",
    "unresolved": 118,
    "allStocks": {
-    "finished": 60959,
+    "finished": 61011,
     "stocks": 8466,
-    "winRatePct": 35.306,
+    "winRatePct": 35.3,
     "winRateLikelyPct": [
-     34.927,
-     35.686
+     34.922,
+     35.68
     ],
     "averageTradePct": -0.629,
-    "averageWinPct": 10.188,
-    "averageLossPct": -6.532,
+    "averageWinPct": 10.184,
+    "averageLossPct": -6.529,
     "worstTradePct": -79.127,
     "profitFactor": 0.851,
     "averageSessions": 4.6,
     "neededPerTradePct": 0.174,
-    "combinedReturnPct": -89.486,
+    "combinedReturnPct": -89.465,
     "passesProfitCheck": false,
     "notMet": [
      "net_return_not_positive",
@@ -43,21 +43,21 @@
     ]
    },
    "studiedStocks": {
-    "finished": 17959,
+    "finished": 17969,
     "stocks": 2204,
-    "winRatePct": 37.29,
+    "winRatePct": 37.286,
     "winRateLikelyPct": [
-     36.586,
-     38
+     36.582,
+     37.996
     ],
-    "averageTradePct": -0.231,
-    "averageWinPct": 7.972,
-    "averageLossPct": -5.109,
+    "averageTradePct": -0.232,
+    "averageWinPct": 7.97,
+    "averageLossPct": -5.108,
     "worstTradePct": -69.885,
     "profitFactor": 0.928,
     "averageSessions": 4.8,
     "neededPerTradePct": 0.183,
-    "combinedReturnPct": -20.897,
+    "combinedReturnPct": -20.369,
     "passesProfitCheck": false,
     "notMet": [
      "net_return_not_positive",
@@ -66,21 +66,21 @@
     ]
    },
    "neverStudiedStocks": {
-    "finished": 43000,
+    "finished": 43042,
     "stocks": 6262,
-    "winRatePct": 34.477,
+    "winRatePct": 34.471,
     "winRateLikelyPct": [
-     34.029,
-     34.927
+     34.023,
+     34.921
     ],
     "averageTradePct": -0.795,
-    "averageWinPct": 11.189,
-    "averageLossPct": -7.101,
+    "averageWinPct": 11.184,
+    "averageLossPct": -7.096,
     "worstTradePct": -79.127,
     "profitFactor": 0.829,
     "averageSessions": 4.5,
     "neededPerTradePct": 0.171,
-    "combinedReturnPct": -95.228,
+    "combinedReturnPct": -95.229,
     "passesProfitCheck": false,
     "notMet": [
      "net_return_not_positive",
@@ -126,19 +126,19 @@
      "profitFactor": 0.86
     },
     "2026": {
-     "finished": 10442,
-     "averageTradePct": -0.887,
-     "winRatePct": 35.166,
+     "finished": 10494,
+     "averageTradePct": -0.886,
+     "winRatePct": 35.134,
      "profitFactor": 0.81
     }
    },
    "forward": {
-    "finished": 1,
-    "open": 8,
-    "addedToday": 1,
+    "finished": 3,
+    "open": 15,
+    "addedToday": 2,
     "changedOnRecompute": 0,
     "noLongerReproduced": 0,
-    "combinedReturnPct": "-4.131270"
+    "combinedReturnPct": "-4.985120"
    }
   },
   {
@@ -148,21 +148,21 @@
    "frozenOn": "2026-12-24",
    "unresolved": 3,
    "allStocks": {
-    "finished": 2191,
+    "finished": 2192,
     "stocks": 54,
-    "winRatePct": 42.309,
+    "winRatePct": 42.29,
     "winRateLikelyPct": [
-     40.256,
-     44.39
+     40.237,
+     44.37
     ],
     "averageTradePct": 0.027,
     "averageWinPct": 5.061,
-    "averageLossPct": -3.665,
+    "averageLossPct": -3.663,
     "worstTradePct": -19.277,
     "profitFactor": 1.013,
     "averageSessions": 7.4,
     "neededPerTradePct": 0.282,
-    "combinedReturnPct": -9.458,
+    "combinedReturnPct": -9.596,
     "passesProfitCheck": false,
     "notMet": [
      "below_holding_period_hurdle",
@@ -170,21 +170,21 @@
     ]
    },
    "studiedStocks": {
-    "finished": 2191,
+    "finished": 2192,
     "stocks": 54,
-    "winRatePct": 42.309,
+    "winRatePct": 42.29,
     "winRateLikelyPct": [
-     40.256,
-     44.39
+     40.237,
+     44.37
     ],
     "averageTradePct": 0.027,
     "averageWinPct": 5.061,
-    "averageLossPct": -3.665,
+    "averageLossPct": -3.663,
     "worstTradePct": -19.277,
     "profitFactor": 1.013,
     "averageSessions": 7.4,
     "neededPerTradePct": 0.282,
-    "combinedReturnPct": -9.458,
+    "combinedReturnPct": -9.596,
     "passesProfitCheck": false,
     "notMet": [
      "below_holding_period_hurdle",
@@ -247,19 +247,19 @@
      "profitFactor": 0.989
     },
     "2026": {
-     "finished": 327,
-     "averageTradePct": -0.82,
-     "winRatePct": 38.532,
-     "profitFactor": 0.652
+     "finished": 328,
+     "averageTradePct": -0.821,
+     "winRatePct": 38.415,
+     "profitFactor": 0.651
     }
    },
    "forward": {
     "finished": 0,
-    "open": 0,
+    "open": 1,
     "addedToday": 0,
     "changedOnRecompute": 0,
     "noLongerReproduced": 0,
-    "combinedReturnPct": null
+    "combinedReturnPct": "2.449224"
    }
   },
   {
@@ -283,7 +283,7 @@
     "profitFactor": 1.541,
     "averageSessions": 15.7,
     "neededPerTradePct": 0.596,
-    "combinedReturnPct": 455.455,
+    "combinedReturnPct": 457.507,
     "passesProfitCheck": true,
     "notMet": []
    },
@@ -302,7 +302,7 @@
     "profitFactor": 1.541,
     "averageSessions": 15.7,
     "neededPerTradePct": 0.596,
-    "combinedReturnPct": 455.455,
+    "combinedReturnPct": 457.507,
     "passesProfitCheck": true,
     "notMet": []
    },
@@ -384,42 +384,42 @@
    "frozenOn": "2026-12-24",
    "unresolved": 139,
    "allStocks": {
-    "finished": 14694,
+    "finished": 14695,
     "stocks": 4019,
-    "winRatePct": 30.257,
+    "winRatePct": 30.262,
     "winRateLikelyPct": [
-     29.52,
-     31.005
+     29.524,
+     31.01
     ],
     "averageTradePct": 0.326,
-    "averageWinPct": 17.424,
+    "averageWinPct": 17.421,
     "averageLossPct": -7.092,
     "worstTradePct": -90.651,
     "profitFactor": 1.066,
     "averageSessions": 34.5,
     "neededPerTradePct": 1.314,
-    "combinedReturnPct": 6.659,
+    "combinedReturnPct": 7.094,
     "passesProfitCheck": false,
     "notMet": [
      "below_holding_period_hurdle"
     ]
    },
    "studiedStocks": {
-    "finished": 8491,
+    "finished": 8492,
     "stocks": 1920,
-    "winRatePct": 30.986,
+    "winRatePct": 30.994,
     "winRateLikelyPct": [
-     30.011,
-     31.978
+     30.019,
+     31.986
     ],
-    "averageTradePct": 0.523,
-    "averageWinPct": 16.77,
+    "averageTradePct": 0.524,
+    "averageWinPct": 16.766,
     "averageLossPct": -6.772,
     "worstTradePct": -51.185,
     "profitFactor": 1.112,
     "averageSessions": 35,
-    "neededPerTradePct": 1.332,
-    "combinedReturnPct": 22.495,
+    "neededPerTradePct": 1.333,
+    "combinedReturnPct": 22.836,
     "passesProfitCheck": false,
     "notMet": [
      "below_holding_period_hurdle"
@@ -440,7 +440,7 @@
     "profitFactor": 1.01,
     "averageSessions": 33.8,
     "neededPerTradePct": 1.288,
-    "combinedReturnPct": -11.105,
+    "combinedReturnPct": -10.557,
     "passesProfitCheck": false,
     "notMet": [
      "below_holding_period_hurdle",
@@ -485,19 +485,19 @@
      "profitFactor": 1.199
     },
     "2026": {
-     "finished": 2738,
-     "averageTradePct": -1.856,
-     "winRatePct": 22.608,
+     "finished": 2739,
+     "averageTradePct": -1.853,
+     "winRatePct": 22.636,
      "profitFactor": 0.674
     }
    },
    "forward": {
     "finished": 0,
-    "open": 12,
+    "open": 16,
     "addedToday": 0,
     "changedOnRecompute": 0,
     "noLongerReproduced": 0,
-    "combinedReturnPct": "-0.502040"
+    "combinedReturnPct": "-0.441470"
    }
   },
   {
@@ -507,21 +507,21 @@
    "frozenOn": "2026-12-24",
    "unresolved": 68,
    "allStocks": {
-    "finished": 21695,
+    "finished": 21698,
     "stocks": 5865,
     "winRatePct": 34.326,
     "winRateLikelyPct": [
      33.697,
      34.96
     ],
-    "averageTradePct": -0.375,
-    "averageWinPct": 16.237,
+    "averageTradePct": -0.374,
+    "averageWinPct": 16.24,
     "averageLossPct": -9.058,
     "worstTradePct": -90.364,
     "profitFactor": 0.937,
     "averageSessions": 11.8,
     "neededPerTradePct": 0.447,
-    "combinedReturnPct": -61.053,
+    "combinedReturnPct": -61.189,
     "passesProfitCheck": false,
     "notMet": [
      "net_return_not_positive",
@@ -530,40 +530,40 @@
     ]
    },
    "studiedStocks": {
-    "finished": 8095,
+    "finished": 8096,
     "stocks": 1946,
-    "winRatePct": 38.233,
+    "winRatePct": 38.229,
     "winRateLikelyPct": [
-     37.181,
-     39.297
+     37.176,
+     39.293
     ],
-    "averageTradePct": 0.723,
+    "averageTradePct": 0.722,
     "averageWinPct": 13.824,
     "averageLossPct": -7.386,
     "worstTradePct": -70.153,
     "profitFactor": 1.158,
     "averageSessions": 12.7,
     "neededPerTradePct": 0.482,
-    "combinedReturnPct": 29.293,
+    "combinedReturnPct": 29.277,
     "passesProfitCheck": true,
     "notMet": []
    },
    "neverStudiedStocks": {
-    "finished": 13600,
+    "finished": 13602,
     "stocks": 3919,
-    "winRatePct": 32,
+    "winRatePct": 32.003,
     "winRateLikelyPct": [
-     31.221,
-     32.789
+     31.224,
+     32.792
     ],
-    "averageTradePct": -1.029,
-    "averageWinPct": 17.954,
+    "averageTradePct": -1.027,
+    "averageWinPct": 17.957,
     "averageLossPct": -9.962,
     "worstTradePct": -90.364,
     "profitFactor": 0.848,
     "averageSessions": 11.2,
     "neededPerTradePct": 0.426,
-    "combinedReturnPct": -85.138,
+    "combinedReturnPct": -85.217,
     "passesProfitCheck": false,
     "notMet": [
      "net_return_not_positive",
@@ -609,19 +609,19 @@
      "profitFactor": 1.179
     },
     "2026": {
-     "finished": 3414,
-     "averageTradePct": -1.899,
-     "winRatePct": 30.375,
-     "profitFactor": 0.726
+     "finished": 3417,
+     "averageTradePct": -1.891,
+     "winRatePct": 30.378,
+     "profitFactor": 0.727
     }
    },
    "forward": {
     "finished": 0,
-    "open": 3,
+    "open": 6,
     "addedToday": 0,
     "changedOnRecompute": 0,
     "noLongerReproduced": 0,
-    "combinedReturnPct": "0.510659"
+    "combinedReturnPct": "4.968507"
    }
   },
   {
@@ -744,12 +744,12 @@
     }
    },
    "forward": {
-    "finished": 3,
+    "finished": 10,
     "open": 0,
-    "addedToday": 3,
+    "addedToday": 7,
     "changedOnRecompute": 0,
     "noLongerReproduced": 0,
-    "combinedReturnPct": "-6.256199"
+    "combinedReturnPct": "-1.895144"
    }
   },
   {
@@ -866,12 +866,12 @@
     }
    },
    "forward": {
-    "finished": 13,
+    "finished": 17,
     "open": 0,
-    "addedToday": 13,
+    "addedToday": 4,
     "changedOnRecompute": 0,
     "noLongerReproduced": 0,
-    "combinedReturnPct": "1.690274"
+    "combinedReturnPct": "3.000322"
    }
   },
   {
@@ -881,21 +881,21 @@
    "frozenOn": "2026-12-24",
    "unresolved": 66,
    "allStocks": {
-    "finished": 33991,
+    "finished": 34012,
     "stocks": 5590,
-    "winRatePct": 39.772,
+    "winRatePct": 39.777,
     "winRateLikelyPct": [
-     39.253,
-     40.294
+     39.258,
+     40.298
     ],
-    "averageTradePct": -0.903,
-    "averageWinPct": 8.204,
-    "averageLossPct": -6.917,
+    "averageTradePct": -0.902,
+    "averageWinPct": 8.203,
+    "averageLossPct": -6.916,
     "worstTradePct": -82.384,
     "profitFactor": 0.783,
     "averageSessions": 5.1,
     "neededPerTradePct": 0.192,
-    "combinedReturnPct": -73.644,
+    "combinedReturnPct": -73.719,
     "passesProfitCheck": false,
     "notMet": [
      "net_return_not_positive",
@@ -904,21 +904,21 @@
     ]
    },
    "studiedStocks": {
-    "finished": 14615,
+    "finished": 14622,
     "stocks": 2095,
-    "winRatePct": 40.65,
+    "winRatePct": 40.665,
     "winRateLikelyPct": [
-     39.856,
-     41.449
+     39.871,
+     41.463
     ],
-    "averageTradePct": -0.707,
-    "averageWinPct": 7.955,
-    "averageLossPct": -6.64,
+    "averageTradePct": -0.705,
+    "averageWinPct": 7.953,
+    "averageLossPct": -6.639,
     "worstTradePct": -82.384,
     "profitFactor": 0.821,
     "averageSessions": 5.1,
     "neededPerTradePct": 0.194,
-    "combinedReturnPct": -17.038,
+    "combinedReturnPct": -17.152,
     "passesProfitCheck": false,
     "notMet": [
      "net_return_not_positive",
@@ -927,21 +927,21 @@
     ]
    },
    "neverStudiedStocks": {
-    "finished": 19376,
+    "finished": 19390,
     "stocks": 3495,
-    "winRatePct": 39.11,
+    "winRatePct": 39.108,
     "winRateLikelyPct": [
-     38.425,
-     39.799
+     38.423,
+     39.797
     ],
-    "averageTradePct": -1.052,
-    "averageWinPct": 8.398,
-    "averageLossPct": -7.121,
+    "averageTradePct": -1.051,
+    "averageWinPct": 8.4,
+    "averageLossPct": -7.12,
     "worstTradePct": -67.486,
-    "profitFactor": 0.757,
+    "profitFactor": 0.758,
     "averageSessions": 5,
     "neededPerTradePct": 0.19,
-    "combinedReturnPct": -89.52,
+    "combinedReturnPct": -89.568,
     "passesProfitCheck": false,
     "notMet": [
      "net_return_not_positive",
@@ -987,19 +987,19 @@
      "profitFactor": 1.272
     },
     "2026": {
-     "finished": 6377,
-     "averageTradePct": -0.784,
-     "winRatePct": 39.893,
-     "profitFactor": 0.786
+     "finished": 6398,
+     "averageTradePct": -0.778,
+     "winRatePct": 39.919,
+     "profitFactor": 0.788
     }
    },
    "forward": {
     "finished": 0,
-    "open": 1,
+    "open": 3,
     "addedToday": 0,
     "changedOnRecompute": 0,
     "noLongerReproduced": 0,
-    "combinedReturnPct": "-0.273916"
+    "combinedReturnPct": "-1.376803"
    }
   },
   {
@@ -1023,7 +1023,7 @@
     "profitFactor": 1.446,
     "averageSessions": 16.1,
     "neededPerTradePct": 0.612,
-    "combinedReturnPct": 302.439,
+    "combinedReturnPct": 312.798,
     "passesProfitCheck": true,
     "notMet": []
    },
@@ -1042,7 +1042,7 @@
     "profitFactor": 1.446,
     "averageSessions": 16.1,
     "neededPerTradePct": 0.612,
-    "combinedReturnPct": 302.439,
+    "combinedReturnPct": 312.798,
     "passesProfitCheck": true,
     "notMet": []
    },
@@ -1110,11 +1110,11 @@
    },
    "forward": {
     "finished": 0,
-    "open": 0,
+    "open": 1,
     "addedToday": 0,
     "changedOnRecompute": 0,
     "noLongerReproduced": 0,
-    "combinedReturnPct": null
+    "combinedReturnPct": "-0.604445"
    }
   },
   {
@@ -1138,7 +1138,7 @@
     "profitFactor": 1.117,
     "averageSessions": 43.2,
     "neededPerTradePct": 1.647,
-    "combinedReturnPct": 12.691,
+    "combinedReturnPct": 13.298,
     "passesProfitCheck": false,
     "notMet": [
      "below_holding_period_hurdle"
@@ -1159,7 +1159,7 @@
     "profitFactor": 1.161,
     "averageSessions": 43.6,
     "neededPerTradePct": 1.663,
-    "combinedReturnPct": 25.526,
+    "combinedReturnPct": 26.05,
     "passesProfitCheck": false,
     "notMet": [
      "below_holding_period_hurdle"
@@ -1180,7 +1180,7 @@
     "profitFactor": 1.064,
     "averageSessions": 42.6,
     "neededPerTradePct": 1.624,
-    "combinedReturnPct": -1.675,
+    "combinedReturnPct": -0.911,
     "passesProfitCheck": false,
     "notMet": [
      "below_holding_period_hurdle",
@@ -1233,11 +1233,11 @@
    },
    "forward": {
     "finished": 0,
-    "open": 38,
+    "open": 43,
     "addedToday": 0,
     "changedOnRecompute": 0,
     "noLongerReproduced": 0,
-    "combinedReturnPct": "-0.347299"
+    "combinedReturnPct": "-0.136528"
    }
   },
   {
@@ -1247,21 +1247,21 @@
    "frozenOn": "2026-12-24",
    "unresolved": 16,
    "allStocks": {
-    "finished": 5639,
+    "finished": 5640,
     "stocks": 3442,
-    "winRatePct": 40.326,
+    "winRatePct": 40.319,
     "winRateLikelyPct": [
-     39.053,
-     41.613
+     39.046,
+     41.606
     ],
-    "averageTradePct": 0.036,
+    "averageTradePct": 0.035,
     "averageWinPct": 13.301,
-    "averageLossPct": -8.928,
+    "averageLossPct": -8.927,
     "worstTradePct": -90.394,
     "profitFactor": 1.007,
     "averageSessions": 19.9,
     "neededPerTradePct": 0.755,
-    "combinedReturnPct": 6.121,
+    "combinedReturnPct": 6.247,
     "passesProfitCheck": false,
     "notMet": [
      "below_holding_period_hurdle"
@@ -1282,26 +1282,26 @@
     "profitFactor": 1.252,
     "averageSessions": 20.4,
     "neededPerTradePct": 0.776,
-    "combinedReturnPct": 114.018,
+    "combinedReturnPct": 115.344,
     "passesProfitCheck": true,
     "notMet": []
    },
    "neverStudiedStocks": {
-    "finished": 3259,
+    "finished": 3260,
     "stocks": 2060,
-    "winRatePct": 38.601,
+    "winRatePct": 38.589,
     "winRateLikelyPct": [
-     36.944,
-     40.285
+     36.932,
+     40.273
     ],
-    "averageTradePct": -0.738,
+    "averageTradePct": -0.74,
     "averageWinPct": 13.722,
-    "averageLossPct": -9.829,
+    "averageLossPct": -9.828,
     "worstTradePct": -90.394,
-    "profitFactor": 0.878,
+    "profitFactor": 0.877,
     "averageSessions": 19.5,
     "neededPerTradePct": 0.74,
-    "combinedReturnPct": -44.127,
+    "combinedReturnPct": -44.194,
     "passesProfitCheck": false,
     "notMet": [
      "net_return_not_positive",
@@ -1347,10 +1347,10 @@
      "profitFactor": 1.322
     },
     "2026": {
-     "finished": 783,
-     "averageTradePct": -2.497,
-     "winRatePct": 31.673,
-     "profitFactor": 0.642
+     "finished": 784,
+     "averageTradePct": -2.504,
+     "winRatePct": 31.633,
+     "profitFactor": 0.641
     }
    },
    "forward": {
@@ -1359,7 +1359,7 @@
     "addedToday": 0,
     "changedOnRecompute": 0,
     "noLongerReproduced": 0,
-    "combinedReturnPct": "0.936908"
+    "combinedReturnPct": "-1.189089"
    }
   },
   {
