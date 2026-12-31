@@ -1,6 +1,10 @@
 # Market-data rules
 
-- Every write-capable collector run appends one best-effort row to private `collection_attempts`; logging must never fail a collection, so a missing row means the scheduler never started it.
+- Every write-capable collector run writes one best-effort row to private `collection_attempts` when it starts (`beginAttempt`) and completes that same row when it ends; logging must never fail a collection. No row means never started, a `started` row means cut off, a failed row has its reason.
+- One GitHub run follows the whole trading day by its own clock (`scripts/market-day.ts`, timetable in `market-day.ts`), because GitHub starts scheduled runs hours late or drops them; never go back to one scheduled start per pull or add more schedules.
+- Each part of a pass (live prices, SIP, researchers) is its own process with its own result, so a research failure is reported as a failure without stopping collection. Never hide one behind a warning.
+- `runLiveBackup` (Vercel, called by the owner's Supabase timer) pulls only when no pull has finished in the current window.
+- A full market day is over 200,000 bars: never spread bars into a function call (`push(...bars)`), it overflows the call stack. Read a day with `readDay`.
 - The after-close `--audit` pass only fills and verifies bars for the existing retained list; it never re-scores or edits the list, because baselines may already include that session.
 - The static page reads live status from the API, then directly from the public `collection_status` summary via `public/data/live-source.json` (publishable key only), then the dated snapshot.
 - Relative imports in `src/market-data/` and `api/` carry a `.js` extension: Vercel loads these files unbundled as ES modules, and an extensionless import crashes every function on load.

@@ -20,6 +20,7 @@
     "sports:continuous": "tsx scripts/sports-continuous.ts",
     "sports:intraday": "tsx scripts/sports-intraday.ts",
     "data:archives": "tsx scripts/archives.ts",
+    "data:market-day": "tsx scripts/market-day.ts",
     "data:intraday": "tsx scripts/universal-intraday.ts",
     "data:recover": "tsx scripts/recover-price.ts",
     "data:holdings": "tsx scripts/intraday-holdings.ts",

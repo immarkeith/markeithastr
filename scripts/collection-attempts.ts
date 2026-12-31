@@ -1,7 +1,7 @@
 // Read-only report: recent collection attempts and, for one session, the fifteen-minute pulls that never started.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "../src/integrations/supabase/client.server";
-import { missedPulls, type CollectionAttempt } from "../src/market-data/collection-attempts";
+import { missedPulls, STARTED_MODE, type CollectionAttempt } from "../src/market-data/collection-attempts";
 import { easternDate } from "../src/market-data/calendar";
 import type { MarketSession } from "../src/market-data/types";
 
@@ -23,4 +23,6 @@ if (session) {
 }
 const count = (s: string) => attempts.filter((a) => a.status === s).length;
 console.log(JSON.stringify({ recent: { shown: attempts.length, success: count("success"), failed: count("failed"), skipped: count("skipped") },
+  // Started but never finished: cut off by a time limit or a stopped machine. Younger ones may still be running.
+  cutOff: attempts.filter((a) => a.mode === STARTED_MODE && now.getTime() - Date.parse(a.started_at) > 30 * 60_000).map((a) => ({ what: a.failure_reason, startedAt: a.started_at })),
   session: session?.date ?? null, pullsThatNeverStarted: missed ?? "Calendar for that day is not stored yet", attempts }, null, 2));

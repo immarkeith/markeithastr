@@ -2,11 +2,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { appendFile, readFile } from "node:fs/promises";
 import { AlpacaMarketDataClient, type PriceFeed } from "../src/market-data/alpaca";
 import { addUtcDays, completedSessions, easternDate } from "../src/market-data/calendar";
-import { failureReason, recordAttempt } from "../src/market-data/collection-attempts";
+import { beginAttempt, failureReason } from "../src/market-data/collection-attempts";
 import { driveFromEnv } from "../src/market-data/drive-client";
 import { driveManifest, REQUESTABLE } from "../src/market-data/raw-history";
 import { updateRecentRaw } from "../src/market-data/raw-recent";
-import { collectDelayed, localSipFiles, readSummary, reconcileSession, SIP_DELAY_MS, storedBytes, type SipFiles } from "../src/market-data/sip-market";
+import { collectDelayed, localSipFiles, readSummary, reconcileSession, researchDecision, SIP_DELAY_MS, storedBytes, type SipFiles } from "../src/market-data/sip-market";
 
 // Consolidated-tape (SIP) prices beside the live single-exchange (IEX) ones. Read-only toward the broker; no order is ever placed.
 //   --mode delayed  after each fifteen-minute IEX pass: the intervals SIP will now serve, whole market.
@@ -37,8 +37,16 @@ async function main() {
   const started = new Date(), now = arg("now") ? new Date(arg("now")!) : started, mode = arg("mode") ?? "delayed", write = process.argv.includes("--write"), workDir = arg("work-dir") ?? "/tmp/astr/sip";
   if (mode !== "delayed" && mode !== "close") throw new Error("Use --mode delayed or close");
   if (!Number.isFinite(now.getTime())) throw new Error("Invalid --now");
-  const client = sipClient(), today = easternDate(now), calendar = await client.getCalendar(addUtcDays(today, -400), today);
   const db = write ? (need("SUPABASE_URL"), (await import("../src/integrations/supabase/client.server")).supabaseAdmin as unknown as SupabaseClient) : null;
+  const finish = db ? await beginAttempt(db, { source: "archive", trigger: process.env["ASTR_TRIGGER"] || "manual", scheduled_for: process.env["ASTR_DUE"] || null, started_at: started.toISOString() }, `SIP ${mode}`) : null;
+  try { await collect({ started, now, mode, write, workDir, db, finish }); }
+  catch (error) {
+    await finish?.({ finished_at: new Date().toISOString(), status: "failed", mode: `sip_${mode}`, session_date: null, bars_received: null, bars_saved: null, failure_reason: failureReason(error) });
+    throw error;
+  }
+}
+async function collect({ started, now, mode, write, workDir, db, finish }: { started: Date; now: Date; mode: string; write: boolean; workDir: string; db: SupabaseClient | null; finish: Awaited<ReturnType<typeof beginAttempt>> | null }) {
+  const client = sipClient(), today = easternDate(now), calendar = await client.getCalendar(addUtcDays(today, -400), today);
   const files: SipFiles = db ? await (await import("../src/market-data/sip-files")).openSipFiles(db, { create: true }) : localSipFiles(workDir);
   let summary: Record<string, unknown> = {}, errors: string[] = [], bars = 0, session: string | null = null, idle = false;
 
@@ -78,8 +86,10 @@ async function main() {
   }
   // The research run is only worth starting when a finished session has not been researched yet.
   if (mode === "close" && process.env["GITHUB_OUTPUT"]) {
-    const latest = await readFile("data/research/raw/latest.json", "utf8").then((t) => (JSON.parse(t) as { reviewedThrough: string }).reviewedThrough, () => "");
-    await appendFile(process.env["GITHUB_OUTPUT"], `research=${session !== null && session > latest ? "yes" : "no"}\nmonth=${today.slice(0, 7)}\n`);
+    const latest = await readFile("data/research/raw/latest.json", "utf8").then((t) => (JSON.parse(t) as { reviewedThrough: string }).reviewedThrough, () => ""), decision = researchDecision(session, latest);
+    await appendFile(process.env["GITHUB_OUTPUT"], `research=${decision.run ? "yes" : "no"}\nmonth=${today.slice(0, 7)}\n`);
+    summary["research"] = decision.reason;
+    console.log(`::notice title=Department research::${decision.reason}`);
   }
   const megabytes = Math.round((await storedBytes(files)) / 1e5) / 10;
   const out = { mode, written: write, at: now.toISOString(), seconds: Math.round((Date.now() - started.getTime()) / 1000), sipFilesMegabytes: megabytes, databaseRowsWritten: 0, ...summary, errors };
@@ -87,7 +97,7 @@ async function main() {
   if (process.env["GITHUB_STEP_SUMMARY"]) await appendFile(process.env["GITHUB_STEP_SUMMARY"], `### SIP prices (${mode})\n\n\`\`\`json\n${JSON.stringify(out, null, 1)}\n\`\`\`\n`);
   for (const e of errors) console.log(`::${mode === "close" ? "error" : "warning"}::${e}`);
   if (errors.length && mode === "close") process.exitCode = 1;
-  if (db) await recordAttempt(db, { source: "archive", trigger: process.env["ASTR_TRIGGER"] || "manual", scheduled_for: null, started_at: started.toISOString(), finished_at: new Date().toISOString(),
+  await finish?.({ finished_at: new Date().toISOString(),
     status: errors.length ? "failed" : idle ? "skipped" : "success", mode: `sip_${mode}`, session_date: session, bars_received: bars, bars_saved: bars, failure_reason: errors[0] ?? null });
 }
 if (process.argv[1]?.endsWith("sip-market.ts")) main().catch((error: unknown) => { console.error(`::error::${failureReason(error)}`); process.exitCode = 1; });

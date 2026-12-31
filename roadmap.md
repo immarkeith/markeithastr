@@ -222,3 +222,10 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [x] Verify desktop/mobile, graph controls, calendar and changing evaluation evidence.
 
 - [ ] Owner deployment: deliver each newly written evaluation snapshot to the serving site during the job, not only after its final commit. Static hosting cannot show unpublished files; needs the owner’s deployment access.
+
+### Phase 1: reliable collection and honest results (December 30, 2026)
+- [x] Researcher update no longer crashes on a full market day; failures show as failures without stopping prices.
+- [x] One run follows the whole trading day, logs from its start and starts the after-close reconciliation; "already reviewed" is stated plainly.
+- [ ] Owner: set up the independent timer (docs/ASTR_LIVE_TIMER.md), once this version is on Vercel.
+- [ ] Confirm the first full live session (needs a trading day; next is December 31).
+- [ ] Phase 2: Saturday audit before backup and cleanup.

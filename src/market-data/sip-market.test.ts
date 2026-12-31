@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { PriceFeed } from "./alpaca.js";
-import { availableIntervals, collectDelayed, localSipFiles, readSession, readSummary, reconcileSession, sessionIntervals } from "./sip-market.js";
+import { availableIntervals, collectDelayed, encodeBars, localSipFiles, readDay, readSession, readSummary, reconcileSession, researchDecision, sessionIntervals } from "./sip-market.js";
 import type { IntradayBar, IntradayTimeframe } from "./types.js";
 
 let dir: string;
@@ -53,5 +53,29 @@ describe("delayed SIP", () => {
     const client = { getIntradayBars: async (...a: Parameters<typeof full.getIntradayBars>) => (await full.getIntradayBars(...a)).filter((b) => b.bar_time !== "2026-12-28T16:00:00.000Z") };
     await expect(reconcileSession({ client, files, session, symbols: ["AAA"], now: at("21:30") })).rejects.toThrow("1 of 26 intervals");
     expect(await readSummary(files, "2026-12-28")).toBeNull();
+  });
+});
+
+describe("the day the researchers read", () => {
+  const market = (from: number, stocks: number) => sessionIntervals(session).flatMap((t) => Array.from({ length: stocks }, (_, i): IntradayBar => ({ ticker: `T${from + i}`, bar_time: new Date(t).toISOString(), open: 1, high: 1, low: 1, close: 1, volume: 1 })));
+  it("loads a full reconciled market day (over 200,000 bars), the size that stopped the December 29 update", async () => {
+    const files = localSipFiles(dir), bars = market(0, 8500), { data, csvSha256 } = encodeBars(bars);
+    await files.write(`sip/${session.date}/final.csv.gz`, data);
+    await files.write(`sip/${session.date}/summary.json`, Buffer.from(JSON.stringify({ session: session.date, rows: bars.length, csvSha256 })));
+    expect(await readDay(files, session.date)).toHaveLength(221_000);
+  });
+  it("loads one very large catch-up interval file", async () => {
+    const files = localSipFiles(dir), bars = market(0, 8500);
+    await files.write(`sip/${session.date}/part-1430.csv.gz`, encodeBars(bars).data);
+    expect(await readDay(files, session.date)).toHaveLength(bars.length);
+  });
+});
+describe("after-close research", () => {
+  it("runs for a new finished session and says plainly when the day was already reviewed", () => {
+    expect(researchDecision("2026-12-29", "2026-12-28").run).toBe(true);
+    const repeat = researchDecision("2026-12-29", "2026-12-29");
+    expect(repeat.run).toBe(false);
+    expect(repeat.reason).toContain("Already done: all seven departments were reviewed through 2026-12-29");
+    expect(researchDecision(null, "").run).toBe(false);
   });
 });

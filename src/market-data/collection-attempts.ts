@@ -43,6 +43,28 @@ export async function recordAttempt(db: SupabaseClient, attempt: CollectionAttem
     return true;
   } catch (error) { console.warn(`::warning::Collection attempt was not logged: ${failureReason(error)}`); return false; }
 }
+/** The mode of a row written when a run starts. A run that is cut off never replaces it. */
+export const STARTED_MODE = "started";
+/**
+ * Writes a row the moment a run starts and returns the function that completes it. A run cut off part way leaves the "started" row,
+ * marked failed, so never started, cut off and failed stay three different things. Best effort, like recordAttempt.
+ */
+export async function beginAttempt(db: SupabaseClient, start: Pick<CollectionAttempt, "source" | "trigger" | "scheduled_for" | "started_at">, what: string): Promise<(end: Omit<CollectionAttempt, "source" | "trigger" | "scheduled_for" | "started_at">) => Promise<boolean>> {
+  let id: number | null = null;
+  try {
+    const { data, error } = await db.from("collection_attempts").insert({ ...start, finished_at: start.started_at, status: "failed", mode: STARTED_MODE, session_date: null, bars_received: null, bars_saved: null, failure_reason: `${what} started; no finish was recorded` }).select("id").single();
+    if (error) console.warn(`::warning::The start of this run was not logged: ${error.message}`);
+    else id = (data as { id: number }).id;
+  } catch (error) { console.warn(`::warning::The start of this run was not logged: ${failureReason(error)}`); }
+  return async (end) => {
+    if (id !== null) try {
+      const { error } = await db.from("collection_attempts").update(end).eq("id", id);
+      if (!error) return true;
+      console.warn(`::warning::The finish of this run was not logged: ${error.message}`); return false;
+    } catch (error) { console.warn(`::warning::The finish of this run was not logged: ${failureReason(error)}`); return false; }
+    return recordAttempt(db, { ...start, ...end });
+  };
+}
 /**
  * Expected fifteen-minute pulls for a session that have no logged attempt at all: the scheduler never started them.
  * A failed attempt is not a missed pull; it has a row and a reason. Pulls still inside their fifteen-minute window are not judged yet.

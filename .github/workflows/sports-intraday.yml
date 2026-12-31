@@ -1,16 +1,19 @@
 name: Universal researcher intraday sync
 on:
   schedule:
-    # Every fifteen minutes: scan the whole market, store completed fifteen-minute bars for the retained list. DST-safe window.
+    # One start is enough for the whole day: the run that gets through keeps pulling every fifteen minutes by its own clock until after
+    # the close. The other starts only wait behind it and take over at once if it stops; GitHub shows the ones it replaces as "cancelled".
     - cron: "2,17,32,47 13-21 * * 1-5"
-    # Hourly recovery checkpoint, offset from the regular quarter-hour schedule.
     - cron: "7 14-21 * * 1-5"
   # Start collection as soon as the collector reaches the owner's default branch; do not wait for the next cron tick.
   push:
     branches: [main, master]
     paths:
       - .github/workflows/sports-intraday.yml
+      - scripts/market-day.ts
       - scripts/universal-intraday.ts
+      - scripts/researcher-session.ts
+      - src/market-data/market-day.ts
       - scripts/retention-screen.ts
       - src/market-data/retention-screen.ts
       - src/market-data/intraday-universe-store.ts
@@ -20,11 +23,23 @@ on:
   workflow_dispatch:
     inputs:
       backfill: { description: "Pull the 30-day fifteen-minute working window for stocks already on the list", type: boolean, default: false }
-concurrency: { group: universal-researcher-intraday, cancel-in-progress: false }
+# A backfill has its own queue, so it never holds up the live day and is never replaced by a later start.
+concurrency: { group: "universal-researcher-intraday${{ inputs.backfill && '-backfill' || '' }}", cancel-in-progress: false }
+permissions: { contents: read }
 jobs:
   sync:
+    if: ${{ !inputs.backfill }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 355
+    outputs: { more: "${{ steps.day.outputs.more }}", close: "${{ steps.day.outputs.close }}" }
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+      ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+      ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+      ASTR_TRIGGER: ${{ github.event_name }}
+      ASTR_SCHEDULE: ${{ github.event.schedule }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -35,40 +50,87 @@ jobs:
           path: /tmp/astr/holdings.json
           key: astr-paper-holdings-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: astr-paper-holdings-${{ github.ref_name }}-
-      - name: Scan the market and store fifteen-minute bars for the retained list
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
-          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
-          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
-          ASTR_TRIGGER: ${{ github.event_name }}
-          ASTR_SCHEDULE: ${{ github.event.schedule }}
+      # Every pass: live prices (IEX), the previous interval from the consolidated tape (SIP), then all seven departments. Paper only.
+      - name: Follow the trading day
+        id: day
+        run: bun run data:market-day -- --minutes 320
+      # Each part reports its own result, so a green run means all of them finished and a red one names what did not.
+      - name: Price collection result
+        if: ${{ !cancelled() && (steps.day.outputs.collection == 'failed' || steps.day.outputs.sip == 'failed') }}
         run: |
-          ARGS="--write --budget-bytes 430000000 --holdings /tmp/astr/holdings.json"
-          if [ "${{ inputs.backfill }}" = "true" ]; then ARGS="$ARGS --backfill"; else ARGS="$ARGS --forward-only"; fi
-          bun run data:intraday -- $ARGS
-      # SIP serves an interval once it is fifteen minutes old, so each run saves the interval before the one IEX just collected.
-      # Whole market, private file storage, no database rows. A missed interval is made up by the next run; problems only warn.
-      - name: Save the previous interval from the consolidated tape (SIP)
-        if: ${{ !cancelled() && !inputs.backfill }}
-        continue-on-error: true
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
-          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
-          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
-          ASTR_TRIGGER: ${{ github.event_name }}
-        run: bun run data:sip -- --mode delayed --write
-      # All seven departments look at the day so far. Skips itself when no new interval arrived; paper only.
-      - name: Update the researchers with the new prices
-        if: ${{ !cancelled() && !inputs.backfill }}
-        continue-on-error: true
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
-          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
-          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
-        run: bun run research:session -- --write
+          echo "::error::The last price pull did not finish. Open 'Follow the trading day' for the reason."
+          exit 1
+      - name: Researcher update result
+        if: ${{ !cancelled() && steps.day.outputs.research == 'failed' }}
+        run: |
+          echo "::error::Prices were handled separately, but the last researcher update failed. Open 'Follow the trading day' for the reason."
+          exit 1
+  # GitHub ends a job at six hours; the trading day plus the wait before it is longer, so a second job continues it.
+  continue:
+    needs: sync
+    if: ${{ !cancelled() && needs.sync.outputs.more == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs: { more: "${{ steps.day.outputs.more }}", close: "${{ steps.day.outputs.close }}" }
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+      ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+      ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+      ASTR_TRIGGER: ${{ github.event_name }}
+      ASTR_SCHEDULE: ${{ github.event.schedule }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Restore the latest after-close paper snapshots (optional; collection continues without them)
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/astr/holdings.json
+          key: astr-paper-holdings-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: astr-paper-holdings-${{ github.ref_name }}-
+      # Every pass: live prices (IEX), the previous interval from the consolidated tape (SIP), then all seven departments. Paper only.
+      - name: Follow the trading day
+        id: day
+        run: bun run data:market-day -- --minutes 320 --resume
+      # Each part reports its own result, so a green run means all of them finished and a red one names what did not.
+      - name: Price collection result
+        if: ${{ !cancelled() && (steps.day.outputs.collection == 'failed' || steps.day.outputs.sip == 'failed') }}
+        run: |
+          echo "::error::The last price pull did not finish. Open 'Follow the trading day' for the reason."
+          exit 1
+      - name: Researcher update result
+        if: ${{ !cancelled() && steps.day.outputs.research == 'failed' }}
+        run: |
+          echo "::error::Prices were handled separately, but the last researcher update failed. Open 'Follow the trading day' for the reason."
+          exit 1
+  # Starts the 4:30 PM reconciliation directly instead of waiting for its own delayed schedule. It skips itself when the day is done.
+  close:
+    needs: [sync, continue]
+    if: ${{ !cancelled() && (needs.sync.outputs.close == 'yes' || needs.continue.outputs.close == 'yes') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { actions: write }
+    steps:
+      - name: Start the after-close reconciliation
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run sip-close.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+  backfill:
+    if: ${{ inputs.backfill == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+      ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+      ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+      ASTR_TRIGGER: ${{ github.event_name }}
+      ASTR_SCHEDULE: ${{ github.event.schedule }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Pull the 30-day fifteen-minute working window for stocks already on the list
+        run: bun run data:intraday -- --write --budget-bytes 430000000 --backfill

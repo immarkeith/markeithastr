@@ -166,6 +166,22 @@ export async function readSession(files: SipFiles, session: string): Promise<Int
   return bars;
 }
 
+/** The day so far: the reconciled file when there is one, otherwise the intervals saved during the session. */
+export async function readDay(files: SipFiles, session: string): Promise<IntradayBar[]> {
+  const parts = (await files.list(`sip/${session}`)).map((f) => f.name).filter((n) => n.startsWith("part-")).sort();
+  if (await readSummary(files, session)) return readSession(files, session);
+  // A full market day is over 200,000 bars, so bars are added one at a time: spreading them into one call overflows the call stack.
+  const bars: IntradayBar[] = [];
+  for (const name of parts) { const data = await files.read(`sip/${session}/${name}`); if (data) for (const bar of decodeBars(data).bars) bars.push(bar); }
+  return bars;
+}
+/** Whether the after-close research has work, and a plain sentence saying why not when it has none. */
+export function researchDecision(session: string | null, reviewedThrough: string): { run: boolean; reason: string } {
+  if (session === null) return { run: false, reason: "No finished session to review yet." };
+  if (session <= reviewedThrough) return { run: false, reason: `Already done: all seven departments were reviewed through ${reviewedThrough}, and ${session} is the latest finished session. Nothing was missed.` };
+  return { run: true, reason: `Reviewing ${session}; the last saved review ends ${reviewedThrough || "nowhere yet"}.` };
+}
+
 /** Files on disk, for tests and measurement runs. */
 export function localSipFiles(root: string): SipFiles {
   const at = (path: string) => join(root, path);

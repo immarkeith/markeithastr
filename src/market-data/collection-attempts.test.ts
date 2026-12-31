@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { failureReason, missedPulls, recordAttempt, scheduledFor, type CollectionAttempt } from "./collection-attempts.js";
+import { beginAttempt, failureReason, missedPulls, recordAttempt, scheduledFor, type CollectionAttempt } from "./collection-attempts.js";
 
 const session = { date: "2026-12-22", open: "09:30", close: "16:00" };
 const attempt: CollectionAttempt = { source: "intraday", trigger: "schedule", scheduled_for: "2026-12-22T14:47:00.000Z", started_at: "2026-12-22T14:52:10.000Z", finished_at: "2026-12-22T14:53:00.000Z",
@@ -22,6 +22,18 @@ describe("collection attempt log", () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     await expect(recordAttempt(missing, attempt)).resolves.toBe(false);
     await expect(recordAttempt(broken, attempt)).resolves.toBe(false);
+  });
+  it("writes the row when a run starts and completes that same row when it finishes, so a cut-off run stays visible", async () => {
+    const rows: Array<Record<string, unknown>> = [];
+    const db = { from: () => ({
+      insert: (row: Record<string, unknown>) => { rows.push({ id: rows.length + 1, ...row }); return { select: () => ({ single: async () => ({ data: { id: rows.length }, error: null }) }) }; },
+      update: (row: Record<string, unknown>) => ({ eq: async (_c: string, id: number) => { Object.assign(rows[id - 1]!, row); return { error: null }; } }) }) } as unknown as SupabaseClient;
+    const { source, trigger, scheduled_for, started_at, ...end } = attempt;
+    const finish = await beginAttempt(db, { source, trigger, scheduled_for, started_at }, "Fifteen-minute collection");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: "failed", mode: "started", started_at, failure_reason: "Fifteen-minute collection started; no finish was recorded" });
+    await finish(end);
+    expect(rows).toEqual([{ id: 1, ...attempt }]);
   });
   it("separates a pull that never started from one that started and failed", () => {
     const attempts = [{ source: "intraday" as const, started_at: "2026-12-22T14:47:30Z" }, { source: "intraday" as const, started_at: "2026-12-22T15:20:00Z" }];

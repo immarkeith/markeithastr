@@ -1,4 +1,4 @@
-import { failureReason, recordAttempt, scheduledFor } from "../src/market-data/collection-attempts";
+import { beginAttempt, failureReason, scheduledFor } from "../src/market-data/collection-attempts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readFile } from "node:fs/promises";
 import { AlpacaMarketDataClient } from "../src/market-data/alpaca";
@@ -32,10 +32,15 @@ async function main(now: Date): Promise<Outcome> {
   return runIntraday({ now, client, write, backfill, audit, snapshots, holdingsWarning, automatic: await automaticGroups(easternDate(now)), budgetBytes,
     ...(session ? { session } : {}), ...(monitoredTickers ? { monitoredTickers } : {}) });
 }
-/** Every run that may write leaves one row in the private attempt log, whether it succeeded, failed or had nothing to do. */
+/** Every run that may write leaves one row in the private attempt log from the moment it starts, completed when it succeeds, fails or has nothing to do. */
 async function run() {
   const now = arg("now") ? new Date(arg("now")!) : new Date(), started = new Date();
-  let outcome: Outcome;
+  let outcome: Outcome, finish: Awaited<ReturnType<typeof beginAttempt>> | null = null;
+  if (process.argv.includes("--write") && process.env["SUPABASE_URL"]) try {
+    const { supabaseAdmin } = await import("../src/integrations/supabase/client.server");
+    finish = await beginAttempt(supabaseAdmin as unknown as SupabaseClient, { source: process.argv.includes("--audit") ? "audit" : "intraday", trigger: process.env["ASTR_TRIGGER"] || "manual",
+      scheduled_for: process.env["ASTR_DUE"] || scheduledFor(process.env["ASTR_SCHEDULE"], started), started_at: started.toISOString() }, "Fifteen-minute collection");
+  } catch (error) { console.warn(`::warning::Collection attempt was not logged: ${failureReason(error)}`); }
   try { outcome = await main(now); }
   catch (error) {
     console.error(error instanceof Error ? error.message : "Intraday collection failed");
@@ -43,14 +48,6 @@ async function run() {
   }
   if (outcome.failure && outcome.mode !== "error") console.error(outcome.failure);
   if (outcome.status === "failed") process.exitCode = 1;
-  if (!process.argv.includes("--write") || !process.env["SUPABASE_URL"]) return;
-  try {
-    const { supabaseAdmin } = await import("../src/integrations/supabase/client.server");
-    await recordAttempt(supabaseAdmin as unknown as SupabaseClient, {
-      source: process.argv.includes("--audit") ? "audit" : "intraday", trigger: process.env["ASTR_TRIGGER"] || "manual",
-      scheduled_for: scheduledFor(process.env["ASTR_SCHEDULE"], started), started_at: started.toISOString(), finished_at: new Date().toISOString(),
-      status: outcome.status, mode: outcome.mode, session_date: outcome.sessionDate, bars_received: outcome.barsReceived, bars_saved: outcome.barsSaved, failure_reason: outcome.failure,
-    });
-  } catch (error) { console.warn(`::warning::Collection attempt was not logged: ${failureReason(error)}`); }
+  await finish?.({ finished_at: new Date().toISOString(), status: outcome.status, mode: outcome.mode, session_date: outcome.sessionDate, bars_received: outcome.barsReceived, bars_saved: outcome.barsSaved, failure_reason: outcome.failure });
 }
 void run();

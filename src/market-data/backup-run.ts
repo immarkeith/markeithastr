@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AlpacaMarketDataClient } from "./alpaca.js";
 import { addUtcDays, completedSessions, easternDate, easternDateTimeToUtc } from "./calendar.js";
-import { failureReason, recordAttempt } from "./collection-attempts.js";
+import { beginAttempt, failureReason, recordAttempt } from "./collection-attempts.js";
 import { CORE_MARKET_TICKERS, DETAIL_MS } from "./intraday.js";
 import type { IntradayOutcome } from "./intraday-run.js";
 import type { MarketSession } from "./types.js";
@@ -86,4 +86,27 @@ export async function runBackup(client: AlpacaMarketDataClient, db: SupabaseClie
   steps.push(daily);
   await log("daily", started, daily, "backup_daily", null);
   return { ok: steps.every((s) => s.status === "success"), steps };
+}
+
+export interface LiveBackup { status: "success" | "failed" | "skipped"; note: string | null; barsSaved: number }
+/** Start of the fifteen-minute window the clock is in now. */
+const windowStart = (now: Date) => new Date(Math.floor(now.getTime() / DETAIL_MS) * DETAIL_MS);
+/**
+ * One live fifteen-minute pull from an independent timer. GitHub stays the collector: this does nothing when a pull has already
+ * finished in the current window, and otherwise runs the same collection code, which saves every completed bar of the day still missing.
+ */
+export async function runLiveBackup(client: AlpacaMarketDataClient, db: SupabaseClient, options: { now: Date; trigger: string; collect?: () => Promise<IntradayOutcome> }): Promise<LiveBackup> {
+  const { now, trigger } = options, today = easternDate(now), session = (await client.getCalendar(today, today)).find((s) => s.date === today);
+  if (!session) return { status: "skipped", note: "No trading session today", barsSaved: 0 };
+  const first = easternDateTimeToUtc(session.date, session.open).getTime() + DETAIL_MS, last = easternDateTimeToUtc(session.date, session.close).getTime() + DETAIL_MS;
+  if (now.getTime() < first || now.getTime() >= last) return { status: "skipped", note: "Outside the session's pull times", barsSaved: 0 };
+  const { data, error } = await db.from("collection_attempts").select("id").eq("source", "intraday").eq("status", "success").gte("started_at", windowStart(now).toISOString()).limit(1);
+  // An unreadable log means pulling again, which only adds what is missing.
+  if (!error && data.length) return { status: "skipped", note: "This interval was already collected", barsSaved: 0 };
+  const finish = await beginAttempt(db, { source: "intraday", trigger, scheduled_for: null, started_at: now.toISOString() }, "Backup fifteen-minute collection");
+  let outcome: IntradayOutcome;
+  try { outcome = await (options.collect ?? (async () => (await import("./intraday-run.js")).runIntraday({ now, client, write: true, automatic: { market: [...CORE_MARKET_TICKERS] } })))(); }
+  catch (failure) { outcome = { status: "failed", mode: "error", sessionDate: today, barsReceived: 0, barsSaved: 0, failure: failureReason(failure) }; }
+  await finish({ finished_at: new Date().toISOString(), status: outcome.status, mode: outcome.mode, session_date: outcome.sessionDate, bars_received: outcome.barsReceived, bars_saved: outcome.barsSaved, failure_reason: outcome.failure });
+  return { status: outcome.status, note: outcome.failure, barsSaved: outcome.barsSaved };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { runBackup, sessionsToCheck } from "./backup-run.js";
+import { runBackup, runLiveBackup, sessionsToCheck } from "./backup-run.js";
 import type { AlpacaMarketDataClient } from "./alpaca.js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -41,5 +41,30 @@ describe("Vercel backup trigger", () => {
     const result = await runBackup(client, db, { now: new Date("2026-12-22T21:30:00Z"), trigger: "vercel-cron", deadlineMs: -1, steps: { audit, daily } });
     expect(audit).not.toHaveBeenCalled(); expect(daily).not.toHaveBeenCalled();
     expect(result.steps.every((s) => s.status === "skipped")).toBe(true);
+  });
+});
+
+describe("live backup pull", () => {
+  function setup(done: number) {
+    const collect = vi.fn(async () => ({ status: "success" as const, mode: "completed_interval_collection", sessionDate: "2026-12-22", barsReceived: 9, barsSaved: 4, failure: null })), since: string[] = [];
+    const query = { eq: () => query, gte: (_c: string, time: string) => { since.push(time); return query; }, limit: async () => ({ data: Array.from({ length: done }, (_, id) => ({ id })), error: null }) };
+    const db = { from: () => ({ select: () => query, insert: () => ({ select: () => ({ single: async () => ({ data: { id: 1 }, error: null }) }) }), update: () => ({ eq: async () => ({ error: null }) }) }) } as unknown as SupabaseClient;
+    const client = { getCalendar: async (date: string) => week.filter((s) => s.date === date) } as unknown as AlpacaMarketDataClient;
+    return { since, collect, run: (now: string) => runLiveBackup(client, db, { now: new Date(now), trigger: "vercel-timer", collect }) };
+  }
+  it("pulls when GitHub has not collected the current interval", async () => {
+    const t = setup(0);
+    expect(await t.run("2026-12-22T15:05:00Z")).toEqual({ status: "success", note: null, barsSaved: 4 });
+    expect(t.since).toEqual(["2026-12-22T15:00:00.000Z"]);
+  });
+  it("leaves an interval GitHub already collected alone", async () => {
+    const t = setup(1);
+    expect((await t.run("2026-12-22T15:05:00Z")).status).toBe("skipped");
+    expect(t.collect).not.toHaveBeenCalled();
+  });
+  it("does nothing on a holiday, before the first finished bar, or after the close", async () => {
+    const t = setup(0);
+    for (const now of ["2026-12-25T15:05:00Z", "2026-12-22T14:35:00Z", "2026-12-22T21:20:00Z"]) expect((await t.run(now)).status).toBe("skipped");
+    expect(t.collect).not.toHaveBeenCalled();
   });
 });
