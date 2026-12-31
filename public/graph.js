@@ -1,3 +1,4 @@
+import {mountSelfCheck} from './self-check.js';
 import {selectRange,periodSeries} from './graph-model.js';
 import {holdLabel} from './researcher-display.js';
 import {parseRoute,cardsFor,standingFor,departmentOf} from './lab-model.js';
@@ -40,9 +41,10 @@ settingsPanel.id='settings-panel';settingsPanel.hidden=true;settingsPanel.setAtt
 settingsPanel.innerHTML=`
 <section class="researcher-card"><h2>Notifications</h2><p>Choose which phone alerts you want to receive.</p><fieldset><legend>Alert preferences on this device</legend><label><input type="checkbox" data-pref="enabled"> Enable phone alerts</label><br><label><input type="checkbox" data-pref="warnings"> System warnings and recommendations</label><br><label><input type="checkbox" data-pref="audit"> Audit and repair results</label><br><label><input type="checkbox" data-pref="action"> Action required</label></fieldset><p><button type="button" disabled>Send test phone alert</button></p><p class="muted" role="status" id="settings-pref-status">Phone delivery is not connected. Preferences are local only.</p></section>
 <section class="researcher-card"><h2>System Warnings and Recommendations</h2><p>Storage, missing data, security and recurring problems, with suggested improvements.</p><p class="muted">Live warning status is not connected; no system health conclusion is available.</p></section>
-<section class="researcher-card"><h2>Self-Audit and Self-Healing</h2><p>Routine fixes may happen automatically when supported by the system.</p><dl><dt>Last check</dt><dd>Not available</dd><dt>Issues found</dt><dd>Not available</dd><dt>Issues fixed</dt><dd>Not available</dd><dt>Issues not fixed</dt><dd>Not available</dd></dl><p class="muted">Audit and repair reporting is not connected.</p></section>
+<section class="astr-self-check"><div class="sc-head"><h2>Self-check</h2><button id="sc-run" type="button">Run check now</button></div><p class="sc-muted">Runs by itself every 15 minutes while the market is open (hourly otherwise): checks saved market reference prices and records verified automatic collection repairs.</p><div id="sc-result" aria-live="polite"><p class="sc-muted">Loading checks…</p></div><div class="sc-history"><h3>Recent checks</h3><ul id="sc-recent"></ul></div></section>
 <section class="researcher-card"><h2>Action Required</h2><p>Issues ASTR cannot resolve, their urgency, and the steps you need to take.</p><p class="muted">Action status is not connected; unresolved issues cannot be assessed here.</p></section>`;
 document.getElementById('top').append(settingsPanel);
+const refreshSelfCheck=mountSelfCheck(settingsPanel);
 for(const input of settingsPanel.querySelectorAll('[data-pref]')){
   const key='astr.settings.notifications.'+input.dataset.pref;
   try{input.checked=localStorage.getItem(key)==='true';}catch{}
@@ -56,7 +58,7 @@ async function show(){
   const route=parseRoute(location.hash),turn=++shown,lab=route.page==='lab',box=document.getElementById('researchers'),loading=document.getElementById('loading');
   document.title=`ASTR · ${lab?`Research Lab · ${route.title}`:route.title}`;
   document.getElementById('page-title').textContent=route.title;document.getElementById('page-section').hidden=!lab;
-  document.getElementById('page-note').textContent=notes[route.page]??'';document.getElementById('lab').hidden=!lab;document.getElementById('events-calendar').hidden=route.page!=='events-calendar';settingsPanel.hidden=route.page!=='settings';
+  document.getElementById('page-note').textContent=notes[route.page]??'';document.getElementById('lab').hidden=!lab;document.getElementById('events-calendar').hidden=route.page!=='events-calendar';settingsPanel.hidden=route.page!=='settings';if(!settingsPanel.hidden)void refreshSelfCheck();
   menu.querySelectorAll('a').forEach(a=>{const on=a.getAttribute('href')===`#/${lab?`lab/${route.view}`:route.page}`;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   setLab(lab);clearCards();box.replaceChildren();window.scrollTo(0,0);
   if(!lab)return;
