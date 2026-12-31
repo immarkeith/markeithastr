@@ -8,6 +8,8 @@ export interface HoldingSnapshot { researcher: string; runKey: string; asOf: str
 export const CORE_MARKET_TICKERS = ["SPY", "QQQ", "DIA"];
 /** The database keeps one rolling month of original fifteen-minute bars; older sessions live in verified Drive archives. */
 export const WORKING_WINDOW_DAYS = 30;
+/** Database size at which saving stops, well inside the free plan. The owner's warning comes earlier, at RETENTION_RULES.warnBytes. */
+export const STORAGE_STOP_BYTES = 430_000_000;
 /** Fifteen-minute bars are what ASTR pulls; five-minute bars are legacy rows from before the owner's schedule change and only age out. */
 export const DETAIL_TIMEFRAME: IntradayTimeframe = "15Min", DETAIL_TIMEFRAMES: IntradayTimeframe[] = ["5Min", "15Min"], DETAIL_MS = 900_000;
 /** Runs up to this long after the close still collect, so the final bar of the day and a full-day check are never skipped. */

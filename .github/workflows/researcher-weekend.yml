@@ -1,8 +1,8 @@
 name: Weekend researcher review
 # Saturday: the deep review (whole history: each stock's own discovery floor, one-month and two-month qualification audits,
-# version-by-version comparisons). Its existing time is unchanged; the Drive backup now runs Saturday at 7 AM Eastern.
-# Sunday: finishes anything Saturday left undone and sets out what each department carries into the week.
-# Paper only: small files in this repository, no database rows and no orders. Each day runs once; nothing here starts another run.
+# version-by-version comparisons). The screening audit and the Drive backup run before it, Saturday at 7 AM Eastern (weekly-archive.yml).
+# Sunday: finishes anything Saturday left undone (audit, backup, review), sets out what each department carries into the week, and
+# writes one plain summary of the weekend that stays red while anything is unfinished. Paper only: no orders.
 on:
   schedule:
     - cron: "0 18 * * 6"
@@ -21,18 +21,18 @@ on:
 concurrency: { group: researcher-review, cancel-in-progress: false }
 permissions: { contents: write }
 jobs:
-  review:
+  # Sunday only. Both steps do nothing when Saturday finished. The shared queue keeps them from overlapping a late Saturday run.
+  catch-up:
+    if: ${{ github.event.schedule == '0 14 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'prep' && inputs.save) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
+    concurrency: { group: weekly-intraday-archive, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      # Saturday only: what the live screen got right, should not have picked and missed, judged on verified SIP prices. Then the week's
-      # fifteen-minute SIP bars of every stock that qualified go to Google Drive. Live records and thresholds are not changed.
-      - name: Screening hindsight audit
-        if: ${{ github.event.schedule == '0 18 * * 6' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'deep') }}
-        continue-on-error: true
+      - name: Finish the Saturday screening audit
+        timeout-minutes: 60
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -43,10 +43,46 @@ jobs:
           GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
           GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
-          SAVE: ${{ github.event_name == 'schedule' || inputs.save }}
+          ASTR_TRIGGER: ${{ github.event_name }}
+          ASTR_SCHEDULE: ${{ github.event.schedule }}
+        run: bun run data:screen-audit -- --write
+      - name: Finish the Google Drive backup and its cleanup
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          GDRIVE_ARCHIVE_FILE_ID: ${{ secrets.GDRIVE_ARCHIVE_FILE_ID }}
+          ASTR_TRIGGER: ${{ github.event_name }}
+          ASTR_SCHEDULE: ${{ github.event.schedule }}
+        run: bun run data:weekly-backup -- --mode write --if-needed
+      - name: Save the audit report
+        if: ${{ !cancelled() }}
         run: |
-          if [[ "$SAVE" == "true" ]]; then bun run data:screen-audit -- --write; else bun run data:screen-audit; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/research/screening 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit -m "Saturday screening audit $(date -u +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+  review:
+    needs: catch-up
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
       - name: Run the weekend review for all seven departments
+        id: review
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -58,7 +94,24 @@ jobs:
           SAVE: ${{ github.event_name == 'schedule' || inputs.save }}
         run: |
           if [[ "$SAVE" == "true" ]]; then bun run research:weekly -- --mode "$MODE" --write; else bun run research:weekly -- --mode "$MODE"; fi
-      - name: Save the weekend review and learned floors
+      - name: Weekend summary
+        if: ${{ !cancelled() && (github.event.schedule == '0 14 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'prep')) }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          PREP_OUTCOME: ${{ steps.review.outcome }}
+          SAVE: ${{ github.event_name == 'schedule' || inputs.save }}
+        run: |
+          if [[ "$SAVE" == "true" ]]; then bun run data:weekend-summary -- --write; else bun run data:weekend-summary; fi
+      - name: Save the weekend review, learned floors and summary
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

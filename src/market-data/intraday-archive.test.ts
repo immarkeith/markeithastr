@@ -42,7 +42,7 @@ function fakeDrive(corrupt = false) {
 }
 const SATURDAY = new Date("2026-12-26T14:00:00Z");
 const week = () => [...session("2026-12-21"), ...session("2026-12-22"), ...session("2026-12-23")];
-const run = (store: IntradayArchiveStore, drive: DriveStore | null, now = SATURDAY, write = true) => archiveIntraday({ store, drive, now, write, workDir: join(dir, "work") });
+const run = (store: IntradayArchiveStore, drive: DriveStore | null, now = SATURDAY, write = true, cleanup = { allowed: true, reason: "" }) => archiveIntraday({ store, drive, now, write, cleanup, workDir: join(dir, "work") });
 
 describe("Saturday fifteen-minute archive", () => {
   it("archives finished sessions, verifies the Drive copy and keeps every row inside the 30-day window", async () => {
@@ -74,6 +74,12 @@ describe("Saturday fifteen-minute archive", () => {
     const m = memory(week());
     await expect(run(m.store, fakeDrive(true).drive, new Date("2027-02-20T14:00:00Z"))).rejects.toThrow("fingerprint mismatch");
     expect(m.state.archives).toEqual([]); expect(m.state.bars).toHaveLength(18);
+  });
+  it("still copies but deletes nothing while a Saturday audit is unfinished, then cleans up once it passes", async () => {
+    const m = memory(week()), d = fakeDrive(), later = new Date("2027-02-20T14:00:00Z");
+    const held = await run(m.store, d.drive, later, true, { allowed: false, reason: "the audit is missing 2027-02-17" });
+    expect(held.archived).toHaveLength(1); expect(held.pruned).toEqual([]); expect(held.cleanupHeld).toContain("2027-02-17"); expect(m.state.bars).toHaveLength(18);
+    expect((await run(m.store, d.drive, later)).pruned).toEqual([expect.objectContaining({ rows: 18 })]); expect(m.state.bars).toEqual([]);
   });
   it("blocks cleanup when a verified Drive file later goes missing or changes", async () => {
     const m = memory(week()), d = fakeDrive();

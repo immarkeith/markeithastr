@@ -1,4 +1,7 @@
 name: Weekly Google Drive backup
+# Saturday in order: 1. audit the week's screening on verified SIP prices, 2. back up to Google Drive and read every copy back,
+# 3. clean up only what is safely copied, older than 30 days, and only while every finished week has passed its audit.
+# A failed or incomplete audit turns the run red and holds all cleanup; copies are still made. Sunday's run finishes what is left.
 on:
   schedule:
     # Saturday 7 AM Eastern: only the matching seasonal trigger runs the backup.
@@ -12,10 +15,11 @@ on:
         options: [access-test, dry-run, write]
         default: access-test
 concurrency: { group: weekly-intraday-archive, cancel-in-progress: false }
+permissions: { contents: write }
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -28,8 +32,27 @@ jobs:
           bun -e 'import { scheduledBackupDue } from "./scripts/backup-window.ts"; console.log("run=" + (process.env.EVENT_NAME !== "schedule" || scheduledBackupDue(new Date(), process.env.SCHEDULE ?? "")))' >> "$GITHUB_OUTPUT"
       - run: bun install --frozen-lockfile
         if: steps.timing.outputs.run == 'true'
+      - name: Saturday screening audit (before anything is copied or cleaned up)
+        if: steps.timing.outputs.run == 'true' && inputs.mode != 'access-test'
+        timeout-minutes: 60
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+          ALPACA_LIVE_ENDPOINT: ${{ secrets.ALPACA_LIVE_ENDPOINT }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          ASTR_TRIGGER: ${{ github.event_name }}
+          ASTR_SCHEDULE: ${{ github.event.schedule }}
+          BACKUP_MODE: ${{ inputs.mode || 'write' }}
+        run: |
+          if [[ "$BACKUP_MODE" == "write" ]]; then bun run data:screen-audit -- --write; else bun run data:screen-audit; fi
+      # Runs after a failed audit too: the script reads the audit's saved result itself and then only copies.
       - name: Check the week, recover missing bars, back up to Google Drive, verify, then clean up verified rows older than 30 days
-        if: steps.timing.outputs.run == 'true'
+        if: ${{ !cancelled() && steps.timing.outputs.run == 'true' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -45,3 +68,13 @@ jobs:
           ASTR_SCHEDULE: ${{ github.event.schedule }}
           BACKUP_MODE: ${{ inputs.mode || 'write' }}
         run: bun run data:weekly-backup -- --mode "$BACKUP_MODE"
+      - name: Save the audit report
+        if: ${{ !cancelled() && steps.timing.outputs.run == 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/research/screening 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit -m "Saturday screening audit $(date -u +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

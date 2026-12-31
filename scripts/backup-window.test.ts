@@ -15,6 +15,10 @@ describe("Saturday 7 AM Eastern backup", () => {
   it.each(["2027-01-02T12:00:00Z", "2027-01-02T14:59:00Z", "2027-07-17T11:00:00Z", "2027-07-17T13:59:00Z"])("protects the morning backup at %s", (time) => {
     expect(dailyCollectorsBusy(new Date(time))).toBe(true);
   });
+  it("protects Sunday's catch-up", () => {
+    expect(dailyCollectorsBusy(new Date("2027-01-03T14:00:00Z"))).toBe(true); expect(dailyCollectorsBusy(new Date("2027-07-18T14:00:00Z"))).toBe(true);
+    expect(dailyCollectorsBusy(new Date("2027-01-03T17:00:00Z"))).toBe(false);
+  });
   it("keeps weekday sync unchanged", () => {
     expect(dailyCollectorsBusy(new Date("2026-12-28T21:00:00Z"))).toBe(true);
     expect(dailyCollectorsBusy(new Date("2026-12-29T00:00:00Z"))).toBe(false);

@@ -29,6 +29,7 @@
     "data:archive-intraday": "tsx scripts/intraday-archive.ts",
     "data:weekly-backup": "tsx scripts/weekly-backup.ts",
     "data:screen-audit": "tsx scripts/screening-audit.ts",
+    "data:weekend-summary": "tsx scripts/weekend-summary.ts",
     "data:sip": "tsx scripts/sip-market.ts",
     "data:recover-history": "tsx scripts/historical-recovery.ts",
     "research:review": "tsx scripts/researcher-review.ts",

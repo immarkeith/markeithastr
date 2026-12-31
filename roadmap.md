@@ -228,4 +228,10 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [x] One run follows the whole trading day, logs from its start and starts the after-close reconciliation; "already reviewed" is stated plainly.
 - [ ] Owner: set up the independent timer (docs/ASTR_LIVE_TIMER.md), once this version is on Vercel.
 - [ ] Confirm the first full live session (needs a trading day; next is December 31).
-- [ ] Phase 2: Saturday audit before backup and cleanup.
+
+### Phase 2: saving, schedules and self-auditing (December 31, 2026)
+- [x] Saturday runs in order: audit, back up, clean up. A missing day is refilled first; any unfinished week holds all cleanup, weekdays included.
+- [x] Audit and backup log from their start; audit failures show as failures; Sunday finishes what is left and writes one summary.
+- [x] Rehearsed on December 21-24 prices, including a missing day; nothing uploaded or deleted.
+- [ ] Owner: run "Weekly Google Drive backup" in access-test mode before Saturday to confirm sign-in and free space.
+- [ ] Confirm the first real Saturday (January 2, 2027) and Sunday summary (January 3, 2027).

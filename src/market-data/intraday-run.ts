@@ -3,7 +3,7 @@ import type { AlpacaMarketDataClient } from "./alpaca.js";
 import { easternDate } from "./calendar.js";
 import { canPublishIntradayStatus } from "./collection-status.js";
 import type { AttemptStatus } from "./collection-attempts.js";
-import { auditCoverage, collectIntraday, commitIntraday, type HoldingSnapshot } from "./intraday.js";
+import { auditCoverage, collectIntraday, commitIntraday, STORAGE_STOP_BYTES, type HoldingSnapshot } from "./intraday.js";
 import { RETENTION_RULES, updateRetention, type ScreenGroup, type UniverseRow } from "./retention-screen.js";
 
 export interface IntradayOutcome { status: AttemptStatus; mode: string; sessionDate: string | null; barsReceived: number; barsSaved: number; failure: string | null }
@@ -73,7 +73,7 @@ export async function runIntraday(options: IntradayRunOptions): Promise<Intraday
   const storageAlert = bytes >= RETENTION_RULES.warnBytes;
   if (storageAlert) console.warn(`::warning::STORAGE ALERT: the database is ${(bytes / 1e6).toFixed(0)} MB (warning level ${RETENTION_RULES.warnBytes / 1e6} MB). Verified archive cleanup will be attempted after the close.`);
   if (toWrite.length) {
-    const budget = options.budgetBytes ?? 430000000;
+    const budget = options.budgetBytes ?? STORAGE_STOP_BYTES;
     if (!Number.isSafeInteger(budget) || budget <= 0 || budget > 450000000) throw new Error("Storage budget must leave free-tier headroom (at most 450000000 bytes)");
     if (bytes + toWrite.length * 150 >= budget) throw new Error("Storage budget reached; no writes or pruning performed");
   }

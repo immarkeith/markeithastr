@@ -169,7 +169,9 @@ Each update merges in sorted order, copies existing records byte for byte, write
 
 ### Saturday run (`.github/workflows/weekly-archive.yml`, `bun run data:weekly-backup -- --mode <mode>`)
 
-Starts Saturday at **7:00 AM Eastern**, year-round: 11:00 UTC Saturday in summer and 12:00 UTC Saturday in winter. A season check selects only one backup; manual runs still work. GitHub may start scheduled jobs late. Historical recovery avoids daily-database writes from 7:00–10:00 AM Eastern Saturday. Already-running recovery jobs retain the version they started with.
+Starts Saturday at **7:00 AM Eastern**, year-round: 11:00 UTC Saturday in summer and 12:00 UTC Saturday in winter. A season check selects only one backup; manual runs still work. GitHub may start scheduled jobs late. Historical recovery avoids daily-database writes from 7:00–10:00 AM Eastern Saturday and 9:00 AM–noon Eastern Sunday. Already-running recovery jobs retain the version they started with.
+
+**Audit first (December 31, 2026).** The run starts with the Saturday screening audit (`data:screen-audit`), which refills missing SIP days, saves its report and leaves one verdict per week in private storage. Until every finished week since the first audit has passed, the backup still copies but deletes nothing; the weekday 350 MB check follows the same rule. A failed audit turns the run red. Rerun one week with `bun run data:screen-audit -- --write --week YYYY-MM-DD`. Sunday's run finishes whatever is left and writes one summary to its run page and `data/research/weekend/`.
 
 1. Checks every session of the previous trading week interval by interval and recovers missing fifteen-minute bars, then catches daily closing prices up. Held ranges stay held.
 2. Proves sign-in and permissions. If this fails nothing is uploaded or deleted.

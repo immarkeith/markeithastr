@@ -793,11 +793,11 @@ Continuous SETUP_PARAMS_V1:
 - After each 15-minute pull, every department looks at the day so far (watching only). It cannot fail or delay collection.
 - sip-close.yml: weekdays 20:30 and 21:30 UTC, so 4:30 PM Eastern all year; the other start only makes up what is missing. SIP reconciliation, raw daily files, then all seven departments on raw prices.
 - daily-bars.yml: weekdays 22:30 UTC, the later daily price sync.
-- weekly-archive.yml: Saturday 7:00 AM Eastern all year, Google Drive backup.
+- weekly-archive.yml: Saturday 7:00 AM Eastern all year: screening hindsight audit, then Google Drive backup, then cleanup only if every finished week passed its audit.
 - historical-recovery.yml: started by hand, separate from every live schedule.
 - sports-intraday.yml: weekdays 2,17,32,47 13–21 UTC plus hourly checkpoint 7 14–21 UTC; working DB budget 430 MB.
 - researcher-review.yml: after Daily bars backup sync; bun run research:daily -- --write; frozen versions, decisions, append forward trades data/research/forward/, data/research/reviews/<date>.json, public/data/departments.json; no DB rows or orders.
-- researcher-weekend.yml: Saturday 18:00 UTC screening hindsight audit, then deep --mode deep --write (whole history discovery, stock floors, one/two month audits, version comparisons); Sunday 14:00 UTC prep --mode prep --write (catch-up and week-ahead summary).
+- researcher-weekend.yml: Saturday 18:00 UTC deep --mode deep --write (whole history discovery, stock floors, one/two month audits, version comparisons); Sunday 14:00 UTC prep --mode prep --write (finishes any Saturday audit, backup or review left undone, then one weekend summary).
 
 ## 5. Additional Reference Files
 - docs/ASTR_UNIVERSAL_RESEARCHER_RULES.md (universal-v3)

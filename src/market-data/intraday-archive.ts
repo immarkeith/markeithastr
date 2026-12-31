@@ -9,6 +9,7 @@ import { extractCsv, sha256File } from "./archive-client.js";
 import { addUtcDays, easternDate, easternDateTimeToUtc } from "./calendar.js";
 import { WORKING_WINDOW_DAYS } from "./intraday.js";
 import type { IntradayBar } from "./types.js";
+import type { CleanupDecision } from "./weekend-gate.js";
 
 export const INTRADAY_HEADER = "ticker,bar_time,open,high,low,close,volume";
 export const QUALIFICATION_HEADER = "session_date,ticker,qualified_at,reasons";
@@ -141,12 +142,16 @@ export interface ArchiveOptions {
   store: IntradayArchiveStore;
   /** Null means Drive is not configured: packages are built and checked locally, nothing is uploaded, recorded or deleted. */
   drive: DriveStore | null; now: Date; workDir: string; write: boolean;
+  /** From `cleanupGate`: rows are deleted only while every finished week has passed its Saturday audit. */
+  cleanup: CleanupDecision;
 }
 export interface ArchiveReport {
   written: boolean; archived: Array<{ id: string; month: string; sessions: number; rows: number; stocks: number; qualifications: number; reused: boolean }>;
   wouldArchive: Array<{ id: string; month: string; sessions: number; rows: number; stocks: number }>;
   superseded: string[]; pruned: Array<{ id: string; rows: number; qualifications: number }>; blocked: Array<{ id: string; reason: string }>;
   windowStart: string;
+  /** Why no cleanup was attempted, or null when it was allowed. Copies are made either way. */
+  cleanupHeld: string | null;
 }
 /**
  * Saturday archive. Upload, download again, verify, record — and only then, for archives whose every session is older than the
@@ -155,7 +160,7 @@ export interface ArchiveReport {
 export async function archiveIntraday(o: ArchiveOptions): Promise<ArchiveReport> {
   const { store, drive, now } = o, live = o.write && drive !== null, today = easternDate(now);
   const windowStart = new Date(now.getTime() - WORKING_WINDOW_DAYS * DAY_MS);
-  const report: ArchiveReport = { written: live, archived: [], wouldArchive: [], superseded: [], pruned: [], blocked: [], windowStart: windowStart.toISOString() };
+  const report: ArchiveReport = { written: live, archived: [], wouldArchive: [], superseded: [], pruned: [], blocked: [], windowStart: windowStart.toISOString(), cleanupHeld: o.cleanup.allowed ? null : o.cleanup.reason };
   await rm(o.workDir, { recursive: true, force: true }); await mkdir(o.workDir, { recursive: true });
   try {
     const counts = await store.sessionCounts(), existing = await store.archives();
@@ -182,7 +187,7 @@ export async function archiveIntraday(o: ArchiveOptions): Promise<ArchiveReport>
       }
       await rm(dir, { recursive: true, force: true });
     }
-    if (!live) return report;
+    if (!live || !o.cleanup.allowed) return report;
     const fresh = await store.sessionCounts(), blocked = new Set(report.blocked.map((b) => b.id));
     for (const a of (await store.archives()).filter((r) => r.status === "verified" && !blocked.has(r.id))) {
       // The whole last trading date must be outside the working window, so the window is never shortened.
