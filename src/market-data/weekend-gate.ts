@@ -92,7 +92,9 @@ type Attempt = Pick<CollectionAttempt, "started_at" | "status" | "mode" | "failu
 /** A cut-off run keeps its "started" row, whose text begins with the name of the job. */
 const attemptsOf = (attempts: Attempt[], mode: string, name: string) => attempts.filter((a) => a.mode === mode || (a.mode === STARTED_MODE && a.failure_reason?.startsWith(name))).sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
 export const AUDIT_NAME = "Saturday screening audit", BACKUP_NAME = "Weekly Google Drive backup";
-/** The weekend's backup is finished only when it copied everything and its cleanup was not held. */
+/** Google Drive copies can be complete even when the audit deliberately holds cleanup. */
+export const backupCopied = (attempts: Attempt[]) => attemptsOf(attempts, BACKUP_MODE, BACKUP_NAME).some((a) => a.status === "success");
+/** The weekend's backup is fully finished only when it copied everything and its cleanup was not held. */
 export const backupFinished = (attempts: Attempt[]) => attemptsOf(attempts, BACKUP_MODE, BACKUP_NAME).some((a) => a.status === "success" && !a.failure_reason);
 
 export interface WeekendInput {
@@ -106,11 +108,14 @@ export function weekendReport(o: WeekendInput) {
   const done: string[] = [], unfinished: string[] = [], [week, sessions = []] = [...o.weeks].at(-1) ?? [];
   const verdict = week ? o.verdicts.get(week) : undefined, gate = cleanupDecision(o.weeks, o.verdicts);
   if (week && passed(sessions, verdict)) done.push(`Audit: all ${sessions.length} trading days of the week of ${week} were checked.`);
-  if (!gate.allowed) unfinished.push(`Audit: ${gate.reason}. Nothing is cleaned up until this is fixed.`);
-  if (verdict?.status === "passed" && !verdict.archived) unfinished.push(`Audit: the week of ${week} passed, but its qualified stocks were not copied to Google Drive.`);
+  if (!gate.allowed) unfinished.push(`Audit: ${gate.reason}.`);
   const backup = attemptsOf(o.attempts, BACKUP_MODE, BACKUP_NAME)[0];
-  if (backupFinished(o.attempts)) done.push("Backup: Google Drive copies were made and checked.");
-  else unfinished.push(`Backup: ${!backup ? "it never started this weekend." : backup.mode === STARTED_MODE ? "it started but was cut off." : backup.status === "success" ? `copies were made, but cleanup was held. ${backup.failure_reason}` : `it did not finish. ${backup.failure_reason ?? "No reason was recorded."}`}`);
+  if (backupCopied(o.attempts)) done.push("Backup: Google Drive copies were made and checked.");
+  else unfinished.push(`Backup: ${!backup ? "it never started this weekend." : backup.mode === STARTED_MODE ? "it started but was cut off." : `it did not finish. ${backup.failure_reason ?? "No reason was recorded."}`}`);
+  if (!gate.allowed) unfinished.push(`Cleanup: held. ${gate.reason}. Nothing is cleaned up until this is fixed.`);
+  else if (backupFinished(o.attempts)) done.push("Cleanup: eligible; the backup finished without holding it.");
+  else if (backup?.status === "success" && backup.failure_reason) unfinished.push(`Cleanup: held. ${backup.failure_reason}`);
+  else unfinished.push("Cleanup: not confirmed because the Google Drive backup did not finish.");
   if (!o.prep) unfinished.push("Researchers: Sunday's preparation did not finish.");
   else { done.push(`Researchers: the weekend review is saved through ${o.prep.date}.`); unfinished.push(...o.prep.unfinished.map((u) => `Researchers: ${u}`)); }
   const mb = (n: number) => Math.round(n / 1e6);

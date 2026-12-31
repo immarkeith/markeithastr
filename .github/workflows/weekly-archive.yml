@@ -1,7 +1,7 @@
 name: Weekly Google Drive backup
-# Saturday in order: 1. audit the week's screening on verified SIP prices, 2. back up to Google Drive and read every copy back,
-# 3. clean up only what is safely copied, older than 30 days, and only while every finished week has passed its audit.
-# A failed or incomplete audit turns the run red and holds all cleanup; copies are still made. Sunday's run finishes what is left.
+# Saturday's visible jobs run in order: 1. screening audit, 2. Google Drive backup and read-back, 3. save the audit report.
+# A failed or incomplete audit turns its own job red and holds all cleanup; the backup still runs and makes copies.
+# Cleanup removes only verified copies older than 30 days, and only while every finished week has passed its audit.
 on:
   schedule:
     # Saturday 7 AM Eastern: only the matching seasonal trigger runs the backup.
@@ -17,9 +17,11 @@ on:
 concurrency: { group: weekly-intraday-archive, cancel-in-progress: false }
 permissions: { contents: write }
 jobs:
-  archive:
+  audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 75
+    outputs:
+      run: ${{ steps.timing.outputs.run }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -50,9 +52,17 @@ jobs:
           BACKUP_MODE: ${{ inputs.mode || 'write' }}
         run: |
           if [[ "$BACKUP_MODE" == "write" ]]; then bun run data:screen-audit -- --write; else bun run data:screen-audit; fi
-      # Runs after a failed audit too: the script reads the audit's saved result itself and then only copies.
+  backup:
+    # always() is intentional: a failed audit must not prevent the independent Drive copy from running.
+    if: ${{ always() && needs.audit.outputs.run == 'true' && needs.audit.result != 'cancelled' }}
+    needs: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
       - name: Check the week, recover missing bars, back up to Google Drive, verify, then clean up verified rows older than 30 days
-        if: ${{ !cancelled() && steps.timing.outputs.run == 'true' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -68,8 +78,15 @@ jobs:
           ASTR_SCHEDULE: ${{ github.event.schedule }}
           BACKUP_MODE: ${{ inputs.mode || 'write' }}
         run: bun run data:weekly-backup -- --mode "$BACKUP_MODE"
+  save-report:
+    needs: [audit, backup]
+    # Save the report even when the audit or backup failed; never run after a cancellation.
+    if: ${{ always() && needs.audit.outputs.run == 'true' && needs.audit.result != 'cancelled' && needs.backup.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
       - name: Save the audit report
-        if: ${{ !cancelled() && steps.timing.outputs.run == 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

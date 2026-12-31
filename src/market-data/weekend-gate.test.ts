@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { localSipFiles } from "./sip-market.js";
-import { BACKUP_NAME, backupFinished, cleanupDecision, cleanupGate, finishedWeeks, readVerdicts, saveVerdict, weekendReport, weeksOwed, type AuditVerdict } from "./weekend-gate.js";
+import { BACKUP_NAME, backupCopied, backupFinished, cleanupDecision, cleanupGate, finishedWeeks, readVerdicts, saveVerdict, weekendReport, weeksOwed, type AuditVerdict } from "./weekend-gate.js";
 
 let dir: string;
 beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), "astr-gate-")); });
@@ -73,6 +73,10 @@ describe("weekend summary", () => {
     expect(say([{ ...at, status: "failed", mode: "started", failure_reason: `${BACKUP_NAME} started; no finish was recorded` }])).toContain("cut off");
     expect(say([{ ...success, status: "failed", failure_reason: "Drive refused" }])).toContain("Drive refused");
     const held = { ...success, failure_reason: "Cleanup held: audit incomplete" };
-    expect(say([held])).toContain("cleanup was held"); expect(backupFinished([held])).toBe(false); expect(backupFinished([held, success])).toBe(true);
+    expect(say([held])).toContain("Cleanup: held"); expect(backupCopied([held])).toBe(true); expect(backupFinished([held])).toBe(false); expect(backupFinished([held, success])).toBe(true);
+    const report = weekendReport({ ...input, attempts: [held] });
+    expect(report.done).toContain("Backup: Google Drive copies were made and checked.");
+    expect(report.unfinished.join()).toContain("Cleanup: held");
+    expect(report.unfinished.join()).not.toContain("Backup: copies were made");
   });
 });

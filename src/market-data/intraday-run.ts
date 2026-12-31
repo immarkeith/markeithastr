@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AlpacaMarketDataClient } from "./alpaca.js";
 import { easternDate } from "./calendar.js";
 import { canPublishIntradayStatus } from "./collection-status.js";
-import type { AttemptStatus } from "./collection-attempts.js";
+import { failureReason, type AttemptStatus } from "./collection-attempts.js";
 import { auditCoverage, collectIntraday, commitIntraday, STORAGE_STOP_BYTES, type HoldingSnapshot } from "./intraday.js";
 import { RETENTION_RULES, updateRetention, type ScreenGroup, type UniverseRow } from "./retention-screen.js";
 
@@ -34,6 +34,8 @@ export async function runIntraday(options: IntradayRunOptions): Promise<Intraday
   const snapshots = options.snapshots ?? [];
   let holdingsWarning = options.holdingsWarning ?? null;
   let universe: UniverseRow[] = [], universeWarning: string | null = null;
+  // A qualification-write failure is reported after the bars have had their chance to save.
+  let qualificationFailure: string | null = null;
   const universeStore = process.env["SUPABASE_URL"] ? new (await import("./intraday-universe-store.js")).IntradayUniverseStore() : null;
   try { if (universeStore) universe = await universeStore.readAll(); if (!universe.length) universeWarning = "Screening list is empty; collecting guaranteed names only until the after-close screen runs"; }
   catch (error) { universeWarning = `Screening list unreadable (${error instanceof Error ? error.message : "unknown"}); collecting guaranteed names only`; }
@@ -47,6 +49,7 @@ export async function runIntraday(options: IntradayRunOptions): Promise<Intraday
   const retained = new Set(audit ? [...universe.filter((r) => r.retained).map((r) => r.ticker), ...result.qualified.keys()] : next.retained);
   const kept = result.bars.filter((b) => retained.has(b.ticker));
   const summary = { mode: result.mode, asOf: result.asOf, scannedStocks: result.tickers.length, receivedBars: result.bars.length, listSize: next.retained.length, addedToList: next.added.length,
+    qualifiedStocks: [...result.qualified.values()].filter((groups) => groups.length > 0).length,
     retainedBars: kept.length, holdingSources: holdingsWarning ? 0 : snapshots.length, holdingsWarning, universeWarning };
   const idle = result.mode === "outside_regular_session";
   if (!write) {
@@ -78,10 +81,13 @@ export async function runIntraday(options: IntradayRunOptions): Promise<Intraday
     if (bytes + toWrite.length * 150 >= budget) throw new Error("Storage budget reached; no writes or pruning performed");
   }
   if (universeStore && !audit && next.changed.length && !idle) await universeStore.upsert(next.changed);
-  // When each stock qualified today. Best effort: a logging problem must not stop bars being saved.
+  // When each stock qualified today. A logging problem must not stop bars being saved, but it does fail this run.
   if (universeStore && !audit && !backfill && !idle && result.sessionDate) {
     try { await universeStore.recordQualifications(result.sessionDate, now.toISOString(), result.qualified); }
-    catch (error) { console.warn(`::warning::${error instanceof Error ? error.message : "Qualification times were not recorded"}`); }
+    catch (error) {
+      qualificationFailure = `Live qualification save failed: ${failureReason(error)}`;
+      console.error(`::error::${qualificationFailure}`);
+    }
   }
   const { UniversalIntradayStore } = await import("./intraday-store.js");
   // Collection only adds bars. Removal happens solely in the verified Drive archive cleanup.
@@ -102,9 +108,13 @@ export async function runIntraday(options: IntradayRunOptions): Promise<Intraday
       scanned_stocks: result.tickers.length, qualified_stocks: new Set(kept.map((b) => b.ticker)).size,
     }); } catch { console.warn("::warning::Data saved, but the banner summary could not be refreshed; previous telemetry remains unchanged"); }
   }
-  console.log(JSON.stringify({ ...summary, written: true, databaseMegabytes: Math.round(bytes / 1e6), intradayMegabytes: Math.round(intradayBytes / 1e6), storageAlert, ...stored,
+  console.log(JSON.stringify({ ...summary, qualificationFailure, written: true, databaseMegabytes: Math.round(bytes / 1e6), intradayMegabytes: Math.round(intradayBytes / 1e6), storageAlert, ...stored,
     ...(coverage ? { audit: { session: result.sessionDate, intervals: `${coverage.coveredIntervals}/${coverage.expectedIntervals}`, recoveredBars: toWrite.length, ...coverage } } : {}) }, null, 2));
   const base = { mode: audit ? "after_close_audit" : result.mode, sessionDate: result.sessionDate, barsReceived: result.bars.length, barsSaved: toWrite.length };
-  if (coverage && !coverage.complete) return { ...base, status: "failed", failure: `Session incomplete: ${coverage.missingIntervals.length} of ${coverage.expectedIntervals} intervals have no provider bars; ${coverage.unsavedBars} retained bars not stored` };
+  const failures = [
+    coverage && !coverage.complete ? `Session incomplete: ${coverage.missingIntervals.length} of ${coverage.expectedIntervals} intervals have no provider bars; ${coverage.unsavedBars} retained bars not stored` : null,
+    qualificationFailure,
+  ].filter((reason): reason is string => reason !== null);
+  if (failures.length) return { ...base, status: "failed", failure: failures.join("; ") };
   return { ...base, status: idle ? "skipped" : "success", failure: null };
 }

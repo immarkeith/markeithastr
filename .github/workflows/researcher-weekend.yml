@@ -21,11 +21,11 @@ on:
 concurrency: { group: researcher-review, cancel-in-progress: false }
 permissions: { contents: write }
 jobs:
-  # Sunday only. Both steps do nothing when Saturday finished. The shared queue keeps them from overlapping a late Saturday run.
+  # Sunday only. The audit and backup are separate jobs, and the backup still runs after a failed audit.
   catch-up:
     if: ${{ github.event.schedule == '0 14 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'prep' && inputs.save) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 75
     concurrency: { group: weekly-intraday-archive, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
@@ -46,8 +46,18 @@ jobs:
           ASTR_TRIGGER: ${{ github.event_name }}
           ASTR_SCHEDULE: ${{ github.event.schedule }}
         run: bun run data:screen-audit -- --write
+  backup:
+    needs: catch-up
+    # A failed audit holds cleanup but does not block Sunday's independent Drive copy.
+    if: ${{ always() && (github.event.schedule == '0 14 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'prep' && inputs.save)) && needs.catch-up.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    concurrency: { group: weekly-intraday-archive, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
       - name: Finish the Google Drive backup and its cleanup
-        if: ${{ !cancelled() }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -73,8 +83,9 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
   review:
-    needs: catch-up
-    if: ${{ !cancelled() }}
+    needs: [catch-up, backup]
+    # The Sunday summary must still run when audit or backup failed, so the owner sees both outcomes.
+    if: ${{ always() && needs.catch-up.result != 'cancelled' && needs.backup.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
