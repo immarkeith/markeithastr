@@ -2,7 +2,7 @@
 
 Reference: 6c8302b61b1c2edfcd8c6913d520e7b3f2addd5a, src/routes/notifications.tsx, the Self-check section. Preserves the layout, recent timestamps, Healthy / Problems found, nothing wrong / fixed N / N problems. The current static app has no owner-authenticated browser mutation; Run check now performs a real read-only check and does not write or trigger a repair. The existing protected timer and daily backup perform the authorized recovery; the health engine records those results. The old broker, trade settlement, and old-schema repair code is intentionally not restored.
 
-Scope: verifies the SPY market reference intervals using the saved exchange calendar and records successfully saved bars reported by the existing collectors. It does not certify every stock, researcher, API quota, archive, or screening audit. Those independent checks are still separate work. No new market data provider calls or deletions are introduced.
+Scope: verifies the SPY market reference intervals using the saved exchange calendar and records a repair only when an overdue reference-bar key was absent before recovery and present in verified storage afterwards; newly collected routine bars do not count as repairs. It does not certify every stock, researcher, API quota, archive, or screening audit. Those independent checks are still separate work. No new market data provider calls or deletions are introduced.
 
 ## Activation
 1. Review and test this branch (bun run build; bun test). Apply the system_self_checks migration to the owner database using the existing Drizzle migration process. Deploy to Vercel.

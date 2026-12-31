@@ -15,29 +15,47 @@ export function missingReferenceTimes(expected: string[], actual: string[]): str
   const saved = new Set(actual.map(t => new Date(t).toISOString()));
   return expected.filter(t => !saved.has(t));
 }
-export async function inspectSelfCheck(db: SupabaseClient, now: Date): Promise<SelfCheck> {
+export function resolvedReferenceTimes(before: string[], after: string[]): string[] {
+  const remaining = new Set(after);
+  return before.filter(t => !remaining.has(t));
+}
+export function sessionToCheck(calendar: MarketSession[], now: Date): MarketSession | undefined {
+  // Before today's first interval is due, verify the prior trading session rather than reporting a false premarket problem.
+  return calendar.filter(s => s.date <= easternDate(now) && expectedReferenceTimes(s, now).length > 0).at(-1);
+}
+interface ReferenceInspection { result: SelfCheck; missing: string[] | null }
+async function inspectReference(db: SupabaseClient, now: Date): Promise<ReferenceInspection> {
   const issues: string[] = [];
   const result: SelfCheck = { checked_at: now.toISOString(), ok: false, issues, repairs: [], note: "Market reference coverage only; this is not a full-market or researcher integrity certification." };
+  const unavailable = (reason: string): ReferenceInspection => { issues.push(reason); return { result, missing: null }; };
   const { data, error } = await db.from("collection_status").select("sessions").order("completed_at", { ascending: false }).limit(1);
-  if (error || !data?.length) { issues.push("Exchange calendar or collection status could not be read."); return result; }
+  if (error || !data?.length) return unavailable("Exchange calendar or collection status could not be read.");
   const calendar = data[0]?.["sessions"] as MarketSession[] | undefined;
   const today = easternDate(now);
-  if (!Array.isArray(calendar) || !calendar.length || calendar.at(-1)!.date < today) {
-    issues.push("Exchange calendar coverage is unavailable."); return result;
-  }
-  const session = calendar.filter(s => s.date <= today).at(-1);
-  if (!session) { issues.push("No recent exchange session is available."); return result; }
+  if (!Array.isArray(calendar) || !calendar.length || calendar.at(-1)!.date < today) return unavailable("Exchange calendar coverage is unavailable.");
+  const session = sessionToCheck(calendar, now);
+  if (!session) return unavailable("No completed trading interval is available to verify.");
   const expected = expectedReferenceTimes(session, now);
-  if (!expected.length) {
-    result.note = "No completed interval is due yet; price coverage is not evaluated.";
-    issues.push("No completed interval available to verify yet."); return result;
-  }
   const { data: bars, error: barsError } = await db.from("intraday_bars_15m").select("bar_time").eq("ticker", "SPY").gte("bar_time", expected[0]!).lte("bar_time", expected.at(-1)!);
-  if (barsError || !bars) { issues.push("Stored market reference prices could not be read."); return result; }
+  if (barsError || !bars) return unavailable("Stored market reference prices could not be read.");
   const missing = missingReferenceTimes(expected, bars.map(b => String(b["bar_time"])));
   if (missing.length) issues.push(`${missing.length} completed market reference interval(s) missing for ${session.date}.`);
   result.ok = issues.length === 0;
-  return result;
+  return { result, missing };
+}
+export async function inspectSelfCheck(db: SupabaseClient, now: Date): Promise<SelfCheck> {
+  return (await inspectReference(db, now)).result;
+}
+/** A repair receipt needs a before/after comparison of the same due bar keys. */
+export async function snapshotMissingReference(db: SupabaseClient, cutoff: Date): Promise<string[] | null> {
+  try { return (await inspectReference(db, cutoff)).missing; } catch { return null; }
+}
+export async function verifyReferenceRepairs(db: SupabaseClient, cutoff: Date, before: string[] | null): Promise<string[]> {
+  if (!before?.length) return [];
+  const after = await snapshotMissingReference(db, cutoff);
+  if (after === null) return [];
+  const fixed = resolvedReferenceTimes(before, after);
+  return fixed.length ? [`Recovered ${fixed.length} previously missing market reference interval(s), verified against stored prices.`] : [];
 }
 export async function isMarketOpen(db: SupabaseClient, now: Date): Promise<boolean> {
   const { data, error } = await db.from("collection_status").select("sessions").order("completed_at", { ascending: false }).limit(1);

@@ -1,7 +1,7 @@
 // Vercel serverless function: the independent after-close backup trigger. GitHub Actions stays the primary collector.
 // Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.
 // Every step only adds what is missing (bars are keyed by stock and time), so running after or alongside GitHub creates no duplicates.
-import { recordSelfCheck } from "../../src/market-data/self-check.js";
+import { recordSelfCheck, snapshotMissingReference, verifyReferenceRepairs } from "../../src/market-data/self-check.js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AlpacaMarketDataClient } from "../../src/market-data/alpaca.js";
 import { runBackup } from "../../src/market-data/backup-run.js";
@@ -19,8 +19,10 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const client = new AlpacaMarketDataClient({ keyId, secretKey, tradingBaseUrl: process.env["ALPACA_LIVE_ENDPOINT"] ?? "https://api.alpaca.markets" });
     const { supabaseAdmin } = await import("../../src/integrations/supabase/client.server.js");
+    const db = supabaseAdmin as unknown as SupabaseClient, cutoff = new Date();
+    const before = await snapshotMissingReference(db, cutoff);
     const result = await runBackup(client, supabaseAdmin as unknown as SupabaseClient, { now: new Date(), trigger: "vercel-cron", deadlineMs: 240_000 });
-    try { await recordSelfCheck(supabaseAdmin as unknown as SupabaseClient, new Date(), { repairs: result.steps.filter(s => s.status === "success" && (s.barsSaved ?? 0) > 0).map(s => `Recovered ${s.barsSaved} ${s.step === "daily" ? "daily" : "intraday"} price bars.`), failed: !result.ok }); }
+    try { await recordSelfCheck(supabaseAdmin as unknown as SupabaseClient, new Date(), { repairs: await verifyReferenceRepairs(db, cutoff, before), failed: !result.ok }); }
     catch { console.warn("Self-check history could not be saved"); }
     return Response.json(result, { status: result.ok ? 200 : 207, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
