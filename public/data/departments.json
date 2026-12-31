@@ -1,7 +1,7 @@
 {
  "rules": "universal-v3",
  "savedThrough": "2026-12-08",
- "reviewedThrough": "2026-12-29",
+ "reviewedThrough": "2026-12-30",
  "startingBenchmarks": {
   "yearlyRatePct": 10,
   "tradesForPreliminaryGrade": 30,
@@ -11,7 +11,7 @@
   "sessionsQualifyingBeforeFormalAudit": 42,
   "separateQualificationsBeforeAudit": 3
  },
- "unseenTrades": 235,
+ "unseenTrades": 253,
  "departments": [
   {
    "id": "sports",
@@ -93,21 +93,21 @@
      "verdict": "fails_profit_check",
      "status": "active",
      "coverageNote": "keeps_stocks",
-     "closedTrades": 3569,
+     "closedTrades": 3570,
      "stage": "preliminary",
      "failed": [
       "net_return_not_positive",
       "profit_factor_not_above_one",
       "pl_curve_not_positive"
      ],
-     "winRatePct": 45.8112,
-     "winRateLowPct": 44.1819,
-     "winRateHighPct": 47.4494,
-     "averageTradePct": -0.1559,
+     "winRatePct": 45.7983,
+     "winRateLowPct": 44.1693,
+     "winRateHighPct": 47.4363,
+     "averageTradePct": -0.1576,
      "averageWinPct": 3.4285,
      "averageLossPct": -3.1723,
      "worstLossPct": -16.9866,
-     "profitFactor": 0.9093,
+     "profitFactor": 0.9084,
      "averageSessions": 1,
      "hurdlePct": 0.0378,
      "curveReturnPct": -93.0787,
@@ -120,25 +120,25 @@
       "definition": "Fully elapsed calendar months with positive average finished-trade returns; months without finished trades omitted"
      },
      "unseen": {
-      "closedTrades": 52,
+      "closedTrades": 53,
       "stage": "preliminary",
       "failed": [
        "net_return_not_positive",
        "profit_factor_not_above_one",
        "pl_curve_not_positive"
       ],
-      "winRatePct": 50,
-      "winRateLowPct": 36.8856,
-      "winRateHighPct": 63.1144,
-      "averageTradePct": -0.388,
+      "winRatePct": 49.0566,
+      "winRateLowPct": 36.124,
+      "winRateHighPct": 62.1167,
+      "averageTradePct": -0.4951,
       "averageWinPct": 2.3836,
-      "averageLossPct": -3.1596,
+      "averageLossPct": -3.2672,
       "worstLossPct": -12.6338,
-      "profitFactor": 0.7544,
+      "profitFactor": 0.7025,
       "averageSessions": 1,
       "hurdlePct": 0.0378,
       "openTrades": 0,
-      "curveReturnPct": -7.9002
+      "curveReturnPct": -13.4853
      },
      "predictiveAccuracy": null,
      "stocksKept": 273,
@@ -208,7 +208,7 @@
   {
    "id": "short-term-spike",
    "top": "short-term-spike-v2",
-   "stocks": 871,
+   "stocks": 874,
    "versions": [
     {
      "id": "short-term-spike",
@@ -217,17 +217,17 @@
      "verdict": "profitable_not_top_of_peers",
      "status": "active",
      "coverageNote": "keeps_stocks",
-     "closedTrades": 10460,
+     "closedTrades": 10466,
      "stage": "preliminary",
      "failed": [],
-     "winRatePct": 39.847,
-     "winRateLowPct": 38.9127,
-     "winRateHighPct": 40.7888,
-     "averageTradePct": 0.24,
+     "winRatePct": 39.8815,
+     "winRateLowPct": 38.9473,
+     "winRateHighPct": 40.8232,
+     "averageTradePct": 0.2432,
      "averageWinPct": 7.631,
      "averageLossPct": -4.6517,
      "worstLossPct": -69.3695,
-     "profitFactor": 1.0859,
+     "profitFactor": 1.0871,
      "averageSessions": 4.98,
      "hurdlePct": 0.1887,
      "curveReturnPct": 136.4425,
@@ -240,29 +240,29 @@
       "definition": "Fully elapsed calendar months with positive average finished-trade returns; months without finished trades omitted"
      },
      "unseen": {
-      "closedTrades": 105,
+      "closedTrades": 111,
       "stage": "preliminary",
       "failed": [
        "net_return_not_positive",
        "profit_factor_not_above_one",
        "pl_curve_not_positive"
       ],
-      "winRatePct": 20.9524,
-      "winRateLowPct": 14.2634,
-      "winRateHighPct": 29.6918,
-      "averageTradePct": -2.3393,
-      "averageWinPct": 4.6578,
+      "winRatePct": 25.2252,
+      "winRateLowPct": 18.0675,
+      "winRateHighPct": 34.0404,
+      "averageTradePct": -1.8998,
+      "averageWinPct": 4.9009,
       "averageLossPct": -4.194,
       "worstLossPct": -20.6854,
-      "profitFactor": 0.2944,
-      "averageSessions": 4.04,
-      "hurdlePct": 0.1528,
-      "openTrades": 21,
-      "curveReturnPct": -1.8463
+      "profitFactor": 0.3942,
+      "averageSessions": 4.22,
+      "hurdlePct": 0.1596,
+      "openTrades": 16,
+      "curveReturnPct": -3.002
      },
      "predictiveAccuracy": null,
      "stocksKept": 670,
-     "stocksLed": 566,
+     "stocksLed": 564,
      "preliminaryStocks": 0,
      "strongerStocks": 0
     },
@@ -273,17 +273,17 @@
      "verdict": "passes_history_awaiting_unseen",
      "status": "active",
      "coverageNote": "keeps_stocks",
-     "closedTrades": 2902,
+     "closedTrades": 2911,
      "stage": "preliminary",
      "failed": [],
-     "winRatePct": 47.519,
-     "winRateLowPct": 45.7065,
-     "winRateHighPct": 49.338,
-     "averageTradePct": 0.916,
+     "winRatePct": 47.6812,
+     "winRateLowPct": 45.871,
+     "winRateHighPct": 49.4975,
+     "averageTradePct": 0.9289,
      "averageWinPct": 7.6315,
      "averageLossPct": -5.1726,
      "worstLossPct": -53.5728,
-     "profitFactor": 1.3373,
+     "profitFactor": 1.3431,
      "averageSessions": 5.47,
      "hurdlePct": 0.2069,
      "curveReturnPct": 39.7902,
@@ -296,28 +296,28 @@
       "definition": "Fully elapsed calendar months with positive average finished-trade returns; months without finished trades omitted"
      },
      "unseen": {
-      "closedTrades": 19,
+      "closedTrades": 28,
       "stage": "early",
       "failed": [
        "not_enough_trades",
        "pl_curve_not_positive"
       ],
-      "winRatePct": 42.1053,
-      "winRateLowPct": 23.1416,
-      "winRateHighPct": 63.7244,
-      "averageTradePct": 0.8696,
-      "averageWinPct": 9.6533,
+      "winRatePct": 60.7143,
+      "winRateLowPct": 42.4087,
+      "winRateHighPct": 76.4345,
+      "averageTradePct": 2.2204,
+      "averageWinPct": 7.2279,
       "averageLossPct": -5.5186,
       "worstLossPct": -21.7152,
-      "profitFactor": 1.2722,
-      "averageSessions": 5,
-      "hurdlePct": 0.1893,
-      "openTrades": 22,
-      "curveReturnPct": -0.4974
+      "profitFactor": 2.0242,
+      "averageSessions": 6.46,
+      "hurdlePct": 0.2448,
+      "openTrades": 13,
+      "curveReturnPct": -1.9259
      },
      "predictiveAccuracy": null,
-     "stocksKept": 359,
-     "stocksLed": 305,
+     "stocksKept": 364,
+     "stocksLed": 310,
      "preliminaryStocks": 0,
      "strongerStocks": 0
     }
@@ -335,16 +335,16 @@
      "verdict": "fails_profit_check",
      "status": "active",
      "coverageNote": "keeps_stocks",
-     "closedTrades": 1978,
+     "closedTrades": 1979,
      "stage": "preliminary",
      "failed": [
       "net_return_not_positive",
       "profit_factor_not_above_one",
       "pl_curve_not_positive"
      ],
-     "winRatePct": 41.7088,
-     "winRateLowPct": 39.5539,
-     "winRateHighPct": 43.8958,
+     "winRatePct": 41.6877,
+     "winRateLowPct": 39.5336,
+     "winRateHighPct": 43.8741,
      "averageTradePct": -0.0889,
      "averageWinPct": 4.9186,
      "averageLossPct": -3.6638,
@@ -362,7 +362,7 @@
       "definition": "Fully elapsed calendar months with positive average finished-trade returns; months without finished trades omitted"
      },
      "unseen": {
-      "closedTrades": 14,
+      "closedTrades": 15,
       "stage": "early",
       "failed": [
        "not_enough_trades",
@@ -370,18 +370,18 @@
        "profit_factor_not_above_one",
        "pl_curve_not_positive"
       ],
-      "winRatePct": 14.2857,
-      "winRateLowPct": 4.0093,
-      "winRateHighPct": 39.9419,
-      "averageTradePct": -3.1055,
+      "winRatePct": 13.3333,
+      "winRateLowPct": 3.736,
+      "winRateHighPct": 37.8825,
+      "averageTradePct": -2.8984,
       "averageWinPct": 2.5425,
-      "averageLossPct": -4.0468,
+      "averageLossPct": -3.7355,
       "worstLossPct": -6.6027,
       "profitFactor": 0.1047,
-      "averageSessions": 6.21,
-      "hurdlePct": 0.2353,
-      "openTrades": 5,
-      "curveReturnPct": -2.0187
+      "averageSessions": 6.27,
+      "hurdlePct": 0.2373,
+      "openTrades": 4,
+      "curveReturnPct": -2.8517
      },
      "predictiveAccuracy": null,
      "stocksKept": 24,
@@ -459,20 +459,20 @@
      "verdict": "fails_profit_check",
      "status": "active",
      "coverageNote": "keeps_stocks",
-     "closedTrades": 4019,
+     "closedTrades": 4020,
      "stage": "preliminary",
      "failed": [
       "below_holding_period_hurdle",
       "pl_curve_not_positive"
      ],
-     "winRatePct": 38.1438,
-     "winRateLowPct": 36.6541,
-     "winRateHighPct": 39.6562,
-     "averageTradePct": 0.252,
+     "winRatePct": 38.1343,
+     "winRateLowPct": 36.6448,
+     "winRateHighPct": 39.6465,
+     "averageTradePct": 0.2508,
      "averageWinPct": 11.4739,
      "averageLossPct": -6.6623,
      "worstLossPct": -41.1168,
-     "profitFactor": 1.0611,
+     "profitFactor": 1.0608,
      "averageSessions": 12.65,
      "hurdlePct": 0.4795,
      "curveReturnPct": -6.7271,
@@ -485,7 +485,7 @@
       "definition": "Fully elapsed calendar months with positive average finished-trade returns; months without finished trades omitted"
      },
      "unseen": {
-      "closedTrades": 5,
+      "closedTrades": 6,
       "stage": "early",
       "failed": [
        "not_enough_trades",
@@ -495,20 +495,20 @@
       ],
       "winRatePct": 0,
       "winRateLowPct": 0,
-      "winRateHighPct": 43.4491,
-      "averageTradePct": -9.5147,
+      "winRateHighPct": 39.0343,
+      "averageTradePct": -8.6726,
       "averageWinPct": null,
-      "averageLossPct": -9.5147,
+      "averageLossPct": -8.6726,
       "worstLossPct": -16.3316,
       "profitFactor": 0,
-      "averageSessions": 5.6,
-      "hurdlePct": 0.212,
+      "averageSessions": 5.67,
+      "hurdlePct": 0.2146,
       "openTrades": 12,
-      "curveReturnPct": -5.3825
+      "curveReturnPct": -6.1989
      },
      "predictiveAccuracy": null,
      "stocksKept": 480,
-     "stocksLed": 358,
+     "stocksLed": 357,
      "preliminaryStocks": 0,
      "strongerStocks": 0
     },
@@ -561,11 +561,11 @@
       "averageSessions": 9.5,
       "hurdlePct": 0.36,
       "openTrades": 3,
-      "curveReturnPct": -1.7379
+      "curveReturnPct": -2.8605
      },
      "predictiveAccuracy": null,
      "stocksKept": 370,
-     "stocksLed": 265,
+     "stocksLed": 266,
      "preliminaryStocks": 0,
      "strongerStocks": 0
     }
@@ -626,8 +626,8 @@
       "profitFactor": 0,
       "averageSessions": 4.33,
       "hurdlePct": 0.164,
-      "openTrades": 13,
-      "curveReturnPct": -6.5857
+      "openTrades": 16,
+      "curveReturnPct": -7.4505
      },
      "predictiveAccuracy": null,
      "stocksKept": 243,
@@ -683,7 +683,7 @@
       "averageSessions": null,
       "hurdlePct": null,
       "openTrades": 10,
-      "curveReturnPct": -0.722
+      "curveReturnPct": -1.5989
      },
      "predictiveAccuracy": null,
      "stocksKept": 234,
@@ -744,7 +744,7 @@
       "averageSessions": null,
       "hurdlePct": null,
       "openTrades": 1,
-      "curveReturnPct": 6.4273
+      "curveReturnPct": 6.6582
      },
      "predictiveAccuracy": null,
      "stocksKept": 5,
@@ -798,7 +798,7 @@
       "averageSessions": null,
       "hurdlePct": null,
       "openTrades": 2,
-      "curveReturnPct": 8.0565
+      "curveReturnPct": 9.9433
      },
      "predictiveAccuracy": null,
      "stocksKept": 9,
