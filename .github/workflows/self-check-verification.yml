@@ -1,0 +1,24 @@
+name: Self-check verification
+on:
+  pull_request:
+    paths:
+      - 'src/market-data/self-check*'
+      - 'api/market-data/self-check*'
+      - 'api/market-data/intraday.ts'
+      - 'api/market-data/daily.ts'
+      - 'public/self-check.js'
+      - '.github/workflows/self-check-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx vitest run src/market-data/self-check.test.ts src/market-data/backup-run.test.ts
+      - run: bun run build
+      - run: node --check public/self-check.js && node --check public/graph.js
