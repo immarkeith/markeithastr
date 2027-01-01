@@ -1,9 +1,7 @@
 name: Sports Researcher one-time blind backtest (Dec 7-27)
+# Manual only: this finished one-time study must never start again from a file edit.
 on:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/sports-one-time-20261228.yml
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

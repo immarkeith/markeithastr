@@ -243,4 +243,5 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [x] Replace NewsAPI with verification-gated Finnhub in diagnostic and discovery.
 - [x] After-successful-reconciliation news collection and Saturday lookback; shared Sports reader.
 - [x] Rule tests, workflow validation and deployment instructions.
+- [x] Finished one-time Sports backtest workflow is manual-start only, so editing its file cannot re-run the December 7-27 study.
 - [ ] Owner deployment and actual GitHub diagnostic/news runs (requires owner account access).
