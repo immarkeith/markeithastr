@@ -21,7 +21,7 @@ async function main(){
   if(!verifiedAlpaca(await store.quota(),now))throw Error('Alpaca News held: run the private API quota diagnostic first');
   const result=await collectNews(start,end,{'APCA-API-KEY-ID':key,'APCA-API-SECRET-KEY':secret},rows=>store.saveArticles(rows));
   await store.run({provider:'alpaca',start_at:start,end_at:end,...result});
-  const summary=`### Shared news evidence\nAlpaca: ${result.status}; requests ${result.requests}; articles received ${result.received}; new revisions ${result.saved}.\nFinnhub: ${finnhubStatus(!!process.env['FINNHUB_API_KEY'])}.\nAll seven departments use the same saved evidence; no trading rules changed.\n`;
+  const summary=`### Shared news evidence\nAlpaca: ${result.status}; requests ${result.requests}; articles received ${result.received}; new revisions ${result.saved}.${result.failure_reason ? ` Reason: ${result.failure_reason}.` : ''}\nFinnhub: ${finnhubStatus(!!process.env['FINNHUB_API_KEY'])}.\nAll seven departments use the same saved evidence; no trading rules changed.\n`;
   console.log(summary);if(process.env['GITHUB_STEP_SUMMARY'])await appendFile(process.env['GITHUB_STEP_SUMMARY'],summary);
   if(result.status!=='complete_response')process.exitCode=1;
 }
