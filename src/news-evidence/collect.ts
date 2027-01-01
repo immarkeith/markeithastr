@@ -4,7 +4,7 @@ export type NewsResult={status:string;requests:number;received:number;saved:numb
 export async function collectNews(start:string,end:string, headers:Record<string,string>, save:(a:Article[])=>Promise<number>, call:typeof fetch=fetch):Promise<NewsResult>{
   const result:NewsResult={status:'complete_response',requests:0,received:0,saved:0,failure_reason:null};let token='',remaining:number|null=null;const seen=new Set<string>();
   try{for(;;){if(!budgetAllows(result.requests,remaining)){result.status='possibly_truncated';break;}
-    const url=new URL('https://data.alpaca.markets/v1beta1/news');url.search=new URLSearchParams({start,end,sort:'asc',limit:'50',exclude_content:'true',...(token?{page_token:token}:{})}).toString();
+    const url=new URL('https://data.alpaca.markets/v1beta1/news');url.search=new URLSearchParams({start,end,sort:'asc',limit:'50',include_content:'false',...(token?{page_token:token}:{})}).toString();
     result.requests++;const r=await call(url,{headers,redirect:'error',signal:AbortSignal.timeout(25000)});
     if(!r.ok){result.status='http_error';result.failure_reason=`Alpaca News HTTP ${r.status}`;break;}
     const raw=r.headers.get('x-ratelimit-remaining');remaining=raw!==null&&/^\d+$/.test(raw)?Number(raw):null;
