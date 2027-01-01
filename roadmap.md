@@ -237,3 +237,10 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [x] Rehearsed on December 21-24 prices, including a missing day; nothing uploaded or deleted.
 - [ ] Owner: run "Weekly Google Drive backup" in access-test mode before Saturday to confirm sign-in and free space.
 - [ ] Confirm the first real Saturday (January 2, 2027) and Sunday summary (January 3, 2027).
+
+### Phase 3: protected quotas and shared news evidence (January 1, 2027)
+- [x] Private append-only quota inventory and shared article/revision/run storage.
+- [x] Replace NewsAPI with verification-gated Finnhub in diagnostic and discovery.
+- [x] After-successful-reconciliation news collection and Saturday lookback; shared Sports reader.
+- [x] Rule tests, workflow validation and deployment instructions.
+- [ ] Owner deployment and actual GitHub diagnostic/news runs (requires owner account access).

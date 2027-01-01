@@ -225,6 +225,13 @@
       "when": 1798164629183,
       "tag": "0031_daily_archives_index",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798765080469,
+      "tag": "0032_shared_news_and_quota_evidence",
+      "breakpoints": true
     }
   ]
 }

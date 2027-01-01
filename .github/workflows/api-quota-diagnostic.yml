@@ -17,7 +17,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for workflow in historical-recovery.yml sports-intraday.yml daily-bars.yml weekly-archive.yml restore-historical.yml; do
+          for workflow in historical-recovery.yml sports-intraday.yml daily-bars.yml weekly-archive.yml restore-historical.yml sip-close.yml; do
             for status in in_progress queued waiting requested pending; do
               count=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?status=$status&per_page=1" --jq .total_count)
               if [ "$count" != "0" ]; then
@@ -26,12 +26,15 @@ jobs:
               fi
             done
           done
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
       - name: Bounded access and quota reset tests with private Drive report
         env:
           ALPACA_KEY: ${{ secrets.ALPACA_LIVE_KEY_ID }}
           ALPACA_SECRET: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
           SPORTS_KEY: ${{ secrets.THESPORTSDB_API_KEY }}
-          NEWS_KEY: ${{ secrets.NEWS_KEY || secrets.NEWS_API_KEY || secrets.NEWSAPI_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
           DRIVE_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
           DRIVE_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
@@ -74,6 +77,9 @@ jobs:
                   except Exception:
                       pass
               report["probes"].append(row)
+          eastern = datetime.datetime.now(__import__("zoneinfo").ZoneInfo("America/New_York"))
+          if eastern.weekday() < 5 and 9 <= eastern.hour < 17:
+              raise SystemExit("Diagnostic held during the protected market window; no probes performed.")
           required = ["DRIVE_ID","DRIVE_SECRET","DRIVE_REFRESH","DRIVE_FOLDER"]
           if not all(env.get(k) for k in required):
               raise SystemExit("Drive credentials unavailable; no probes performed.")
@@ -88,7 +94,7 @@ jobs:
           probe("alpaca_news","https://data.alpaca.markets/v1beta1/news?limit=1",ah,has_alpaca)
           probe("alpaca_market_data","https://data.alpaca.markets/v2/stocks/AAPL/bars?timeframe=1Day&feed=iex&limit=1&start=2026-12-21&end=2026-12-23",ah,has_alpaca)
           probe("thesportsdb","https://www.thesportsdb.com/api/v1/json/"+urllib.parse.quote(env.get("SPORTS_KEY",""),safe="")+"/eventsseason.php?id=4387&s=2025-2026",configured=bool(env.get("SPORTS_KEY")))
-          probe("newsapi","https://newsapi.org/v2/everything?q=Nike&pageSize=1",{"X-Api-Key":env.get("NEWS_KEY","")},bool(env.get("NEWS_KEY")))
+          probe("finnhub","https://finnhub.io/api/v1/news?category=general",{"X-Finnhub-Token":env.get("FINNHUB_API_KEY","")},bool(env.get("FINNHUB_API_KEY")))
           probe("google_drive","https://www.googleapis.com/drive/v3/about?fields=storageQuota",drive)
           contact = env.get("SEC_CONTACT_EMAIL","")
           probe("sec_edgar","https://data.sec.gov/submissions/CIK0000320193.json",{"User-Agent":"ASTR research "+contact,"Accept":"application/json"},bool(contact))
@@ -99,6 +105,9 @@ jobs:
           if env.get("SPORTS_KEY") and any(p.get("endpoint")=="thesportsdb" and p.get("http_status")!=200 for p in report["probes"]):
               probe("thesportsdb_v1_lookup","https://www.thesportsdb.com/api/v1/json/"+urllib.parse.quote(env["SPORTS_KEY"],safe="")+"/lookupteam.php?id=133604",{"User-Agent":"ASTR research"})
               probe("thesportsdb_v2","https://www.thesportsdb.com/api/v2/json/lookup/team/133604",{"X-API-KEY":env["SPORTS_KEY"],"User-Agent":"ASTR research"})
+          os.makedirs("/tmp/astr", exist_ok=True)
+          with open("/tmp/astr/quota-report.json", "w") as f:
+              json.dump(report, f)
           boundary = uuid.uuid4().hex
           metadata = {"name":"ASTR_API_quota_"+datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")+".json","parents":[env["DRIVE_FOLDER"]],"mimeType":"application/json"}
           payload = ("--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+json.dumps(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+json.dumps(report,indent=2)+"\r\n--"+boundary+"--\r\n").encode()
@@ -107,3 +116,8 @@ jobs:
               raise SystemExit("Private Drive report upload failed. No retry.")
           print("Diagnostic report saved in configured ASTR Drive folder. No credentials or quota values printed in public logs.")
           PY
+      - name: Append protected quota observations in ASTR
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: bun run scripts/quota-import.ts /tmp/astr/quota-report.json

@@ -24,7 +24,7 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
       ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
-      NEWS_KEY: ${{ secrets.NEWS_KEY || secrets.NEWS_API_KEY || secrets.NEWSAPI_KEY }}
+      FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
       GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
       GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
       GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
@@ -46,5 +46,5 @@ jobs:
         run: |
           test -f /tmp/astr/sports-manual/discovery.json || exit 1
           name="ASTR_sports_backtest_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}.zip"
-          (cd /tmp/astr/sports-manual && zip -q "/tmp/$name" *.json)
+          (cd /tmp/astr/sports-manual && zip -q "/tmp/$name" ./*.json)
           REPORT_NAME="$name" bun -e 'import {driveFromEnv} from "./src/market-data/drive-client"; const d=driveFromEnv(); const n=process.env.REPORT_NAME; if(!d||!n)throw Error("Drive report configuration missing"); await d.upload(n,"/tmp/"+n); console.log("Private report saved: "+n);'

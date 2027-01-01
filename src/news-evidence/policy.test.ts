@@ -1,0 +1,26 @@
+import { describe,it,expect } from 'vitest';
+import {budgetAllows,finnhubStatus,newsDue,normalizeArticle,quotaFromProbe,sourceGate,verifiedAlpaca} from './policy.js';
+const session={date:'2026-12-31',open:'09:30',close:'16:00'};
+const probe={endpoint:'alpaca_news',observed_at:'2026-12-31T12:00:00Z',http_status:200,quota_headers:{'x-ratelimit-limit':'200'}};
+const row={url:'https://example.org/article?utm_source=test',headline:'News',summary:'<b>Evidence</b>',created_at:'2026-12-31T18:00:00Z',updated_at:'2026-12-31T18:01:00Z',symbols:['NKE','NKE']};
+describe('Phase 3 evidence rules',()=>{
+ it('unknown limits never mean unlimited',()=>expect(quotaFromProbe({endpoint:'finnhub',http_status:200},probe.observed_at).request_limit).toBeNull());
+ it('Alpaca prices and news name the same shared bucket',()=>expect(quotaFromProbe({...probe,endpoint:'alpaca_market_data'},probe.observed_at).shared_bucket).toBe(quotaFromProbe(probe,probe.observed_at).shared_bucket));
+ it('a fresh observed Alpaca limit permits bounded news',()=>expect(verifiedAlpaca(quotaFromProbe(probe,probe.observed_at),new Date('2026-12-31T22:00:00Z'))).toBe(true));
+ it('unverified quota holds news',()=>expect(verifiedAlpaca(null,new Date())).toBe(false));
+ it('stale quota holds news',()=>expect(verifiedAlpaca(quotaFromProbe(probe,probe.observed_at),new Date('2027-02-01T22:00:00Z'))).toBe(false));
+ it('fails before 4:30 Eastern even with a saved session',()=>expect(newsDue(new Date('2026-12-31T21:29:00Z'),[session],session.date)).toBeNull());
+ it('runs after 4:30 only with successful reconciliation',()=>expect(newsDue(new Date('2026-12-31T21:30:00Z'),[session],session.date)).toBe(session.date));
+ it('failed reconciliation holds collection',()=>expect(newsDue(new Date('2026-12-31T22:00:00Z'),[session],null)).toBeNull());
+ it('holiday without an exchange session holds news',()=>expect(newsDue(new Date('2027-01-01T22:00:00Z'),[session],session.date)).toBeNull());
+ it('uses Eastern daylight saving correctly',()=>expect(newsDue(new Date('2026-07-01T20:29:00Z'),[{...session,date:'2026-07-01'}],'2026-07-01')).toBeNull());
+ it('early closes still wait for 4:30',()=>expect(newsDue(new Date('2026-12-24T19:00:00Z'),[{date:'2026-12-24',open:'09:30',close:'13:00'}],'2026-12-24')).toBeNull());
+ it('Saturday lookback uses the actual last trading session',()=>expect(newsDue(new Date('2027-01-02T12:00:00Z'),[session],session.date,true)).toBe(session.date));
+ it('Finnhub cannot activate just because a key is set',()=>expect(finnhubStatus(true)).toBe('inactive_pending_credential_and_quota_verification'));
+ it('missing Finnhub credential is explicit',()=>expect(finnhubStatus(false)).toBe('credential_not_configured'));
+ it('the request ceiling and reserved capacity stop collection',()=>{expect(budgetAllows(19,21)).toBe(true);expect(budgetAllows(20,200)).toBe(false);expect(budgetAllows(0,20)).toBe(false);});
+ it('same article across departments has one identity',()=>{expect(normalizeArticle(row)?.record_key).toBe(normalizeArticle({...row,url:'https://example.org/article'})?.record_key);expect(normalizeArticle(row)?.symbols).toEqual(['NKE']);});
+ it('revisions get new immutable keys but the same article identity',()=>{const a=normalizeArticle(row),b=normalizeArticle({...row,headline:'Revised news'});expect(a?.article_key).toBe(b?.article_key);expect(a?.record_key).not.toBe(b?.record_key);});
+ it('invalid publication dates are not invented',()=>expect(normalizeArticle({...row,created_at:'unknown'})).toBeNull());
+ it('new calendar sources require terms and dated coverage',()=>{expect(sourceGate(null,15,'2026-12-31')).toBe(false);expect(sourceGate('cited terms',null,'2026-12-31')).toBe(false);expect(sourceGate('cited terms',15,'2026-12-31')).toBe(true);});
+});

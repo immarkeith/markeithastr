@@ -1,0 +1,16 @@
+CREATE TABLE public.api_quota_observations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), provider text NOT NULL, credential_slot text NOT NULL, observed_at timestamptz NOT NULL, http_status integer, request_limit integer, reset_seconds integer, shared_bucket text, evidence jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX api_quota_observations_latest ON public.api_quota_observations(provider, credential_slot, observed_at DESC);
+CREATE TABLE public.shared_news_articles (record_key text PRIMARY KEY, article_key text NOT NULL, provider text NOT NULL, source_url text NOT NULL, title text NOT NULL, excerpt text NOT NULL DEFAULT '', symbols text[] NOT NULL DEFAULT '{}', published_at timestamptz NOT NULL, revised_at timestamptz, first_seen_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX shared_news_articles_published ON public.shared_news_articles(published_at,record_key);
+CREATE INDEX shared_news_articles_identity ON public.shared_news_articles(article_key,first_seen_at);
+CREATE TABLE public.shared_news_runs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), provider text NOT NULL, start_at timestamptz NOT NULL, end_at timestamptz NOT NULL, status text NOT NULL, requests integer NOT NULL DEFAULT 0, received integer NOT NULL DEFAULT 0, saved integer NOT NULL DEFAULT 0, failure_reason text, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX shared_news_runs_latest ON public.shared_news_runs(provider,end_at DESC,created_at DESC);
+REVOKE ALL ON public.api_quota_observations,public.shared_news_articles,public.shared_news_runs FROM anon,authenticated;
+GRANT SELECT,INSERT ON public.api_quota_observations,public.shared_news_articles,public.shared_news_runs TO service_role;
+ALTER TABLE public.api_quota_observations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.shared_news_articles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.shared_news_runs ENABLE ROW LEVEL SECURITY;
+CREATE FUNCTION public.news_evidence_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$ BEGIN RAISE EXCEPTION 'News and quota evidence is append-only'; END $$;
+CREATE TRIGGER quota_immutable BEFORE UPDATE OR DELETE ON public.api_quota_observations FOR EACH ROW EXECUTE FUNCTION public.news_evidence_immutable();
+CREATE TRIGGER news_immutable BEFORE UPDATE OR DELETE ON public.shared_news_articles FOR EACH ROW EXECUTE FUNCTION public.news_evidence_immutable();
+CREATE TRIGGER news_run_immutable BEFORE UPDATE OR DELETE ON public.shared_news_runs FOR EACH ROW EXECUTE FUNCTION public.news_evidence_immutable();

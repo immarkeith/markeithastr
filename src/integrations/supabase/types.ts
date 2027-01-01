@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_quota_observations: {
+        Row: {
+          created_at: string
+          credential_slot: string
+          evidence: NonNullable<Json>
+          http_status: number | null
+          id: string
+          observed_at: string
+          provider: string
+          request_limit: number | null
+          reset_seconds: number | null
+          shared_bucket: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credential_slot: string
+          evidence?: NonNullable<Json>
+          http_status?: number | null
+          id?: string
+          observed_at: string
+          provider: string
+          request_limit?: number | null
+          reset_seconds?: number | null
+          shared_bucket?: string | null
+        }
+        Update: {
+          created_at?: string
+          credential_slot?: string
+          evidence?: NonNullable<Json>
+          http_status?: number | null
+          id?: string
+          observed_at?: string
+          provider?: string
+          request_limit?: number | null
+          reset_seconds?: number | null
+          shared_bucket?: string | null
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           active_strategy_id: string | null
@@ -2976,6 +3016,86 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      shared_news_articles: {
+        Row: {
+          article_key: string
+          excerpt: string
+          first_seen_at: string
+          provider: string
+          published_at: string
+          record_key: string
+          revised_at: string | null
+          source_url: string
+          symbols: string[]
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          article_key: string
+          excerpt?: string
+          first_seen_at?: string
+          provider: string
+          published_at: string
+          record_key: string
+          revised_at?: string | null
+          source_url: string
+          symbols?: string[]
+          title: string
+        }
+        Update: {
+          article_key?: string
+          excerpt?: string
+          first_seen_at?: string
+          provider?: string
+          published_at?: string
+          record_key?: string
+          revised_at?: string | null
+          source_url?: string
+          symbols?: string[]
+          title?: string
+        }
+        Relationships: []
+      }
+      shared_news_runs: {
+        Row: {
+          created_at: string
+          end_at: string
+          failure_reason: string | null
+          id: string
+          provider: string
+          received: number
+          requests: number
+          saved: number
+          start_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_at: string
+          failure_reason?: string | null
+          id?: string
+          provider: string
+          received?: number
+          requests?: number
+          saved?: number
+          start_at: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          end_at?: string
+          failure_reason?: string | null
+          id?: string
+          provider?: string
+          received?: number
+          requests?: number
+          saved?: number
+          start_at?: string
+          status?: string
+        }
+        Relationships: []
       }
       sports_cleanup_audit: {
         Row: {

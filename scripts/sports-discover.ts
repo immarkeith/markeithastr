@@ -16,21 +16,15 @@ const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const sport = /\b(athlet(?:e|es|ic)|sports?|basketball|baseball|football|NBA|WNBA|MLB|NCAA|NFL|team|league|tournament|championship|playoffs|finals)\b/i;
 const link = /\b(sponsor(?:s|ed|ship)?|endorse(?:s|d|ment)?|sign(?:s|ed|ing)?|contract|partnership|partner(?:s|ed)?|deal|wear(?:s|ing)?|wore|footwear|sneakers?|jerseys?|equipment|apparel|rights|broadcast|owned by|subsidiary|parent company|acquir(?:e|es|ed|ing))\b/i;
 const material = /\b(earnings|revenue|sales|guidance|profit|loss|forecast|acquisition|merger|lawsuit|recall|restructur\w*|layoffs?|downgrade|upgrade|contract|partnership|endorsement|sponsor\w*|terminat\w*|split(?:s|ting)?|part(?:s|ed|ing)? ways|end(?:s|ed|ing)?|renew\w*|sign(?:s|ed|ing)?|launch\w*|rights)\b/i;
-const q = '(athlete OR sports OR basketball OR baseball OR football OR NBA OR WNBA OR MLB OR NCAA OR NFL) AND (endorsement OR sponsorship OR contract OR footwear OR apparel OR equipment OR partnership OR "wearing" OR "owned by" OR "broadcast rights" OR championship OR playoffs)';
-type Article = { provider: string; url: string; title: string; excerpt: string; published: string; revised: string | null; symbols: string[] };
+type Article = { provider: string; url: string; title: string; excerpt: string; published: string; revised: string | null; firstSeen: string | null; symbols: string[] };
 type Coverage = { provider: string; start: string; end: string; status: string; pages: number; received: number };
-const key = process.env["NEWS_KEY"];
+const key = process.env["FINNHUB_API_KEY"];
 const ak = process.env["ALPACA_LIVE_KEY_ID"], as = process.env["ALPACA_LIVE_SECRET_KEY"];
 const day = (s: string) => s.slice(0,10);
 const add = (d: string, n: number) => new Date(Date.parse(d+"T00:00:00Z")+n*86400000).toISOString().slice(0,10);
 const validUrl = (s: unknown): s is string => { try { return typeof s === "string" && new URL(s).protocol === "https:"; } catch { return false; } };
 const timestamp = (s: unknown): s is string => typeof s === "string" && Number.isFinite(Date.parse(s));
 function clean(s: unknown) { return typeof s === "string" ? s.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,1200) : ""; }
-async function request(url: URL, headers: Record<string,string>) {
-  const response = await fetch(url, {headers, signal: AbortSignal.timeout(25000)});
-  if (!response.ok) throw new Error("HTTP "+response.status);
-  return await response.json();
-}
 function article(provider: string, row: any, registry?: RelationshipRegister): Article | null {
   const published = provider === "alpaca" ? row.created_at : row.publishedAt;
   if (!timestamp(published) || !validUrl(row.url)) return null;
@@ -38,32 +32,22 @@ function article(provider: string, row: any, registry?: RelationshipRegister): A
   if (!title || (!sport.test(title+" "+excerpt)&&!/\b(owned by|subsidiary of|parent company)\b/i.test(title+" "+excerpt)&&!(registry&&material.test(title+" "+excerpt)&&(provider==="alpaca"&&Array.isArray(row.symbols)&&row.symbols.some((s:unknown)=>registry.profiles.some(p=>p.ticker===s))||lookupRelationships(registry,title+" "+excerpt,day(new Date(published).toISOString())).length>0)))) return null;
   return {provider,url:row.url,title,excerpt,published:new Date(published).toISOString(),
     revised:timestamp(row.updated_at)?new Date(row.updated_at).toISOString():null,
+    firstSeen:timestamp(row.first_seen_at)?new Date(row.first_seen_at).toISOString():null,
     symbols:Array.isArray(row.symbols)?row.symbols.filter((x: unknown): x is string=>typeof x==="string" && /^[A-Z][A-Z0-9.-]{0,9}$/.test(x)):[]};
 }
-async function collect(provider: "newsapi"|"alpaca", start: string, end: string, tickers: string[], rows: Article[], registry?: RelationshipRegister): Promise<Coverage> {
-  const c: Coverage = {provider,start,end,status:"complete_response",pages:0,received:0};
-  if (provider==="newsapi" ? !key : !ak || !as) { c.status="credential_not_configured"; return c; }
-  let token = "";
-  try {
-    // A bounded run explicitly reports truncation; never claim full archive coverage.
-    for(let page=1;page<=20;page++) {
-      const url = new URL(provider==="newsapi"?"https://newsapi.org/v2/everything":"https://data.alpaca.markets/v1beta1/news");
-      const headers: Record<string,string> = provider==="newsapi"?{"X-Api-Key":key!}:{"APCA-API-KEY-ID":ak!,"APCA-API-SECRET-KEY":as!};
-      if(provider==="newsapi") {
-        url.search = new URLSearchParams({q,from:start,to:end+"T23:59:59Z",language:"en",sortBy:"publishedAt",pageSize:"100",page:String(page)}).toString();
-      } else {
-        url.search = new URLSearchParams({symbols:tickers.join(","),start:start+"T00:00:00Z",end:end+"T23:59:59Z",sort:"asc",limit:"50",...(token?{page_token:token}:{})}).toString();
-      }
-      const body=await request(url,headers);
-      const items=provider==="newsapi"?body.articles:body.news;
-      if(!Array.isArray(items)) throw new Error("Invalid provider response");
-      c.pages++; c.received+=items.length;
-      for(const item of items){const a=article(provider,item,registry);if(a && day(a.published)>=start && day(a.published)<=end)rows.push(a);}
-      if(provider==="newsapi"){if(c.received>=Number(body.totalResults)||!items.length)return c;}
-      else {const next=body.next_page_token;if(!next)return c;if(next===token)throw new Error("Repeated page token");token=next;}
-    }
-    c.status="possibly_truncated_page_limit";
-  } catch(e) { c.status=e instanceof Error && /^HTTP \d+$/.test(e.message)?e.message:"request_failed"; }
+async function collect(provider: "finnhub"|"alpaca", start: string, end: string, tickers: string[], rows: Article[], registry?: RelationshipRegister): Promise<Coverage> {
+  const c: Coverage={provider,start,end,status:"shared_evidence_only",pages:0,received:0};
+  if(provider==="finnhub"){c.status=key?"inactive_pending_credential_and_quota_verification":"credential_not_configured";return c;}
+  // Discovery reads saved cross-department evidence, never makes another news request.
+  const { NewsStore }=await import("../src/news-evidence/store.js");
+  const db=(await import("../src/integrations/supabase/client.server.js")).supabaseAdmin;
+  const store=new NewsStore(db as unknown as import("@supabase/supabase-js").SupabaseClient);
+  const saved=await store.articles(start+"T00:00:00Z",end+"T23:59:59.999Z");
+  const latest=new Map<string,typeof saved[number]>();
+  for(const row of saved){const prior=latest.get(row.article_key);if(!prior||(row.revised_at??row.published_at)>(prior.revised_at??prior.published_at))latest.set(row.article_key,row);}
+  c.received=latest.size;c.pages=1;
+  for(const row of latest.values()){const a=article("alpaca",{url:row.source_url,created_at:row.published_at,updated_at:row.revised_at,headline:row.title,summary:row.excerpt,symbols:row.symbols,first_seen_at:row.first_seen_at},registry);if(a)rows.push(a);}
+  c.status=await store.complete(start+"T00:00:00.000Z",end+"T23:59:59.999Z")?"complete_response":"shared_coverage_not_confirmed";
   return c;
 }
 async function main(){
@@ -156,10 +140,10 @@ async function main(){
   const ranges=selectedRanges??[{start,end}];
   for(const range of ranges)for(let from=range.start;from<=range.end;){
     const next=add(from,27),to=next<range.end?next:range.end;
-    coverage.push(...await Promise.all([collect("newsapi",from,to,tickers,rows,registry),collect("alpaca",from,to,tickers,rows,registry)]));
+    coverage.push(...await Promise.all([collect("finnhub",from,to,tickers,rows,registry),collect("alpaca",from,to,tickers,rows,registry)]));
     from=add(to,1);
   }
-  const completedRanges=coverage.filter(x=>x.status==="complete_response"&&coverage.filter(y=>y.start===x.start&&y.end===x.end&&y.status!=="credential_not_configured").every(y=>y.status==="complete_response")).map(x=>({start:x.start,end:x.end}));
+  const completedRanges=coverage.filter(x=>x.status==="complete_response"&&coverage.filter(y=>y.start===x.start&&y.end===x.end&&y.status!=="credential_not_configured"&&y.status!=="inactive_pending_credential_and_quota_verification").every(y=>y.status==="complete_response")).map(x=>({start:x.start,end:x.end}));
   const unique=[...new Map(rows.map(a=>[hash(JSON.stringify(a)),a])).values()].sort((a,b)=>a.published.localeCompare(b.published));
   // Ask a second, generic ownership question about names the news itself supplies.
   // These results remain leads, not time-verified ownership facts.
@@ -168,23 +152,9 @@ async function main(){
   const names=[...new Set(unique.flatMap(a=>namesIn(a.title+" "+a.excerpt)))];
   const ownershipCoverage:{name:string;status:string}[]=[];
   for(const name of names.slice(0,20)){
-    if(!key){ownershipCoverage.push({name,status:"credential_not_configured"});continue;}
-    try{
-      const url=new URL("https://newsapi.org/v2/everything");
-      url.search=new URLSearchParams({q:'"'+name.replace(/["\\]/g,"")+'" AND ("owned by" OR "subsidiary of" OR "parent company" OR "acquired by")',from:add(start,-365),to:end+"T23:59:59Z",language:"en",sortBy:"relevancy",pageSize:"20"}).toString();
-      const body=await request(url,{"X-Api-Key":key});
-      if(!Array.isArray(body.articles))throw Error("Invalid ownership response");
-      const found:{ticker:string;url:string;published:string}[]=[];
-      for(const item of body.articles){
-        const txt=clean(item.title)+" "+clean(item.description);
-        if(!normal(txt).includes(normal(name))||!/\b(owned by|subsidiary of|parent company|acquired by)\b/i.test(txt)||!validUrl(item.url)||!timestamp(item.publishedAt))continue;
-        const published=new Date(item.publishedAt).toISOString();
-        if(day(published)>end)continue;
-        for(const ticker of issuerMatches(txt))found.push({ticker,url:item.url,published});
-      }
-      ownership.set(name,found);
-      ownershipCoverage.push({name,status:Number(body.totalResults)>20?"possibly_truncated":"response_received"});
-    }catch(e){ownershipCoverage.push({name,status:e instanceof Error&&/^HTTP \d+$/.test(e.message)?e.message:"request_failed"});}
+    const found:{ticker:string;url:string;published:string}[]=[];
+    for(const a of unique){const txt=a.title+" "+a.excerpt;if(!normal(txt).includes(normal(name))||!/\b(owned by|subsidiary of|parent company|acquired by)\b/i.test(txt))continue;for(const ticker of issuerMatches(txt))found.push({ticker,url:a.url,published:a.published});}
+    ownership.set(name,found);ownershipCoverage.push({name,status:"shared_evidence_only_not_full_ownership_coverage"});
   }
   if(names.length>20)ownershipCoverage.push({name:"additional discovered names",status:"not_searched_this_run"});
   const events:ReplayEvent[]=[], evidence:(DiscoveryEvidence & {eventSource:string;relationshipSource:string;verification?:ReturnType<typeof verifyDirectAnnouncement>|ReturnType<typeof verifyIndirectAnnouncement>})[]=[];
@@ -202,7 +172,7 @@ async function main(){
     const related=companyNews||link.test(text)||/\b(championship|playoffs|finals|opening day|tournament|season opener)\b/i.test(text);
     const available=a.revised!==null&&day(a.revised)===eventDate?eventDate:null;
     const eventKey="sports-news:"+hash(a.url+"|"+eventDate);
-    leads.push({source_url:a.url,provider:a.provider,title:a.title,excerpt:a.excerpt,published_at:a.published,revised_at:a.revised,possible_tickers:symbols,relationship_register_matches:JSON.parse(JSON.stringify(registryMatches)),possible_parent_sources:indirect.map(x=>({...x})),possible_commercial_link:related,company_news:companyNews,relationship_change_hint:/\b(terminat\w*|part(?:s|ed|ing)? ways|split(?:s|ting)?|end(?:s|ed|ing)?|renew\w*|sign(?:s|ed|ing)?)\b/i.test(text)&&/\b(contract|deal|endorsement|partnership|sponsor\w*)\b/i.test(text),ownership_clue:/\b(owned by|subsidiary|parent company|acquired by)\b/i.test(text),historical_snapshot_status:available?"provider_same_day_revision":"unverified",relationship_status:"unverified"});
+    leads.push({source_url:a.url,provider:a.provider,title:a.title,excerpt:a.excerpt,published_at:a.published,revised_at:a.revised,shared_first_seen_at:a.firstSeen,possible_tickers:symbols,relationship_register_matches:JSON.parse(JSON.stringify(registryMatches)),possible_parent_sources:indirect.map(x=>({...x})),possible_commercial_link:related,company_news:companyNews,relationship_change_hint:/\b(terminat\w*|part(?:s|ed|ing)? ways|split(?:s|ting)?|end(?:s|ed|ing)?|renew\w*|sign(?:s|ed|ing)?)\b/i.test(text)&&/\b(contract|deal|endorsement|partnership|sponsor\w*)\b/i.test(text),ownership_clue:/\b(owned by|subsidiary|parent company|acquired by)\b/i.test(text),historical_snapshot_status:available?"provider_same_day_revision":"unverified",relationship_status:"unverified"});
     const changeHint=/\b(terminat\w*|part(?:s|ed|ing)? ways|split(?:s|ting)?|end(?:s|ed|ing)?|renew\w*|sign(?:s|ed|ing)?)\b/i.test(text)&&/\b(contract|deal|endorsement|partnership|sponsor\w*)\b/i.test(text);
     if(changeHint)for(const match of registryMatches){
       // A matching headline is an observation for later corroboration, not an authoritative contract edit.
@@ -226,7 +196,7 @@ async function main(){
     }
   }
   const {candidates:_c,events:_e,...method}=base;
-  const manifest={config:{...method,key:(registry?"sports-homework:":"sports-blind:")+start+":"+end,startDate:start,endDate:end,events},evidence,sourceCoverage:[...(registry?[JSON.stringify({provider:"relationship_register",version:registry.version,profiles:registry.profiles.length,observations:registry.observations.length,tradeEligibility:"not_granted_by_register"})]:[]),...(auto?[JSON.stringify({provider:"astr_events_calendar",events:calendarEvents,ranges,reason:ranges.length?"event_windows":"no_active_or_uncovered_event_dates"})]:[]),...coverage.map(c=>JSON.stringify(c)),...ownershipCoverage.map(c=>JSON.stringify({provider:"newsapi_ownership",...c}))]};
+  const manifest={config:{...method,key:(registry?"sports-homework:":"sports-blind:")+start+":"+end,startDate:start,endDate:end,events},evidence,sourceCoverage:[...(registry?[JSON.stringify({provider:"relationship_register",version:registry.version,profiles:registry.profiles.length,observations:registry.observations.length,tradeEligibility:"not_granted_by_register"})]:[]),...(auto?[JSON.stringify({provider:"astr_events_calendar",events:calendarEvents,ranges,reason:ranges.length?"event_windows":"no_active_or_uncovered_event_dates"})]:[]),...coverage.map(c=>JSON.stringify(c)),...ownershipCoverage.map(c=>JSON.stringify({provider:"shared_news_ownership",...c}))]};
   await mkdir(out,{recursive:true});
   await writeFile(join(out,"evidence.json"),JSON.stringify(manifest,null,2));
   await writeFile(join(out,"discovery.json"),JSON.stringify({start,end,calendarEvents,ranges,coverage,ownershipCoverage,relationshipRegister:registry?{version:registry.version,profiles:registry.profiles.length,observations:registry.observations.length}:null,relationshipChanges,stockCoverage:tickers.map(ticker=>({ticker,newsLeads:leads.filter(l=>Array.isArray(l["possible_tickers"])&&l["possible_tickers"].includes(ticker)).length,candidates:evidence.filter(e=>e.candidate.ticker===ticker).length})),leads,limitations:["Provider tags and text matches are unverified leads, not verified athlete/brand/parent links.","No historical article revision is assumed available from publication alone.","No full archive coverage is implied by an empty result."]},null,2));
@@ -244,7 +214,7 @@ async function main(){
       if(!await store.get("sourceEvidence",id))pending.push({category:"sourceEvidence",key:id,payload:{...payload,first_seen_at:new Date().toISOString()}});
     }
     const runKey="sports-auto-run:"+new Date().toISOString()+":"+hash(start+end);
-    pending.push({category:"sourceRuns",key:runKey,payload:{start,end,automatic:auto,calendar_driven:auto,calendar_events:calendarEvents,completed_ranges:completedRanges,coverage_complete:coverage.filter(c=>c.status!=="credential_not_configured").length>0&&coverage.filter(c=>c.status!=="credential_not_configured").every(c=>c.status==="complete_response"),coverage:coverage.map(c=>({...c})),leads:leads.length,candidates:evidence.length}});
+    pending.push({category:"sourceRuns",key:runKey,payload:{start,end,automatic:auto,calendar_driven:auto,calendar_events:calendarEvents,completed_ranges:completedRanges,coverage_complete:coverage.filter(c=>c.status!=="credential_not_configured"&&c.status!=="inactive_pending_credential_and_quota_verification").length>0&&coverage.filter(c=>c.status!=="credential_not_configured"&&c.status!=="inactive_pending_credential_and_quota_verification").every(c=>c.status==="complete_response"),coverage:coverage.map(c=>({...c})),leads:leads.length,candidates:evidence.length}});
     await store.appendBatch(pending,budget);
   }
   console.log(JSON.stringify({start,end,calendarEvents:calendarEvents.length,ranges,coverage,leads:leads.length,candidates:evidence.length,relationshipRegisterProfiles:registry?.profiles.length??0,relationshipRegisterMatches:leads.filter(l=>Array.isArray(l["relationship_register_matches"])&&l["relationship_register_matches"].length>0).length,verifiedCandidates:evidence.filter(x=>x.candidate.parentEvidenceStatus==="verified"&&x.candidate.exposureEvidenceStatus==="verified").length},null,2));
