@@ -3,13 +3,20 @@ import type { Article, Quota } from './policy.js';
 export class NewsStore {
   constructor(private db:SupabaseClient){}
   async headroom(bytes:number){const r=await this.db.rpc('sports_storage_report');const used=Number(r.data?.database_bytes);if(r.error||!Number.isFinite(used)||used+bytes>=430000000)throw Error('News storage held: free-tier headroom unavailable');}
-  async quota():Promise<Quota|null>{const r=await this.db.from('api_quota_observations').select('*').eq('provider','alpaca_news').eq('credential_slot','ALPACA_LIVE').order('observed_at',{ascending:false}).limit(1);if(r.error)throw Error('Quota inventory unavailable');return r.data?.[0]??null;}
+  async quota(provider='alpaca_news',slot='ALPACA_LIVE'):Promise<Quota|null>{const r=await this.db.from('api_quota_observations').select('*').eq('provider',provider).eq('credential_slot',slot).order('observed_at',{ascending:false}).limit(1);if(r.error)throw Error('Quota inventory unavailable');return r.data?.[0]??null;}
   async saveQuotas(rows:Quota[]){await this.headroom(rows.length*2048);const r=await this.db.from('api_quota_observations').insert(rows);if(r.error)throw Error('Quota inventory save failed');}
-  async saveArticles(rows:Article[]):Promise<number>{let saved=0;for(const row of rows){const existing=await this.db.from('shared_news_articles').select('record_key').eq('record_key',row.record_key).maybeSingle();if(existing.error)throw Error('Shared news read failed');if(existing.data)continue;await this.headroom(4096);const r=await this.db.from('shared_news_articles').insert(row);if(r.error&&r.error.code!=='23505')throw Error('Shared news save failed');if(!r.error)saved++;}return saved;}
+  /** Inserts only revisions not already saved; existing rows, and their first-seen time, are never touched. */
+  async saveArticles(rows:Article[]):Promise<number>{
+    const unique=[...new Map(rows.map(r=>[r.record_key,r])).values()];let saved=0;
+    for(let i=0;i<unique.length;i+=200){const chunk=unique.slice(i,i+200);await this.headroom(chunk.length*4096);
+      const r=await this.db.from('shared_news_articles').upsert(chunk,{onConflict:'record_key',ignoreDuplicates:true}).select('record_key');
+      if(r.error)throw Error('Shared news save failed');saved+=r.data?.length??0;}
+    return saved;
+  }
   async articles(start:string,end:string):Promise<(Article & {first_seen_at:string})[]>{const out:(Article & {first_seen_at:string})[]=[];let cursor='';for(;;){let q=this.db.from('shared_news_articles').select('*').gte('published_at',start).lte('published_at',end).order('record_key').limit(500);if(cursor)q=q.gt('record_key',cursor);const r=await q;if(r.error)throw Error('Shared news evidence unavailable');if(!r.data?.length)break;out.push(...r.data);cursor=r.data.at(-1).record_key;}return out;}
-  async complete(start:string,end:string):Promise<boolean>{
+  async complete(start:string,end:string,provider='alpaca',statuses=['complete_response']):Promise<boolean>{
     let through=Date.parse(start)-1,cursor='';const ranges:[number,number][]=[];
-    for(;;){let q=this.db.from('shared_news_runs').select('id,start_at,end_at').eq('provider','alpaca').eq('status','complete_response').lte('start_at',end).gte('end_at',start).order('id').limit(500);if(cursor)q=q.gt('id',cursor);const r=await q;if(r.error)throw Error('News run history unavailable');
+    for(;;){let q=this.db.from('shared_news_runs').select('id,start_at,end_at').eq('provider',provider).in('status',statuses).lte('start_at',end).gte('end_at',start).order('id').limit(500);if(cursor)q=q.gt('id',cursor);const r=await q;if(r.error)throw Error('News run history unavailable');
       // Collect just the interval metadata, not article content; pagination handles the API row cap.
       for(const row of r.data??[])ranges.push([Date.parse(row.start_at),Date.parse(row.end_at)]);
       const last=r.data?.at(-1);if(!last)break;cursor=last.id;

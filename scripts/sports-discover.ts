@@ -18,7 +18,6 @@ const link = /\b(sponsor(?:s|ed|ship)?|endorse(?:s|d|ment)?|sign(?:s|ed|ing)?|co
 const material = /\b(earnings|revenue|sales|guidance|profit|loss|forecast|acquisition|merger|lawsuit|recall|restructur\w*|layoffs?|downgrade|upgrade|contract|partnership|endorsement|sponsor\w*|terminat\w*|split(?:s|ting)?|part(?:s|ed|ing)? ways|end(?:s|ed|ing)?|renew\w*|sign(?:s|ed|ing)?|launch\w*|rights)\b/i;
 type Article = { provider: string; url: string; title: string; excerpt: string; published: string; revised: string | null; firstSeen: string | null; symbols: string[] };
 type Coverage = { provider: string; start: string; end: string; status: string; pages: number; received: number };
-const key = process.env["FINNHUB_API_KEY"];
 const ak = process.env["ALPACA_LIVE_KEY_ID"], as = process.env["ALPACA_LIVE_SECRET_KEY"];
 const day = (s: string) => s.slice(0,10);
 const add = (d: string, n: number) => new Date(Date.parse(d+"T00:00:00Z")+n*86400000).toISOString().slice(0,10);
@@ -26,10 +25,10 @@ const validUrl = (s: unknown): s is string => { try { return typeof s === "strin
 const timestamp = (s: unknown): s is string => typeof s === "string" && Number.isFinite(Date.parse(s));
 function clean(s: unknown) { return typeof s === "string" ? s.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,1200) : ""; }
 function article(provider: string, row: any, registry?: RelationshipRegister): Article | null {
-  const published = provider === "alpaca" ? row.created_at : row.publishedAt;
+  const published = row.created_at;
   if (!timestamp(published) || !validUrl(row.url)) return null;
   const title = clean(row.headline ?? row.title), excerpt = clean(row.summary ?? row.description);
-  if (!title || (!sport.test(title+" "+excerpt)&&!/\b(owned by|subsidiary of|parent company)\b/i.test(title+" "+excerpt)&&!(registry&&material.test(title+" "+excerpt)&&(provider==="alpaca"&&Array.isArray(row.symbols)&&row.symbols.some((s:unknown)=>registry.profiles.some(p=>p.ticker===s))||lookupRelationships(registry,title+" "+excerpt,day(new Date(published).toISOString())).length>0)))) return null;
+  if (!title || (!sport.test(title+" "+excerpt)&&!/\b(owned by|subsidiary of|parent company)\b/i.test(title+" "+excerpt)&&!(registry&&material.test(title+" "+excerpt)&&(Array.isArray(row.symbols)&&row.symbols.some((s:unknown)=>registry.profiles.some(p=>p.ticker===s))||lookupRelationships(registry,title+" "+excerpt,day(new Date(published).toISOString())).length>0)))) return null;
   return {provider,url:row.url,title,excerpt,published:new Date(published).toISOString(),
     revised:timestamp(row.updated_at)?new Date(row.updated_at).toISOString():null,
     firstSeen:timestamp(row.first_seen_at)?new Date(row.first_seen_at).toISOString():null,
@@ -37,16 +36,17 @@ function article(provider: string, row: any, registry?: RelationshipRegister): A
 }
 async function collect(provider: "finnhub"|"alpaca", start: string, end: string, tickers: string[], rows: Article[], registry?: RelationshipRegister): Promise<Coverage> {
   const c: Coverage={provider,start,end,status:"shared_evidence_only",pages:0,received:0};
-  if(provider==="finnhub"){c.status=key?"inactive_pending_credential_and_quota_verification":"credential_not_configured";return c;}
   // Discovery reads saved cross-department evidence, never makes another news request.
   const { NewsStore }=await import("../src/news-evidence/store.js");
   const db=(await import("../src/integrations/supabase/client.server.js")).supabaseAdmin;
   const store=new NewsStore(db as unknown as import("@supabase/supabase-js").SupabaseClient);
-  const saved=await store.articles(start+"T00:00:00Z",end+"T23:59:59.999Z");
+  const saved=(await store.articles(start+"T00:00:00Z",end+"T23:59:59.999Z")).filter(r=>r.provider===provider);
   const latest=new Map<string,typeof saved[number]>();
-  for(const row of saved){const prior=latest.get(row.article_key);if(!prior||(row.revised_at??row.published_at)>(prior.revised_at??prior.published_at))latest.set(row.article_key,row);}
+  for(const row of saved){const prior=latest.get(row.article_key);if(!prior||(row.revised_at??row.published_at)+row.first_seen_at>(prior.revised_at??prior.published_at)+prior.first_seen_at)latest.set(row.article_key,row);}
   c.received=latest.size;c.pages=1;
-  for(const row of latest.values()){const a=article("alpaca",{url:row.source_url,created_at:row.published_at,updated_at:row.revised_at,headline:row.title,summary:row.excerpt,symbols:row.symbols,first_seen_at:row.first_seen_at},registry);if(a)rows.push(a);}
+  for(const row of latest.values()){const a=article(provider,{url:row.source_url,created_at:row.published_at,updated_at:row.revised_at,headline:row.title,summary:row.excerpt,symbols:row.symbols,first_seen_at:row.first_seen_at},registry);if(a)rows.push(a);}
+  // Finnhub follows the fixed department lists and keeps the newest articles, so it adds leads but never proves a date range is complete.
+  if(provider==="finnhub"){c.status="supplemental_evidence";return c;}
   c.status=await store.complete(start+"T00:00:00.000Z",end+"T23:59:59.999Z")?"complete_response":"shared_coverage_not_confirmed";
   return c;
 }
@@ -143,7 +143,7 @@ async function main(){
     coverage.push(...await Promise.all([collect("finnhub",from,to,tickers,rows,registry),collect("alpaca",from,to,tickers,rows,registry)]));
     from=add(to,1);
   }
-  const completedRanges=coverage.filter(x=>x.status==="complete_response"&&coverage.filter(y=>y.start===x.start&&y.end===x.end&&y.status!=="credential_not_configured"&&y.status!=="inactive_pending_credential_and_quota_verification").every(y=>y.status==="complete_response")).map(x=>({start:x.start,end:x.end}));
+  const completedRanges=coverage.filter(x=>x.status==="complete_response"&&coverage.filter(y=>y.start===x.start&&y.end===x.end&&y.provider!=="finnhub").every(y=>y.status==="complete_response")).map(x=>({start:x.start,end:x.end}));
   const unique=[...new Map(rows.map(a=>[hash(JSON.stringify(a)),a])).values()].sort((a,b)=>a.published.localeCompare(b.published));
   // Ask a second, generic ownership question about names the news itself supplies.
   // These results remain leads, not time-verified ownership facts.

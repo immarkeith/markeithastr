@@ -99,7 +99,7 @@ jobs:
     needs: [audit, backup]
     if: ${{ success() && needs.audit.outputs.run == 'true' && inputs.mode != 'access-test' && inputs.mode != 'dry-run' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     concurrency: { group: shared-news, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4

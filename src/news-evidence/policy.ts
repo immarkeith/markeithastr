@@ -11,8 +11,18 @@ export function quotaFromProbe(p: { endpoint: string; observed_at?: string; http
   const n = Number(headers['x-ratelimit-limit']);
   return { provider, credential_slot: provider.startsWith('alpaca') ? 'ALPACA_LIVE' : provider === 'finnhub' ? 'FINNHUB_API_KEY' : provider.toUpperCase(), observed_at: p.observed_at ?? observed, http_status: p.http_status ?? null, request_limit: Number.isSafeInteger(n)&&n>0?n:null, reset_seconds: null, shared_bucket: provider.startsWith('alpaca')?'alpaca_live':null, evidence:{headers, reset_status:'unknown_without_repeated_probe'} };
 }
-export function verifiedAlpaca(q: Quota | null, now: Date): boolean {
-  return !!q && q.provider==='alpaca_news' && q.credential_slot==='ALPACA_LIVE' && q.http_status===200 && q.request_limit!==null && q.request_limit>20 && now.getTime()>=Date.parse(q.observed_at) && now.getTime()-Date.parse(q.observed_at)<30*86400000;
+function verifiedQuota(q: Quota | null, now: Date, provider: string, slot: string, floor: number): boolean {
+  return !!q && q.provider===provider && q.credential_slot===slot && q.http_status===200 && q.request_limit!==null && q.request_limit>floor && now.getTime()>=Date.parse(q.observed_at) && now.getTime()-Date.parse(q.observed_at)<30*86400000;
+}
+export function verifiedAlpaca(q: Quota | null, now: Date): boolean { return verifiedQuota(q,now,'alpaca_news','ALPACA_LIVE',20); }
+export function verifiedFinnhub(q: Quota | null, now: Date): boolean { return verifiedQuota(q,now,'finnhub','FINNHUB_API_KEY',0); }
+/** Wait between Finnhub requests: 90% of the observed limit, and never faster than the published free plan (60 a minute). */
+export function finnhubPauseMs(limit: number): number { return Math.ceil(60000/(Math.min(limit,60)*0.9)); }
+/** One slice per UTC day, so a busy day cannot use up the whole range and finished days are not pulled again. The last slice ends now, never later. */
+export function newsDays(startDate: string, now: Date): { start: string; end: string }[] {
+  const out: { start: string; end: string }[] = [];
+  for (let t=Date.parse(startDate+'T00:00:00.000Z'); t<=now.getTime(); t+=86400000) out.push({ start: new Date(t).toISOString(), end: new Date(Math.min(t+86399999,now.getTime())).toISOString() });
+  return out;
 }
 export function newsDue(now: Date, sessions: MarketSession[], reconciled: string | null, saturday=false): string | null {
   if (saturday) {
@@ -26,7 +36,7 @@ export function normalizeArticle(row: Record<string,unknown>, provider='alpaca')
   const url=row['url'], published=row['created_at'], revised=row['updated_at'];
   const clean=(v:unknown,n:number)=>typeof v==='string'?v.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,n):'';
   if(typeof url!=='string'||typeof published!=='string'||!Number.isFinite(Date.parse(published)))return null;
-  let canonical: URL; try{canonical=new URL(url);if(canonical.protocol!=='https:'||canonical.username||canonical.password)return null;}catch{return null;}
+  let canonical: URL; try{canonical=new URL(url.replace(/^http:/,'https:'));if(canonical.protocol!=='https:'||canonical.username||canonical.password)return null;}catch{return null;}
   canonical.hash=''; for(const k of [...canonical.searchParams.keys()])if(k.startsWith('utm_'))canonical.searchParams.delete(k);
   const title=clean(row['headline'],500), excerpt=clean(row['summary'],1200); if(!title)return null;
   const symbols=[...new Set(Array.isArray(row['symbols'])?row['symbols'].filter((s):s is string=>typeof s==='string'&&/^[A-Z][A-Z0-9.-]{0,9}$/.test(s)):[])].sort();
@@ -34,6 +44,7 @@ export function normalizeArticle(row: Record<string,unknown>, provider='alpaca')
   const article_key=digest(canonical.toString());
   return {article_key,record_key:digest(JSON.stringify([article_key,provider,title,excerpt,symbols,published_at,revised_at])),provider,source_url:canonical.toString(),title,excerpt,symbols,published_at,revised_at};
 }
-export function budgetAllows(requests:number, remaining:number|null):boolean{return requests<20&&(remaining===null||remaining>20);}
-export function finnhubStatus(keySet:boolean):string{return keySet?'inactive_pending_credential_and_quota_verification':'credential_not_configured';}
+/** December 15, 2026 had 1,987 articles (40 requests), the busiest day measured. */
+export const NEWS_REQUESTS_PER_DAY = 80;
+export function budgetAllows(requests:number, remaining:number|null):boolean{return requests<NEWS_REQUESTS_PER_DAY&&(remaining===null||remaining>20);}
 export function sourceGate(terms:string|null, cap:number|null, effective:string|null):boolean{return !!terms&&cap!==null&&cap>0&&!!effective&&Number.isFinite(Date.parse(effective));}

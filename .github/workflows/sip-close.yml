@@ -66,7 +66,7 @@ jobs:
     needs: close
     if: ${{ always() && needs.close.outputs.reconciled == 'success' && needs.close.result != 'cancelled' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     concurrency: { group: shared-news, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4

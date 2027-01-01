@@ -245,3 +245,8 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [x] Rule tests, workflow validation and deployment instructions.
 - [x] Finished one-time Sports backtest workflow is manual-start only, so editing its file cannot re-run the December 7-27 study.
 - [ ] Owner deployment and actual GitHub diagnostic/news runs (requires owner account access).
+- [x] Finnhub active after Alpaca News; news collected day by day so busy days and the Saturday lookback are not cut off.
+- [ ] Confirm the first Saturday lookback (January 2, 2027) and the first weekday news run (January 4, 2027) in GitHub, including Finnhub's first articles.
+
+### Phase 4: Research Researcher (planning January 1, 2027; not started)
+Owner design: `docs/RESEARCH_RESEARCHER.md`. Waits on the owner's approval of the plan and the news-timing answer (after close only, or all day).

@@ -1,28 +1,69 @@
 import { appendFile } from 'node:fs/promises';
 import { NewsStore } from '../src/news-evidence/store.js';
-import { finnhubStatus, newsDue, verifiedAlpaca } from '../src/news-evidence/policy.js';
+import { finnhubPauseMs, newsDays, newsDue, verifiedAlpaca, verifiedFinnhub } from '../src/news-evidence/policy.js';
 import { collectNews } from '../src/news-evidence/collect.js';
+import { collectFinnhub } from '../src/news-evidence/finnhub.js';
 import { easternDate, easternDateTimeToUtc, addUtcDays } from '../src/market-data/calendar.js';
 import { AlpacaMarketDataClient } from '../src/market-data/alpaca.js';
 import { readSummary } from '../src/market-data/sip-market.js';
 import { openSipFiles } from '../src/market-data/sip-files.js';
+import { automaticGroups } from './retention-screen.js';
 import type { SupabaseClient } from '@supabase/supabase-js';
-async function main(){
-  const now=new Date(), today=easternDate(now), saturday=process.argv.includes('--saturday');
-  if(!saturday && now<easternDateTimeToUtc(today,'16:30')){console.log('News held until after 4:30 PM Eastern.');return;}
-  const db=(await import('../src/integrations/supabase/client.server.js')).supabaseAdmin as unknown as SupabaseClient,store=new NewsStore(db);
-  const key=process.env['ALPACA_LIVE_KEY_ID'],secret=process.env['ALPACA_LIVE_SECRET_KEY'];if(!key||!secret)throw Error('Alpaca News credentials not configured');
-  // Calendar precedes news; never infer holidays from weekdays. No news provider calls before all gates pass.
-  const client=new AlpacaMarketDataClient({keyId:key,secretKey:secret});const sessions=await client.getCalendar(addUtcDays(today,-10),today);
-  const date=saturday?sessions.at(-1)?.date:today;const files=await openSipFiles(db,{create:false});const reconciled=date&&await readSummary(files,date)?date:null;
-  const due=newsDue(now,sessions,reconciled,saturday);if(!due||!reconciled){console.log('News held: successful reconciled session required, after 4:30 PM Eastern (or Saturday lookback).');return;}
-  const start=addUtcDays(due,saturday?-7:-1)+'T00:00:00.000Z',end=due+'T23:59:59.999Z';
-  if(await store.complete(start,end)){console.log('Shared news already collected and verified for this range.');return;}
-  if(!verifiedAlpaca(await store.quota(),now))throw Error('Alpaca News held: run the private API quota diagnostic first');
-  const result=await collectNews(start,end,{'APCA-API-KEY-ID':key,'APCA-API-SECRET-KEY':secret},rows=>store.saveArticles(rows));
-  await store.run({provider:'alpaca',start_at:start,end_at:end,...result});
-  const summary=`### Shared news evidence\nAlpaca: ${result.status}; requests ${result.requests}; articles received ${result.received}; new revisions ${result.saved}.${result.failure_reason ? ` Reason: ${result.failure_reason}.` : ''}\nFinnhub: ${finnhubStatus(!!process.env['FINNHUB_API_KEY'])}.\nAll seven departments use the same saved evidence; no trading rules changed.\n`;
-  console.log(summary);if(process.env['GITHUB_STEP_SUMMARY'])await appendFile(process.env['GITHUB_STEP_SUMMARY'],summary);
-  if(result.status!=='complete_response')process.exitCode=1;
+
+const lines: string[] = [];
+/** Alpaca first: every article, one UTC day at a time; finished days are not pulled again. */
+async function alpaca(store: NewsStore, start: string, needed: string, now: Date, headers: Record<string, string>): Promise<boolean> {
+  if (!verifiedAlpaca(await store.quota(), now)) { lines.push('Alpaca News: held, run the private API quota diagnostic first.'); return false; }
+  let ok = true;
+  for (const day of newsDays(start, now)) {
+    if (day.start > needed || await store.complete(day.start, day.end < needed ? day.end : needed)) continue;
+    const result = await collectNews(day.start, day.end, headers, (rows) => store.saveArticles(rows), fetch, 500);
+    await store.run({ provider: 'alpaca', start_at: day.start, end_at: day.end, ...result });
+    lines.push(`Alpaca ${day.start.slice(0, 10)}: ${result.status}; requests ${result.requests}; articles received ${result.received}; new ${result.saved}.${result.failure_reason ? ` Note: ${result.failure_reason}.` : ''}`);
+    if (result.status !== 'complete_response') ok = false;
+    if (result.status === 'http_error' || result.status === 'failed') break;
+  }
+  if (ok && !lines.length) lines.push('Alpaca News: already collected for this range.');
+  return ok;
 }
-main().catch(()=>{console.error('::error::Shared news failed or was held by an evidence gate; prices are unaffected.');process.exitCode=1;});
+/** Finnhub second: general news plus the fixed Sports, BYOB and Consumer & Entertainment lists, on its own separate limit. */
+async function finnhub(store: NewsStore, start: string, needed: string, now: Date): Promise<boolean> {
+  const key = process.env['FINNHUB_API_KEY'];
+  if (!key) { lines.push('Finnhub: FINNHUB_API_KEY is not configured.'); return false; }
+  const quota = await store.quota('finnhub', 'FINNHUB_API_KEY');
+  if (!verifiedFinnhub(quota, now)) { lines.push('Finnhub: held, run the private API quota diagnostic first.'); return false; }
+  const from = start + 'T00:00:00.000Z', end = now.toISOString();
+  if (await store.complete(from, needed, 'finnhub', ['complete_response', 'newest_only'])) { lines.push('Finnhub: already collected for this range.'); return true; }
+  const groups = await automaticGroups(easternDate(now));
+  const tickers = [...new Set([...(groups.sports ?? []), ...(groups.byob ?? []), ...(groups['consumer-entertainment'] ?? [])])];
+  const { companies, trimmed, noAccess, ...result } = await collectFinnhub({ start: from, end, tickers, key, pauseMs: finnhubPauseMs(quota!.request_limit!), saved: () => store.articles(from, end), save: (rows) => store.saveArticles(rows) });
+  await store.run({ provider: 'finnhub', start_at: from, end_at: end, ...result });
+  lines.push(`Finnhub: ${result.status}; companies ${companies} of ${tickers.length}; articles received ${result.received}; new ${result.saved}; older ones left out ${trimmed}.${noAccess.length ? ` Not on the free plan: ${noAccess.join(', ')}.` : ''}${result.failure_reason ? ` Reason: ${result.failure_reason}.` : ''}`);
+  return result.status === 'complete_response' || result.status === 'newest_only';
+}
+async function main() {
+  const now = new Date(), today = easternDate(now), saturday = process.argv.includes('--saturday');
+  if (!saturday && now < easternDateTimeToUtc(today, '16:30')) { console.log('News held until after 4:30 PM Eastern.'); return; }
+  const db = (await import('../src/integrations/supabase/client.server.js')).supabaseAdmin as unknown as SupabaseClient, store = new NewsStore(db);
+  const key = process.env['ALPACA_LIVE_KEY_ID'], secret = process.env['ALPACA_LIVE_SECRET_KEY'];
+  if (!key || !secret) throw Error('Alpaca News credentials not configured');
+  // Calendar precedes news; never infer holidays from weekdays. No news provider calls before all gates pass.
+  const sessions = await new AlpacaMarketDataClient({ keyId: key, secretKey: secret }).getCalendar(addUtcDays(today, -10), today);
+  const date = saturday ? sessions.at(-1)?.date : today;
+  const reconciled = date && await readSummary(await openSipFiles(db, { create: false }), date) ? date : null;
+  const due = newsDue(now, sessions, reconciled, saturday);
+  if (!due) { console.log('News held: successful reconciled session required, after 4:30 PM Eastern (or Saturday lookback).'); return; }
+  // Weekdays go back to the previous session, so evenings, weekends and holidays leave no hole.
+  const start = saturday ? addUtcDays(today, -7) : sessions.filter((s) => s.date < due).at(-1)?.date ?? addUtcDays(due, -1);
+  const needed = (saturday ? now : easternDateTimeToUtc(due, '16:30')).toISOString();
+  let ok = true;
+  for (const [name, collect] of [['Alpaca News', () => alpaca(store, start, needed, now, { 'APCA-API-KEY-ID': key, 'APCA-API-SECRET-KEY': secret })], ['Finnhub', () => finnhub(store, start, needed, now)]] as const) {
+    // One provider failing never stops the other.
+    try { if (!await collect()) ok = false; } catch { ok = false; lines.push(`${name}: failed or was held by an evidence or storage check.`); }
+  }
+  const summary = `### Shared news evidence\n${lines.map((l) => `- ${l}`).join('\n')}\n\nAll seven departments use the same saved evidence; no trading rules changed.\n`;
+  console.log(summary);
+  if (process.env['GITHUB_STEP_SUMMARY']) await appendFile(process.env['GITHUB_STEP_SUMMARY'], summary);
+  if (!ok) { console.error('::error::Shared news is unfinished; see the summary. Prices are unaffected.'); process.exitCode = 1; }
+}
+main().catch(() => { console.error('::error::Shared news failed or was held by an evidence gate; prices are unaffected.'); process.exitCode = 1; });
