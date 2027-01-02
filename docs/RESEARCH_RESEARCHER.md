@@ -1,7 +1,8 @@
 # Research Researcher
 
 **Owner direction: December 31, 2026**  
-**Status: Design approved by owner; implementation and operational verification pending.**  
+**Status: Step 1 central quota enforcement built January 2, 2027; remaining implementation and operational verification pending.**
+
 Related: [Master Master Blueprint](ASTR_MASTER_MASTER_BLUEPRINT.md), [Researcher Google](RESEARCHER_GOOGLE.md), [Phase 3 build task #7](https://github.com/immarkeith/markeithastr/issues/7).
 
 ## 1. Role
@@ -74,8 +75,11 @@ These are the three logical data sets the owner wants; physical partitioning or 
 
 ## 7. Implementation and acceptance checklist
 
+**Step 1 built January 2, 2027:** `src/news-evidence/limit-keeper.ts` is the shared request gate for Alpaca News and Finnhub. It uses the protected quota record (observed or cited published), does not expire observations automatically, reserves Alpaca capacity for prices, enforces each worker's request ceiling and spacing, and honors `Retry-After`. The Saturday Alpaca ceiling is 80 requests per UTC day, not 80 across the whole lookback. Owner-account job verification remains open.
+
 - [ ] Inventory existing adapters, workers, protected quotas, API credential availability, and archive indexes without exposing secrets.
-- [ ] Add central quota enforcement, a resumable ranked queue, source deduplication, incremental checkpoints and shared evidence.
+- [x] Add central quota enforcement with observed or cited published limits, reserved capacity, request ceilings and Retry-After (`src/news-evidence/limit-keeper.ts`).
+- [ ] Add a resumable ranked queue, source deduplication, incremental checkpoints and shared evidence.
 - [ ] Prove concurrent Alpaca price/news collection respects the shared cap and current market collection is not interrupted.
 - [ ] Verify provider refresh rates, coverage, ranking, and handling of newly observed limits with bounded dry-run requests.
 - [ ] Verify Saturday all-department relevance review, archive integrity and safe deletion rules in dry run.

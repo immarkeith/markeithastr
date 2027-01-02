@@ -1,6 +1,7 @@
 import { appendFile } from 'node:fs/promises';
 import { NewsStore } from '../src/news-evidence/store.js';
-import { finnhubPauseMs, newsDays, newsDue, verifiedAlpaca, verifiedFinnhub } from '../src/news-evidence/policy.js';
+import { NEWS_REQUESTS_PER_DAY, finnhubPauseMs, newsDays, newsDue, verifiedAlpaca, verifiedFinnhub } from '../src/news-evidence/policy.js';
+import { LimitKeeper } from '../src/news-evidence/limit-keeper.js';
 import { collectNews } from '../src/news-evidence/collect.js';
 import { collectFinnhub } from '../src/news-evidence/finnhub.js';
 import { easternDate, easternDateTimeToUtc, addUtcDays } from '../src/market-data/calendar.js';
@@ -13,11 +14,15 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 const lines: string[] = [];
 /** Alpaca first: every article, one UTC day at a time; finished days are not pulled again. */
 async function alpaca(store: NewsStore, start: string, needed: string, now: Date, headers: Record<string, string>): Promise<boolean> {
-  if (!verifiedAlpaca(await store.quota(), now)) { lines.push('Alpaca News: held, run the private API quota diagnostic first.'); return false; }
+  const quota = await store.quota();
+  if (!verifiedAlpaca(quota, now)) { lines.push('Alpaca News: held, run the private API quota diagnostic first.'); return false; }
+  const days = newsDays(start, now);
+  // The 80-request ceiling is per UTC day; a Saturday lookback may cover several days.
+  const keeper = new LimitKeeper({ quota: quota!, maxRequests: NEWS_REQUESTS_PER_DAY * Math.max(1, days.length), reserve: 20, minIntervalMs: 500 });
   let ok = true;
-  for (const day of newsDays(start, now)) {
+  for (const day of days) {
     if (day.start > needed || await store.complete(day.start, day.end < needed ? day.end : needed)) continue;
-    const result = await collectNews(day.start, day.end, headers, (rows) => store.saveArticles(rows), fetch, 500);
+    const result = await collectNews(day.start, day.end, headers, (rows) => store.saveArticles(rows), keeper.fetch, 0);
     await store.run({ provider: 'alpaca', start_at: day.start, end_at: day.end, ...result });
     lines.push(`Alpaca ${day.start.slice(0, 10)}: ${result.status}; requests ${result.requests}; articles received ${result.received}; new ${result.saved}.${result.failure_reason ? ` Note: ${result.failure_reason}.` : ''}`);
     if (result.status !== 'complete_response') ok = false;
@@ -36,7 +41,8 @@ async function finnhub(store: NewsStore, start: string, needed: string, now: Dat
   if (await store.complete(from, needed, 'finnhub', ['complete_response', 'newest_only'])) { lines.push('Finnhub: already collected for this range.'); return true; }
   const groups = await automaticGroups(easternDate(now));
   const tickers = [...new Set([...(groups.sports ?? []), ...(groups.byob ?? []), ...(groups['consumer-entertainment'] ?? [])])];
-  const { companies, trimmed, noAccess, ...result } = await collectFinnhub({ start: from, end, tickers, key, pauseMs: finnhubPauseMs(quota!.request_limit!), saved: () => store.articles(from, end), save: (rows) => store.saveArticles(rows) });
+  const keeper = new LimitKeeper({ quota: quota!, maxRequests: 1 + tickers.length, minIntervalMs: finnhubPauseMs(quota!.request_limit!) });
+  const { companies, trimmed, noAccess, ...result } = await collectFinnhub({ start: from, end, tickers, key, pauseMs: 0, call: keeper.fetch, saved: () => store.articles(from, end), save: (rows) => store.saveArticles(rows) });
   await store.run({ provider: 'finnhub', start_at: from, end_at: end, ...result });
   lines.push(`Finnhub: ${result.status}; companies ${companies} of ${tickers.length}; articles received ${result.received}; new ${result.saved}; older ones left out ${trimmed}.${noAccess.length ? ` Not on the free plan: ${noAccess.join(', ')}.` : ''}${result.failure_reason ? ` Reason: ${result.failure_reason}.` : ''}`);
   return result.status === 'complete_response' || result.status === 'newest_only';

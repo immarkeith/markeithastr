@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import {budgetAllows,finnhubPauseMs,newsDays,newsDue,normalizeArticle,quotaFromProbe,sourceGate,verifiedAlpaca,verifiedFinnhub} from './policy.js';
+import {budgetAllows,finnhubPauseMs,newsDays,newsDue,normalizeArticle,publishedQuota,quotaFromProbe,sourceGate,verifiedAlpaca,verifiedFinnhub} from './policy.js';
 const session={date:'2026-12-31',open:'09:30',close:'16:00'};
 const probe={endpoint:'alpaca_news',observed_at:'2026-12-31T12:00:00Z',http_status:200,quota_headers:{'x-ratelimit-limit':'200'}};
 const row={url:'https://example.org/article?utm_source=test',headline:'News',summary:'<b>Evidence</b>',created_at:'2026-12-31T18:00:00Z',updated_at:'2026-12-31T18:01:00Z',symbols:['NKE','NKE']};
@@ -8,7 +8,9 @@ describe('Phase 3 evidence rules',()=>{
  it('Alpaca prices and news name the same shared bucket',()=>expect(quotaFromProbe({...probe,endpoint:'alpaca_market_data'},probe.observed_at).shared_bucket).toBe(quotaFromProbe(probe,probe.observed_at).shared_bucket));
  it('a fresh observed Alpaca limit permits bounded news',()=>expect(verifiedAlpaca(quotaFromProbe(probe,probe.observed_at),new Date('2026-12-31T22:00:00Z'))).toBe(true));
  it('unverified quota holds news',()=>expect(verifiedAlpaca(null,new Date())).toBe(false));
- it('stale quota holds news',()=>expect(verifiedAlpaca(quotaFromProbe(probe,probe.observed_at),new Date('2027-02-01T22:00:00Z'))).toBe(false));
+ it('a protected observation does not expire automatically',()=>expect(verifiedAlpaca(quotaFromProbe(probe,probe.observed_at),new Date('2027-02-01T22:00:00Z'))).toBe(true));
+ it('a future-dated observation is not usable',()=>expect(verifiedAlpaca(quotaFromProbe(probe,probe.observed_at),new Date('2026-12-31T11:00:00Z'))).toBe(false));
+ it('a cited published limit is usable only from its effective date',()=>{const q=publishedQuota({provider:'finnhub',credential_slot:'FINNHUB_API_KEY',request_limit:60,effective_at:'2027-01-01T00:00:00Z',source:'https://finnhub.io/docs/api'});expect(verifiedFinnhub(q,new Date('2027-01-01T00:00:00Z'))).toBe(true);expect(verifiedFinnhub(q,new Date('2026-12-31T23:59:59Z'))).toBe(false);});
  it('fails before 4:30 Eastern even with a saved session',()=>expect(newsDue(new Date('2026-12-31T21:29:00Z'),[session],session.date)).toBeNull());
  it('runs after 4:30 only with successful reconciliation',()=>expect(newsDue(new Date('2026-12-31T21:30:00Z'),[session],session.date)).toBe(session.date));
  it('failed reconciliation holds collection',()=>expect(newsDue(new Date('2026-12-31T22:00:00Z'),[session],null)).toBeNull());

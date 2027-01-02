@@ -9,13 +9,19 @@ export function quotaFromProbe(p: { endpoint: string; observed_at?: string; http
   const headers: Record<string,string> = {};
   for (const [k,v] of Object.entries(p.quota_headers ?? {})) if (/^(?:x-)?ratelimit-(?:limit|remaining|reset)$|^retry-after$|^date$/.test(k) && /^[A-Za-z0-9 ,;=:.+/_-]{1,250}$/.test(v)) headers[k]=v;
   const n = Number(headers['x-ratelimit-limit']);
-  return { provider, credential_slot: provider.startsWith('alpaca') ? 'ALPACA_LIVE' : provider === 'finnhub' ? 'FINNHUB_API_KEY' : provider.toUpperCase(), observed_at: p.observed_at ?? observed, http_status: p.http_status ?? null, request_limit: Number.isSafeInteger(n)&&n>0?n:null, reset_seconds: null, shared_bucket: provider.startsWith('alpaca')?'alpaca_live':null, evidence:{headers, reset_status:'unknown_without_repeated_probe'} };
+  return { provider, credential_slot: provider.startsWith('alpaca') ? 'ALPACA_LIVE' : provider === 'finnhub' ? 'FINNHUB_API_KEY' : provider.toUpperCase(), observed_at: p.observed_at ?? observed, http_status: p.http_status ?? null, request_limit: Number.isSafeInteger(n)&&n>0?n:null, reset_seconds: null, shared_bucket: provider.startsWith('alpaca')?'alpaca_live':null, evidence:{kind:'observed',headers, reset_status:'unknown_without_repeated_probe'} };
 }
-function verifiedQuota(q: Quota | null, now: Date, provider: string, slot: string, floor: number): boolean {
-  return !!q && q.provider===provider && q.credential_slot===slot && q.http_status===200 && q.request_limit!==null && q.request_limit>floor && now.getTime()>=Date.parse(q.observed_at) && now.getTime()-Date.parse(q.observed_at)<30*86400000;
+export function publishedQuota(p: { provider: string; credential_slot: string; request_limit: number; effective_at: string; source: string; plan?: string }): Quota {
+  if (!Number.isSafeInteger(p.request_limit) || p.request_limit <= 0 || !Number.isFinite(Date.parse(p.effective_at)) || !p.source) throw Error('A cited published limit and effective date are required');
+  return { provider: p.provider, credential_slot: p.credential_slot, observed_at: p.effective_at, http_status: null, request_limit: p.request_limit, reset_seconds: null, shared_bucket: p.provider.startsWith('alpaca') ? 'alpaca_live' : null, evidence: { kind: 'published', source: p.source, ...(p.plan ? { plan: p.plan } : {}) } };
 }
-export function verifiedAlpaca(q: Quota | null, now: Date): boolean { return verifiedQuota(q,now,'alpaca_news','ALPACA_LIVE',20); }
-export function verifiedFinnhub(q: Quota | null, now: Date): boolean { return verifiedQuota(q,now,'finnhub','FINNHUB_API_KEY',0); }
+export function quotaUsable(q: Quota | null, now: Date, provider: string, slot: string, floor: number): boolean {
+  // A protected observation does not expire automatically; a new diagnostic or cited publication revises it.
+  const published = q?.evidence['kind'] === 'published';
+  return !!q && q.provider===provider && q.credential_slot===slot && (q.http_status===200 || published) && q.request_limit!==null && q.request_limit>floor && Number.isFinite(Date.parse(q.observed_at)) && now.getTime()>=Date.parse(q.observed_at);
+}
+export function verifiedAlpaca(q: Quota | null, now: Date): boolean { return quotaUsable(q,now,'alpaca_news','ALPACA_LIVE',20); }
+export function verifiedFinnhub(q: Quota | null, now: Date): boolean { return quotaUsable(q,now,'finnhub','FINNHUB_API_KEY',0); }
 /** Wait between Finnhub requests: 90% of the observed limit, and never faster than the published free plan (60 a minute). */
 export function finnhubPauseMs(limit: number): number { return Math.ceil(60000/(Math.min(limit,60)*0.9)); }
 /** One slice per UTC day, so a busy day cannot use up the whole range and finished days are not pulled again. The last slice ends now, never later. */
