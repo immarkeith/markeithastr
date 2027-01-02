@@ -1,0 +1,30 @@
+name: SEC filings and sports schedule
+# Phase 4 step 3. SEC and TheSportsDB each use their own limit, so this never competes with Alpaca prices.
+# Manual start only until a check-only run and a first saved run have passed in this account; the schedule is added after that.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check: ask both providers and save nothing. write: save new filings and games."
+        type: choice
+        options: [check, write]
+        default: check
+concurrency: { group: company-evidence, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Collect SEC filings and the sports schedule
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
+          THESPORTSDB_API_KEY: ${{ secrets.THESPORTSDB_API_KEY }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [[ "$MODE" == "write" ]]; then bun run scripts/company-evidence.ts --write; else bun run scripts/company-evidence.ts; fi

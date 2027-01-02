@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Article, Quota } from './policy.js';
 import type { QueueCheckpoint } from './queue.js';
+import type { Filing } from './sec.js';
+import type { ScheduleRecord } from './sports-schedule.js';
 export class NewsStore {
   constructor(private db:SupabaseClient){}
   async headroom(bytes:number){const r=await this.db.rpc('sports_storage_report');const used=Number(r.data?.database_bytes);if(r.error||!Number.isFinite(used)||used+bytes>=430000000)throw Error('News storage held: free-tier headroom unavailable');}
@@ -27,4 +29,13 @@ export class NewsStore {
   async run(row:Record<string,unknown>){await this.headroom(2048);const r=await this.db.from('shared_news_runs').insert(row);if(r.error)throw Error('News run report save failed');}
   async queueState(provider='finnhub'):Promise<QueueCheckpoint|null>{const r=await this.db.from('research_queue_states').select('state').eq('provider',provider).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(1);if(r.error)throw Error('Research queue checkpoint unavailable');const state=r.data?.[0]?.state;return state?state as QueueCheckpoint:null;}
   async saveQueueState(provider:string,asOf:string,state:QueueCheckpoint){await this.headroom(Math.max(2048,JSON.stringify(state).length));const r=await this.db.from('research_queue_states').insert({provider,as_of:asOf,state});if(r.error)throw Error('Research queue checkpoint save failed');}
+  /** Adds only records not already saved; an existing record, and its first-seen time, is never touched. */
+  private async add(table:string,key:string,rows:object[],bytes:number):Promise<number>{let saved=0;
+    for(let i=0;i<rows.length;i+=200){const chunk=rows.slice(i,i+200);await this.headroom(chunk.length*bytes);
+      const r=await this.db.from(table).upsert(chunk,{onConflict:key,ignoreDuplicates:true}).select(key);
+      if(r.error)throw Error(`${table} save failed`);saved+=r.data?.length??0;}
+    return saved;
+  }
+  async saveFilings(rows:Filing[]){return this.add('sec_filings','accession_number,cik',rows,1024);}
+  async saveSchedule(rows:ScheduleRecord[]){return this.add('sports_schedule_evidence','record_key',rows,1024);}
 }

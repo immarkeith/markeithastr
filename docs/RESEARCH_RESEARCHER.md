@@ -1,7 +1,7 @@
 # Research Researcher
 
 **Owner direction: December 31, 2026**  
-**Status: Steps 1–2 built January 2, 2027; remaining implementation and operational verification pending.**
+**Status: Steps 1–3 built January 2, 2027; remaining implementation and operational verification pending.**
 
 Related: [Master Master Blueprint](ASTR_MASTER_MASTER_BLUEPRINT.md), [Researcher Google](RESEARCHER_GOOGLE.md), [Phase 3 build task #7](https://github.com/immarkeith/markeithastr/issues/7).
 
@@ -35,8 +35,8 @@ Use published provider limits or previously observed limits as the initial autho
 | --- | --- | --- |
 | Alpaca Market Data and Alpaca News | 200 requests/minute shared | December 31 diagnostic observed 200 limit, remaining 199 then 198, restored after 65 seconds; exact reset semantics not established |
 | Finnhub | Free plan: 60/minute, maximum 30/second | Published-plan basis; Finnhub was not in the December 31 diagnostic, which tested NewsAPI |
-| TheSportsDB | 30/minute provisional free-tier planning figure | Confirm against applicable plan/endpoint documentation before activation; diagnostic did not disclose quota |
-| SEC EDGAR | Maximum 10 requests/second | Published fair-access ceiling; use declared User-Agent and efficient incremental access |
+| TheSportsDB | Free plan: 30/minute published; ASTR paces at 15/minute | Refused requests at about 24/minute on January 2, 2027, so the published figure is a ceiling, not a safe pace |
+| SEC EDGAR | Maximum 10 requests/second; ASTR paces at 5 | Published fair-access ceiling; use declared User-Agent and efficient incremental access |
 | Google Drive | Applicable project/user quota units and storage allowance | Archive service, not evidence provider; diagnostic did not disclose API quota |
 
 Sources for implementation verification: [Finnhub](https://finnhub.io/docs/api), [TheSportsDB](https://www.thesportsdb.com/docs_api_guide.php), [SEC](https://www.sec.gov/about/developer-resources), [Google Drive](https://developers.google.com/workspace/drive/api/guides/quotas). Diagnostic: `ASTR_API_quota_20261231T122504Z.json` in ASTR Market Data Archives.
@@ -78,6 +78,8 @@ These are the three logical data sets the owner wants; physical partitioning or 
 **Step 1 built January 2, 2027:** `src/news-evidence/limit-keeper.ts` is the shared request gate for Alpaca News and Finnhub. It uses the protected quota record (observed or cited published), does not expire observations automatically, reserves Alpaca capacity for prices, enforces each worker's request ceiling and spacing, and honors `Retry-After`. The Saturday Alpaca ceiling is 80 requests per UTC day, not 80 across the whole lookback. Owner-account job verification remains open.
 
 **Step 2 built January 2, 2027:** `src/news-evidence/queue.ts` builds the shared evidence queue and `scripts/researcher-daily.ts` saves the latest completed review's queue to `data/research/queue.json`. Qualified decisions carry their full formula scores; Sports uses its saved curved qualification grade. Each frozen version has its own ranked lane, so no cross-department or cross-version comparator is invented. The Sports, BYOB and Consumer & Entertainment guaranteed lists are always included. Finnhub selects up to 120 additional ranked companies per run, deduplicating shared tickers. Private append-only `research_queue_states` records save each provider's lane positions; only a complete batch advances them, so a failed or partial batch is retried. This is evidence collection only and does not cap price collection or change any trading rule.
+
+**Step 3 built January 2, 2027:** `scripts/company-evidence.ts` (workflow `company-evidence.yml`, manual start, check mode by default) collects two sources on their own limits. `sec.ts` reads each company's SEC filing list for the guaranteed lists plus the ranked batch and saves 8-K, 10-Q, 10-K and their amendments from the last year to private `sec_filings`: metadata and links only, one record per accession number and company, with filing, SEC acceptance, report and first-seen times kept apart. `sports-schedule.ts` reads eight leagues from two days back to a week ahead into private `sports_schedule_evidence`; a changed time, status or final score is a new revision and live scores are never saved. The free plan returns at most three games per league and day, so this is a sample. Neither source is connected to any formula or to automatic Sports discovery. Historical use must require the first-seen time, or for filings the SEC acceptance time. Migration `0034`.
 
 - [ ] Inventory existing adapters, workers, protected quotas, API credential availability, and archive indexes without exposing secrets.
 - [x] Add central quota enforcement with observed or cited published limits, reserved capacity, request ceilings and Retry-After (`src/news-evidence/limit-keeper.ts`).

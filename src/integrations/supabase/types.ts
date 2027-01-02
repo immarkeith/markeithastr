@@ -3042,6 +3042,52 @@ export type Database = {
           },
         ]
       }
+      sec_filings: {
+        Row: {
+          accepted_at: string | null
+          accession_number: string
+          cik: string
+          company: string
+          document_url: string | null
+          filing_date: string
+          first_seen_at: string
+          form: string
+          index_url: string
+          items: string
+          report_date: string | null
+          tickers: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accession_number: string
+          cik: string
+          company: string
+          document_url?: string | null
+          filing_date: string
+          first_seen_at?: string
+          form: string
+          index_url: string
+          items?: string
+          report_date?: string | null
+          tickers?: string[]
+        }
+        Update: {
+          accepted_at?: string | null
+          accession_number?: string
+          cik?: string
+          company?: string
+          document_url?: string | null
+          filing_date?: string
+          first_seen_at?: string
+          form?: string
+          index_url?: string
+          items?: string
+          report_date?: string | null
+          tickers?: string[]
+        }
+        Relationships: []
+      }
       shared_news_articles: {
         Row: {
           article_key: string
@@ -3347,6 +3393,49 @@ export type Database = {
           payload?: NonNullable<Json>
           record_key?: string
           schema_version?: number
+        }
+        Relationships: []
+      }
+      sports_schedule_evidence: {
+        Row: {
+          details: NonNullable<Json>
+          event_date: string
+          event_id: string
+          first_seen_at: string
+          league: string
+          league_id: string
+          name: string
+          record_key: string
+          source: string
+          starts_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          details?: NonNullable<Json>
+          event_date: string
+          event_id: string
+          first_seen_at?: string
+          league: string
+          league_id: string
+          name: string
+          record_key: string
+          source: string
+          starts_at?: string | null
+          status: string
+        }
+        Update: {
+          details?: NonNullable<Json>
+          event_date?: string
+          event_id?: string
+          first_seen_at?: string
+          league?: string
+          league_id?: string
+          name?: string
+          record_key?: string
+          source?: string
+          starts_at?: string | null
+          status?: string
         }
         Relationships: []
       }

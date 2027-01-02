@@ -1,5 +1,7 @@
 import { SportsResearchStore } from "../src/sports-research/supabase-store";
 import { fetchSeason, normalizeEvent } from "../src/sports-research/sources/thesportsdb";
+import { LimitKeeper } from "../src/news-evidence/limit-keeper";
+import { SPORTS_PAUSE_MS, SPORTS_QUOTA } from "../src/news-evidence/sports-schedule";
 
 /** Usage: tsx scripts/sports-ingest.ts --league 4391 --season 2021 [--budget-bytes N] */
 function arg(name: string) { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; }
@@ -10,7 +12,7 @@ async function main() {
   const budget = Number(arg("budget-bytes") ?? "500000000");
   const store = new SportsResearchStore();
   const seenAt = new Date().toISOString();
-  const res = await fetchSeason(key, league, season);
+  const res = await fetchSeason(key, league, season, new LimitKeeper({ quota: SPORTS_QUOTA, maxRequests: 1, minIntervalMs: SPORTS_PAUSE_MS }).fetch);
   const runKey = `thesportsdb:season:${league}:${season}:${seenAt}`;
   await store.append("sourceEvidence", runKey, { url: res.url, acquired_at: seenAt, response: res.events as never }, budget);
   let stored = 0, skipped = 0;

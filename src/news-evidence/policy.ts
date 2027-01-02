@@ -11,9 +11,9 @@ export function quotaFromProbe(p: { endpoint: string; observed_at?: string; http
   const n = Number(headers['x-ratelimit-limit']);
   return { provider, credential_slot: provider.startsWith('alpaca') ? 'ALPACA_LIVE' : provider === 'finnhub' ? 'FINNHUB_API_KEY' : provider.toUpperCase(), observed_at: p.observed_at ?? observed, http_status: p.http_status ?? null, request_limit: Number.isSafeInteger(n)&&n>0?n:null, reset_seconds: null, shared_bucket: provider.startsWith('alpaca')?'alpaca_live':null, evidence:{kind:'observed',headers, reset_status:'unknown_without_repeated_probe'} };
 }
-export function publishedQuota(p: { provider: string; credential_slot: string; request_limit: number; effective_at: string; source: string; plan?: string }): Quota {
+export function publishedQuota(p: { provider: string; credential_slot: string; request_limit: number; effective_at: string; source: string; plan?: string; window_seconds?: number }): Quota {
   if (!Number.isSafeInteger(p.request_limit) || p.request_limit <= 0 || !Number.isFinite(Date.parse(p.effective_at)) || !p.source) throw Error('A cited published limit and effective date are required');
-  return { provider: p.provider, credential_slot: p.credential_slot, observed_at: p.effective_at, http_status: null, request_limit: p.request_limit, reset_seconds: null, shared_bucket: p.provider.startsWith('alpaca') ? 'alpaca_live' : null, evidence: { kind: 'published', source: p.source, ...(p.plan ? { plan: p.plan } : {}) } };
+  return { provider: p.provider, credential_slot: p.credential_slot, observed_at: p.effective_at, http_status: null, request_limit: p.request_limit, reset_seconds: null, shared_bucket: p.provider.startsWith('alpaca') ? 'alpaca_live' : null, evidence: { kind: 'published', source: p.source, ...(p.plan ? { plan: p.plan } : {}), ...(p.window_seconds ? { window_seconds: p.window_seconds } : {}) } };
 }
 export function quotaUsable(q: Quota | null, now: Date, provider: string, slot: string, floor: number): boolean {
   // A protected observation does not expire automatically; a new diagnostic or cited publication revises it.
