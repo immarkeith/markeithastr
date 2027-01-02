@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Article, Quota } from './policy.js';
+import type { QueueCheckpoint } from './queue.js';
 export class NewsStore {
   constructor(private db:SupabaseClient){}
   async headroom(bytes:number){const r=await this.db.rpc('sports_storage_report');const used=Number(r.data?.database_bytes);if(r.error||!Number.isFinite(used)||used+bytes>=430000000)throw Error('News storage held: free-tier headroom unavailable');}
@@ -24,4 +25,6 @@ export class NewsStore {
     ranges.sort((a,b)=>a[0]-b[0]);for(const [a,b] of ranges){if(a>through+1)break;through=Math.max(through,b);if(through>=Date.parse(end))return true;}return false;
   }
   async run(row:Record<string,unknown>){await this.headroom(2048);const r=await this.db.from('shared_news_runs').insert(row);if(r.error)throw Error('News run report save failed');}
+  async queueState(provider='finnhub'):Promise<QueueCheckpoint|null>{const r=await this.db.from('research_queue_states').select('state').eq('provider',provider).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(1);if(r.error)throw Error('Research queue checkpoint unavailable');const state=r.data?.[0]?.state;return state?state as QueueCheckpoint:null;}
+  async saveQueueState(provider:string,asOf:string,state:QueueCheckpoint){await this.headroom(Math.max(2048,JSON.stringify(state).length));const r=await this.db.from('research_queue_states').insert({provider,as_of:asOf,state});if(r.error)throw Error('Research queue checkpoint save failed');}
 }

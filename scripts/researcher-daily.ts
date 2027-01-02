@@ -8,6 +8,8 @@ import { departmentOf, siteStandings } from "../src/researchers/universal/standi
 import { REVIEW_WINDOWS, followThrough, scanDiscoveries, startingFloor, type Discovery } from "../src/researchers/universal/discovery";
 import { forwardPath, gradeAll } from "./researcher-review";
 import { openResearch, replayVersion, savedFloors } from "./researcher-replay";
+import { buildResearchQueue, type QueueQualification } from "../src/news-evidence/queue";
+import { automaticGroups } from "./retention-screen";
 
 // The after-close daily review, run once the day's final price sync has finished. Paper only: it re-runs every frozen formula
 // version on the price history, records each decision, adds newly finished forward trades to the unseen results, runs the
@@ -35,12 +37,17 @@ for (const department of new Set(versions.map((v) => v.department))) {
 let decisionsSeen = 0, decisionsKept = 0, bytesWritten = 0;
 if (write) await mkdir("data/research/forward", { recursive: true });
 const reviews: unknown[] = [], updated: typeof versions = [], files: Array<[string, string]> = [];
+const queueQualifications: QueueQualification[] = [];
 for (const version of versions) {
   const window = REVIEW_WINDOWS[version.department]!;
   // Every decision is seen; kept are all qualifications (the audits need them) and the turn-aways of the last holding time, which explain missed moves.
   const since = market.sessions[Math.max(0, today - window.horizonSessions)]!;
   const decisions: Decision[] = [];
-  const { trades, universe } = await replayVersion(research, version, (d) => { decisionsSeen++; if (d.qualified || d.date >= since) decisions.push(d); });
+  const { trades, universe } = await replayVersion(research, version, (d) => {
+    decisionsSeen++;
+    if (d.qualified || d.date >= since) decisions.push(d);
+    if (d.qualified && d.date === asOf) queueQualifications.push({ ticker: d.ticker, department: version.department, version: version.id, score: d.score ?? null, signalDate: d.date });
+  });
   decisionsKept += decisions.length;
   const merged = mergeForward(ledgers.get(version.id) ?? emptyLedger(version.key, version.frozenOn), trades, asOf);
   const review = dailyReview({ date: asOf, trades, market, decisions, ...window, discoveries: departments[version.department]!.found, ...(universe ? { universe: new Set(universe) } : {}) });
@@ -72,17 +79,23 @@ for (const version of versions) {
 
 const reports = gradeAll(updated, moods);
 const site = siteStandings({ versions: updated, reports, savedThrough, reviewedThrough: asOf });
+const guaranteed: Record<string, readonly string[]> = {};
+for (const [group, list] of Object.entries(await automaticGroups(asOf))) if (list) guaranteed[group] = list;
+const researchQueue = buildResearchQueue({ asOf, qualifications: queueQualifications, guaranteed });
+// The evidence queue is deterministic and separate from price retention; its provider checkpoints are private database records.
+files.push(["data/research/queue.json", JSON.stringify(researchQueue)]);
 files.push([`data/research/reviews/${asOf}.json`, JSON.stringify({ date: asOf, rules: UNIVERSAL_RULES.version, priceHistory: { basis: research.history.basis, sessions: market.sessions.length, stocks: market.tickers.length },
   lead: leadReport(reports), discovery: Object.fromEntries(Object.entries(departments).map(([id, d]) => [id, d.summary])), versions: reviews })]);
 files.push(["public/data/departments.json", JSON.stringify(site, null, 1)]);
 for (const [, text] of files) bytesWritten += Buffer.byteLength(text);
 if (write) {
-  await mkdir("data/research/forward", { recursive: true }); await mkdir("data/research/reviews", { recursive: true });
+  await mkdir("data/research", { recursive: true }); await mkdir("data/research/forward", { recursive: true }); await mkdir("data/research/reviews", { recursive: true });
   for (const [path, text] of files) await writeFile(path, text);
 }
 const reviewBytes = Buffer.byteLength(files.at(-2)![1]);
 const summary = {
   mode: write ? "written" : "dry_run", reviewed: asOf, savedThrough, versions: versions.length, departments: new Set(versions.map((v) => departmentOf(v.id))).size,
+  queue: { qualifiedToday: queueQualifications.length, lanes: researchQueue.lanes.length, unscored: researchQueue.unscored, guaranteed: Object.values(researchQueue.guaranteed).reduce((n, list) => n + list.length, 0) },
   forwardTrades: { finished: site.unseenTrades, addedToday: (reviews as Array<{ forward: { addedToday: number } }>).reduce((a, r) => a + r.forward.addedToday, 0) },
   capacity: { seconds: Math.round((Date.now() - started) / 1000), peakMemoryMb: Math.round(process.resourceUsage().maxRSS / 1024), decisionsSeen, decisionsKept,
     bytesThisRun: bytesWritten, dailyReviewBytes: reviewBytes, estimatedReviewMbPerYear: Number(((reviewBytes * 252) / 1e6).toFixed(1)), databaseBytesWritten: 0 },

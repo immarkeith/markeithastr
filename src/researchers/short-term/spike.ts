@@ -165,12 +165,12 @@ export function runSpikeReplay(market: Market, cfg: SpikeConfig = SPIKE_V1, obse
       const score = spikeScore(factors, cfg.weights);
       // The optional observer only listens: it records each decision for the daily audits and cannot change one.
       if (score < cfg.scoreThreshold) { bump("score_below_threshold"); observe?.({ ticker: tickers[ti]!, date, qualified: false, bought: false, reason: "score_below_threshold" }); continue; }
-      const heldBack = (reason: string) => { bump(reason); observe?.({ ticker: tickers[ti]!, date, qualified: true, bought: false, reason }); };
+      const heldBack = (reason: string) => { bump(reason); observe?.({ ticker: tickers[ti]!, date, qualified: true, bought: false, reason, score }); };
       if (holding[ti]) { heldBack("qualified_already_holding"); continue; }
       const entry = s.o[si + 1]!;
       if (Number.isNaN(entry)) { heldBack("missing_next_session_bar_unresolved"); continue; }
       if (suspectedSplit(c, entry)) { heldBack("suspected_split_at_entry"); continue; }
-      observe?.({ ticker: tickers[ti]!, date, qualified: true, bought: true, reason: "bought" });
+      observe?.({ ticker: tickers[ti]!, date, qualified: true, bought: true, reason: "bought", score });
       bump(factors.H === null ? "qualified_without_own_history" : "qualified_with_own_history");
       const stop = entry - cfg.initialStopAtr * atr;
       const trade: OpenTrade = {

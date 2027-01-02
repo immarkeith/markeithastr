@@ -34,7 +34,7 @@ export function runDay2DayReplay(market: Market, cfg: typeof DAY2DAY_V1 = DAY2DA
   const attrition: Record<string, number> = {};
   const bump = (reason: string) => { attrition[reason] = (attrition[reason] ?? 0) + 1; };
   // The optional observer only listens: it records each decision for the daily audits and cannot change one.
-  const note = (ti: number, date: string, qualified: boolean, bought: boolean, reason: string) => observe?.({ ticker: tickers[ti]!, date, qualified, bought, reason });
+  const note = (ti: number, date: string, qualified: boolean, bought: boolean, reason: string, score: number | null = null) => observe?.({ ticker: tickers[ti]!, date, qualified, bought, reason, ...(score === null ? {} : { score }) });
   const turnedAway = (ti: number, date: string, reason: string) => { bump(reason); note(ti, date, false, false, reason); };
   const own = tickers.map(() => ({ n: 0, wins: 0 }));
   const trades: ResearchTrade[] = [];
@@ -62,9 +62,9 @@ export function runDay2DayReplay(market: Market, cfg: typeof DAY2DAY_V1 = DAY2DA
       });
       if (score < cfg.scoreThreshold) { turnedAway(ti, date, "score_below_threshold"); continue; }
       const c = s.c[si]!, l = s.l[si]!;
-      if (Number.isNaN(c) || Number.isNaN(l)) { bump("missing_bar"); note(ti, date, true, false, "missing_bar"); continue; }
+      if (Number.isNaN(c) || Number.isNaN(l)) { bump("missing_bar"); note(ti, date, true, false, "missing_bar", score); continue; }
       bump(prior.n >= cfg.minPriorOutcomes ? "qualified_with_own_history" : "qualified_without_own_history");
-      note(ti, date, true, true, "bought");
+      note(ti, date, true, true, "bought", score);
       const stop = o - cfg.stopAtr * atr, stopped = l <= stop, exit = stopped ? stop : c;
       const netReturn = (exit * (1 - slip)) / (o * (1 + slip)) - 1;
       trades.push({

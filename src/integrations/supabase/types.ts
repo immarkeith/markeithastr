@@ -2363,6 +2363,31 @@ export type Database = {
         }
         Relationships: []
       }
+      research_queue_states: {
+        Row: {
+          as_of: string
+          created_at: string
+          id: string
+          provider: string
+          state: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          as_of: string
+          created_at?: string
+          id?: string
+          provider: string
+          state: NonNullable<Json>
+        }
+        Update: {
+          as_of?: string
+          created_at?: string
+          id?: string
+          provider?: string
+          state?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       research_runs: {
         Row: {
           config: NonNullable<Json>

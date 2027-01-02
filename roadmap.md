@@ -248,10 +248,10 @@ Configuration and remaining limits: `docs/ASTR_ARCHIVE_DATA_SETUP.md`.
 - [x] Finnhub active after Alpaca News; news collected day by day so busy days and the Saturday lookback are not cut off.
 - [ ] Confirm the first Saturday lookback (January 2, 2027) and the first weekday news run (January 4, 2027) in GitHub, including Finnhub's first articles.
 
-### Phase 4: Research Researcher (step 1 built January 2, 2027)
+### Phase 4: Research Researcher (steps 1–2 built January 2, 2027)
 Owner design: `docs/RESEARCH_RESEARCHER.md`. Owner approved starting step 1 on January 2; split-by-source timing is confirmed (Finnhub/SEC on their own limits, Alpaca News after successful reconciliation).
 - [x] Step 1: shared limit keeper for Alpaca News and Finnhub; observed or cited published limits, no automatic 30-day expiry, reserved Alpaca capacity, request ceilings and Retry-After. Owner-job verification remains open.
-- [ ] Step 2: resumable ranked stock queue across all seven departments, preserving full scores and guaranteed lists.
+- [x] Step 2: resumable ranked stock queue across all seven departments, preserving full scores and guaranteed lists. Daily review writes the queue; Finnhub checkpoints successful batches privately. Owner-job verification remains open.
 - [ ] Step 3: SEC filings first; TheSportsDB only after terms and limits are confirmed.
 - [ ] Step 4: Saturday usefulness review and archive migration, dry-run first with no deletion until owner approval.
 - [ ] Step 5: point-in-time backtest retrieval across 2020–2026 prices, 2027 prices and events.

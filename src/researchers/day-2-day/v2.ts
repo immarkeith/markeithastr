@@ -21,7 +21,7 @@ export function runDay2DayReversalReplay(market: Market, cfg: typeof DAY2DAY_V2 
   const attrition: Record<string, number> = {};
   const bump = (reason: string) => { attrition[reason] = (attrition[reason] ?? 0) + 1; };
   // The optional observer only listens: it records each decision for the daily audits and cannot change one.
-  const note = (ti: number, date: string, qualified: boolean, bought: boolean, reason: string) => observe?.({ ticker: tickers[ti]!, date, qualified, bought, reason });
+  const note = (ti: number, date: string, qualified: boolean, bought: boolean, reason: string, score: number | null = null) => observe?.({ ticker: tickers[ti]!, date, qualified, bought, reason, ...(score === null ? {} : { score }) });
   const turnedAway = (ti: number, date: string, reason: string) => { bump(reason); note(ti, date, false, false, reason); };
   const trades: ResearchTrade[] = [];
   for (let si = cfg.warmupSessions; si < sessions.length; si++) {
@@ -38,8 +38,8 @@ export function runDay2DayReversalReplay(market: Market, cfg: typeof DAY2DAY_V2 
       if (gap < cfg.minGap || gap > cfg.maxGap) { turnedAway(ti, date, "no_gap_down_in_range"); continue; }
       if (x.near[p] || suspectedSplit(pc, o)) { turnedAway(ti, date, "suspected_split"); continue; }
       const c = s.c[si]!, l = s.l[si]!;
-      if (Number.isNaN(c) || Number.isNaN(l)) { bump("missing_bar"); note(ti, date, true, false, "missing_bar"); continue; }
-      bump("qualified"); note(ti, date, true, true, "bought");
+      if (Number.isNaN(c) || Number.isNaN(l)) { bump("missing_bar"); note(ti, date, true, false, "missing_bar", 100 - rsi); continue; }
+      bump("qualified"); note(ti, date, true, true, "bought", 100 - rsi);
       const stop = o - cfg.stopAtr * atr, stopped = l <= stop, exit = stopped ? stop : c;
       trades.push({
         ticker: tickers[ti]!, signalDate: date, entryDate: date, entryPrice: o, initialStop: stop, checkpointDate: date,

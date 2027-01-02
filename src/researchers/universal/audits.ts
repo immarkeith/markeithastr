@@ -1,7 +1,7 @@
 import { UNIVERSAL_RULES } from "./rules";
 
 /** One decision a replay made about one stock on one session. `qualified` means it passed the formula's own requirements. */
-export interface Decision { ticker: string; date: string; qualified: boolean; bought: boolean; reason: string }
+export interface Decision { ticker: string; date: string; qualified: boolean; bought: boolean; reason: string; /** Full formula score when the decision qualified; never a rounded display percentage. */ score?: number }
 export type Observe = (decision: Decision) => void;
 
 export interface DelayedPurchase { ticker: string; firstQualified: string; bought: string; waitSessions: number; /** Reached the two-month mark: a formal review, alongside the one-month one. */ formal: boolean; qualifications: number; heldBackBy: Record<string, number> }

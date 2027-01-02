@@ -19,3 +19,13 @@ it('a missing session between successful news runs stays unconfirmed',async()=>{
  query['then']=(resolve:(r:unknown)=>void)=>resolve({data:page++===0?[{id:'1',start_at:'2026-12-29T00:00:00.000Z',end_at:'2026-12-29T23:59:59.999Z'},{id:'2',start_at:'2026-12-31T00:00:00.000Z',end_at:'2026-12-31T23:59:59.999Z'}]:[],error:null});
  expect(await new NewsStore({from:()=>query} as unknown as SupabaseClient).complete('2026-12-29T00:00:00.000Z','2026-12-31T23:59:59.999Z')).toBe(false);
 });
+
+it('appends and reads the private ranked-queue checkpoint',async()=>{
+ const inserted:Record<string,unknown>[]=[];const state={version:'research-queue-v1',lanes:{}};
+ const query:{[key:string]:unknown}={};for(const name of ['select','eq','order','limit'])query[name]=()=>query;
+ query['then']=(resolve:(r:unknown)=>void)=>resolve({data:[{state}],error:null});
+ const db={rpc:async()=>({data:{database_bytes:100},error:null}),from:()=>({...query,insert:(row:Record<string,unknown>)=>{inserted.push(row);return {error:null};}})} as unknown as SupabaseClient;
+ const store=new NewsStore(db);expect(await store.queueState()).toEqual(state);
+ await store.saveQueueState('finnhub','2027-01-01',state);
+ expect(inserted[0]).toMatchObject({provider:'finnhub',as_of:'2027-01-01',state});
+});

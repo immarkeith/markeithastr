@@ -14,9 +14,11 @@ export function sportsDecisions(records: readonly ReplayRecord[]): Decision[] {
     if (r.category !== "evaluations") continue;
     const reason = String(r.payload["decision"]), ticker = String(r.payload["ticker"]), date = String(r.payload["signal_date"]);
     const bought = reason === "qualified", qualified = reason.startsWith("qualified");
-    const next: Decision = { ticker, date, qualified, bought, reason: bought ? "bought" : reason };
+    const rawScore = r.payload["curved_grade"], parsedScore = typeof rawScore === "string" || typeof rawScore === "number" ? Number(rawScore) : null;
+    const score = parsedScore !== null && Number.isFinite(parsedScore) ? parsedScore : null;
+    const next: Decision = { ticker, date, qualified, bought, reason: bought ? "bought" : reason, ...(score === null ? {} : { score }) };
     const key = `${ticker}|${date}`, held = merged.get(key);
-    if (!held || (next.bought && !held.bought) || (next.qualified && !held.qualified)) merged.set(key, next);
+    if (!held || (next.bought && !held.bought) || (next.qualified && !held.qualified) || (held.score === undefined && next.score !== undefined)) merged.set(key, next);
   }
   return [...merged.values()];
 }

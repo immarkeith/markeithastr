@@ -73,6 +73,11 @@ describe("shared swing replay", () => {
     expect(t.ticker).toBe("ABC"); expect(t.entryDate).toBe(ds[41]); expect(t.checkpointDate).toBe(ds[43]);
     expect(t.extended).toBe(true); expect(t.status).toBe("open"); expect(t.sessions).toBe(9);
   });
+  it("passes the full qualification score to listen-only decisions", () => {
+    const scores: Array<number | undefined> = [];
+    runSwingReplay(market, toy({}), (decision) => { if (decision.qualified) scores.push(decision.score); });
+    expect(scores).toEqual([100]);
+  });
   it("sells at the next open when the checkpoint finds the trade unhealthy", () => {
     const t = runSwingReplay(market, toy({ healthy: () => false })).trades[0]!;
     expect(t.exitReason).toBe("checkpoint_momentum_not_healthy"); expect(t.exitDate).toBe(ds[44]); expect(t.extended).toBe(false);
